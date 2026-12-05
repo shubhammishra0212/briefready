@@ -1,0 +1,137 @@
+"use client";
+/*
+ * The whole paste → review → copy flow, in memory. The pasted text never goes
+ * into the URL and is never stored; refreshing returns to an empty paste box.
+ */
+import { Component, useEffect, useState } from "react";
+import { analyse } from "@/engine/analyse";
+import type { Review } from "@/engine/types";
+import { PasteScreen } from "./paste/PasteScreen";
+import { ReviewScreen } from "./review/ReviewScreen";
+import { ToastProvider } from "./ui/Toast";
+import { Button } from "./ui/Button";
+
+const PLAIN_KEY = "briefready:plain-view";
+
+function readSetting(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeSetting(key: string, v: boolean) {
+  try {
+    window.localStorage.setItem(key, v ? "1" : "0");
+  } catch {
+    // settings are a convenience; ignore storage errors
+  }
+}
+
+export function BriefApp() {
+  const [text, setText] = useState("");
+  const [receivedOn, setReceivedOn] = useState("");
+  const [review, setReview] = useState<Review | null>(null);
+  const [plain, setPlain] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    // settings only (never content) may persist
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPlain(readSetting(PLAIN_KEY));
+  }, []);
+
+  const run = () => {
+    try {
+      setError(false);
+      setReview(analyse(text, { receivedOn: receivedOn || undefined }));
+      window.scrollTo({ top: 0 });
+    } catch {
+      setError(true);
+    }
+  };
+
+  const startOver = () => {
+    setReview(null);
+    setText("");
+    setReceivedOn("");
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <ToastProvider>
+      {review ? (
+        <ReviewBoundary onBack={() => setReview(null)}>
+          <ReviewScreen
+            key={review.original + review.meta.receivedOn}
+            review={review}
+            plain={plain}
+            onPlain={(v) => {
+              setPlain(v);
+              writeSetting(PLAIN_KEY, v);
+            }}
+            onStartOver={startOver}
+          />
+        </ReviewBoundary>
+      ) : (
+        <>
+          {error ? <BuildError onRetry={run} /> : null}
+          <PasteScreen
+            text={text}
+            receivedOn={receivedOn}
+            onText={setText}
+            onReceivedOn={setReceivedOn}
+            onReview={run}
+            aiNote={<>Runs in your browser. Nothing is sent or saved.</>}
+          />
+        </>
+      )}
+    </ToastProvider>
+  );
+}
+
+function BuildError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="mx-auto mt-6 flex max-w-[760px] flex-wrap items-center gap-3 rounded-md border border-danger px-4 py-3 text-[15px]"
+    >
+      <span className="flex-1">
+        Something broke while building the review. Your text is still here. Try again.
+      </span>
+      <Button onClick={onRetry}>Try again</Button>
+    </div>
+  );
+}
+
+class ReviewBoundary extends Component<
+  { children: React.ReactNode; onBack: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    // no logging: the error could contain the client's text
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" className="mx-auto mt-10 max-w-[760px] space-y-4 px-4">
+        <p className="text-[17px]">
+          Something broke while building the review. Your text is still here: go back and try again.
+        </p>
+        <Button
+          variant="primary"
+          onClick={() => {
+            this.setState({ failed: false });
+            this.props.onBack();
+          }}
+        >
+          Back to my message
+        </Button>
+      </div>
+    );
+  }
+}

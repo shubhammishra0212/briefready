@@ -179,7 +179,5 @@ export function clipGraphemes(s: string, max: number): string {
 
 /** Count user-visible characters (graphemes), not UTF-16 units. */
 export function graphemeLength(s: string): number {
-  let n = 0;
-  for (const _ of graphemes.segment(s)) n++;
-  return n;
+  return Array.from(graphemes.segment(s)).length;
 }

@@ -1,0 +1,284 @@
+/*
+ * features.ts — what the client says it must do ("sell online", "booking",
+ * "WhatsApp button"), platforms they name ("Shopify", "Instagram") and page
+ * names they list ("Home, About, Contact").
+ *
+ * Each feature is cited with the client's own words. The display name
+ * ("Selling online") is a fixed label from this table, never generated text.
+ */
+import type { Canon } from "../canon";
+import type { Hit } from "../types";
+import { type Clause, clauseAt } from "./clauses";
+import { overlaps, phrases, rx, scan } from "./scan";
+
+const FEATURES: Record<string, string[]> = {
+  "Selling online": [
+    "sell online",
+    "selling online",
+    "sell products online",
+    "sell my products online",
+    "online selling",
+    "online orders",
+    "order online",
+    "take orders",
+    "accept orders",
+    "online ordering",
+    "e-commerce",
+    "ecommerce",
+    "add to cart",
+    "cart",
+    "checkout",
+    "online sale",
+    "online bechna",
+  ],
+  Payments: [
+    "payment gateway",
+    "online payment",
+    "online payments",
+    "payments",
+    "payment",
+    "razorpay",
+    "paytm",
+    "upi",
+    "stripe",
+    "cash on delivery",
+    "cod",
+    "phonepe",
+    "gpay",
+    "google pay",
+  ],
+  Bookings: [
+    "booking",
+    "bookings",
+    "appointment",
+    "appointments",
+    "reservation",
+    "reservations",
+    "table booking",
+    "book online",
+    "slot booking",
+    "online booking",
+  ],
+  "Accounts / login": [
+    "login",
+    "log in",
+    "sign up",
+    "signup",
+    "sign in",
+    "user accounts",
+    "user login",
+    "register",
+  ],
+  "Contact form": ["contact form", "enquiry form", "inquiry form", "query form", "lead form"],
+  Chat: [
+    "whatsapp button",
+    "whatsapp chat",
+    "whatsapp integration",
+    "live chat",
+    "chatbot",
+    "chat bot",
+  ],
+  Gallery: ["gallery", "photo gallery", "image gallery"],
+  Blog: ["blog", "blogs"],
+  SEO: ["seo", "google ranking", "rank on google", "google pe aaye", "google search"],
+  "Admin panel": [
+    "admin panel",
+    "admin dashboard",
+    "dashboard",
+    "cms",
+    "update it myself",
+    "edit it myself",
+  ],
+  Languages: [
+    "multi language",
+    "multi-language",
+    "multilingual",
+    "bilingual",
+    "hindi and english",
+    "english and hindi",
+    "hindi version",
+  ],
+  Delivery: ["home delivery", "shipping", "delivery charges"],
+  "Order tracking": ["track orders", "order tracking", "track my order"],
+  Newsletter: ["newsletter", "mailing list", "email signup"],
+  Map: ["google map", "google maps", "location map", "map"],
+  Reviews: ["reviews", "testimonials", "ratings"],
+  "Domain & hosting": ["domain and hosting", "domain", "hosting"],
+  "Social links": ["social media links", "instagram feed", "instagram link", "social links"],
+  Search: ["search bar", "search option", "filters"],
+  Subtitles: ["subtitles", "captions"],
+  Music: ["background music", "bgm", "music"],
+  Voiceover: ["voiceover", "voice over", "voice-over"],
+  Thumbnail: ["thumbnail", "thumbnails"],
+  Animation: ["logo animation", "animated logo", "intro animation"],
+  "Responsive design": [
+    "responsive",
+    "mobile friendly",
+    "mobile-friendly",
+    "mobile responsive",
+    "works on mobile",
+  ],
+};
+
+const PLATFORMS = [
+  "shopify",
+  "wordpress",
+  "wix",
+  "webflow",
+  "woocommerce",
+  "squarespace",
+  "godaddy",
+  "android",
+  "ios",
+  "play store",
+  "app store",
+  "instagram",
+  "facebook",
+  "youtube",
+  "whatsapp",
+  "linkedin",
+  "google my business",
+  "figma",
+  "canva",
+  "framer",
+];
+
+const PAGE_NAMES = [
+  "home",
+  "homepage",
+  "home page",
+  "about",
+  "about us",
+  "contact",
+  "contact us",
+  "services",
+  "service",
+  "gallery",
+  "shop",
+  "products",
+  "product page",
+  "blog",
+  "faq",
+  "faqs",
+  "testimonials",
+  "pricing",
+  "portfolio",
+  "team",
+  "our team",
+  "careers",
+  "cart",
+  "checkout",
+  "menu",
+  "booking page",
+  "landing",
+];
+
+const FEATURE_RE = Object.entries(FEATURES).map(([name, list]) => ({
+  name,
+  re: rx(phrases(list)),
+}));
+const PLATFORM_RE = rx(phrases(PLATFORMS));
+const PAGE_RE = rx(phrases(PAGE_NAMES));
+
+export function findFeatures(original: string, c: Canon): Hit[] {
+  const all: Hit[] = [];
+  for (const f of FEATURE_RE) {
+    for (const m of scan(c, f.re)) {
+      const quote = original.slice(m.span.start, m.span.end);
+      all.push({
+        decisionId: "features",
+        group: "features",
+        span: m.span,
+        strength: "definite",
+        rule: `feature:${f.name}`,
+        why: `Confirmed because the client wrote "${quote}".`,
+        value: quote,
+        title: f.name,
+      });
+    }
+  }
+  // longest wins on overlap; one item per feature name (first mention)
+  all.sort((a, b) => b.span.end - b.span.start - (a.span.end - a.span.start));
+  const kept: Hit[] = [];
+  for (const h of all) {
+    if (kept.some((k) => overlaps(k.span, h.span) || k.title === h.title)) continue;
+    kept.push(h);
+  }
+  return kept.sort((a, b) => a.span.start - b.span.start);
+}
+
+export function findPlatforms(original: string, c: Canon, taken: Hit[]): Hit[] {
+  const hits: Hit[] = [];
+  for (const m of scan(c, PLATFORM_RE)) {
+    if (taken.some((t) => overlaps(t.span, m.span))) continue;
+    const quote = original.slice(m.span.start, m.span.end);
+    if (hits.some((h) => h.value?.toLowerCase() === quote.toLowerCase())) continue;
+    hits.push({
+      decisionId: "platform",
+      group: "features",
+      span: m.span,
+      strength: "definite",
+      rule: "platform",
+      why: `The client named "${quote}".`,
+      value: quote,
+      title: "Platform they named",
+    });
+  }
+  return hits;
+}
+
+/**
+ * Page names count only when the clause talks about pages, or when two or more
+ * are listed together, so "contact me" is not a Contact page.
+ */
+export function findPageNames(
+  original: string,
+  c: Canon,
+  cl: Clause[],
+): { names: Hit[]; listHit?: Hit } {
+  const byClause = new Map<Clause, Hit[]>();
+  for (const m of scan(c, PAGE_RE)) {
+    const clause = clauseAt(cl, m.span.start);
+    if (!clause) continue;
+    const quote = original.slice(m.span.start, m.span.end);
+    const h: Hit = {
+      decisionId: "page_name",
+      group: "items",
+      span: m.span,
+      strength: "definite",
+      rule: "page-name",
+      why: `The client listed "${quote}".`,
+      value: quote,
+    };
+    byClause.set(clause, [...(byClause.get(clause) ?? []), h]);
+  }
+  const names: Hit[] = [];
+  let listHit: Hit | undefined;
+  for (const [clause, hs] of byClause) {
+    const talksPages = /(?<![\p{L}])(?:pages?|sections?|pg)(?![\p{L}])/iu.test(clause.text);
+    if (!(talksPages || hs.length >= 2)) continue;
+    names.push(...hs);
+    if (hs.length >= 2 && !listHit) {
+      const start = hs[0].span.start;
+      let end = hs[hs.length - 1].span.end;
+      const after = /^\s*(?:pages?|sections?)(?![\p{L}])/iu.exec(original.slice(end));
+      if (after) end += after[0].length;
+      const quote = original.slice(start, end);
+      listHit = {
+        decisionId: "quantity",
+        group: "items",
+        span: { start, end },
+        strength: "definite",
+        rule: "count:named-pages",
+        why: `Confirmed because the client listed the pages: "${quote}".`,
+        value: quote,
+        count: hs.length,
+        noun: "pages",
+        normalised: `${hs.length} pages, named`,
+      };
+    }
+  }
+  return { names: names.sort((a, b) => a.span.start - b.span.start), listHit };
+}
+
+export const FEATURE_NAMES = Object.keys(FEATURES);

@@ -39,4 +39,88 @@ export type Item = {
   why: string;
   trigger?: Evidence;
   provenance: Provenance;
+  /** Display title for non-core items (e.g. "Selling online", or the client's own label). */
+  title?: string;
+  count?: number;
+  noun?: string;
+};
+
+/** What a deterministic rule found, before labelling. */
+export type Hit = {
+  decisionId: string;
+  group: Group;
+  span: Span;
+  strength: "definite" | "vague";
+  /** Name of the rule that fired (shown in "Why?" and in test reports). */
+  rule: string;
+  why: string;
+  value?: string;
+  normalised?: string;
+  count?: number;
+  noun?: string;
+  /** Deliverable kind, for deliverable hits. */
+  kind?: DeliverableKind;
+  /** Display title for items that are not core decisions (e.g. a client's own "Label:"). */
+  title?: string;
+};
+
+export type DeliverableKind = "website" | "app" | "logo" | "video" | "social" | "print" | "other";
+
+export type VagueFlag = {
+  span: Span;
+  term: string;
+  decisionId: string;
+  why: string;
+};
+
+export type Question = {
+  id: string;
+  decisionId: string;
+  text: string;
+  rank: number;
+  /** Offset in the original right after the word that raised it (for Reply In Their Words). */
+  anchor?: number;
+  /** The client's words this question quotes back, if any. */
+  quotes?: Evidence;
+  why: string;
+};
+
+export type Row = {
+  id: string;
+  text: string;
+  evidence?: Evidence;
+  /** "To be confirmed" rows carry no evidence and say so. */
+  pending?: boolean;
+};
+
+/** Summary line built from template slots; never free text. */
+export type SummaryPart =
+  | { type: "text"; text: string }
+  | { type: "clip"; itemId: string; evidence: Evidence }
+  | { type: "bar"; decisionId: string };
+
+export type Reminder = { decisionId: string; title: string; text: string; item?: Item };
+
+export type Review = {
+  original: string;
+  items: Item[];
+  vague: VagueFlag[];
+  questions: Question[];
+  askLater: Question[];
+  checklist: Row[];
+  clientAsked: Item[];
+  notIncluded: string[];
+  summary: SummaryPart[];
+  reminders: Reminder[];
+  kind: DeliverableKind | null;
+  counts: { confirmed: number; unclear: number; missing: number; toAsk: number };
+  meta: {
+    aiUsed: boolean;
+    aiBlocked: number;
+    aiAccepted: number;
+    fallbackReason?: string;
+    notARequest: boolean;
+    receivedOn?: string;
+    ms: number;
+  };
 };

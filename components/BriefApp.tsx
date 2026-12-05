@@ -6,6 +6,8 @@
 import { Component, useEffect, useState } from "react";
 import { analyse } from "@/engine/analyse";
 import type { Review } from "@/engine/types";
+import { askAi } from "@/lib/ai/client";
+import { AiNote, useAi } from "./ai/AiSetting";
 import { PasteScreen } from "./paste/PasteScreen";
 import { ReviewScreen } from "./review/ReviewScreen";
 import { ToastProvider } from "./ui/Toast";
@@ -34,6 +36,8 @@ export function BriefApp() {
   const [review, setReview] = useState<Review | null>(null);
   const [plain, setPlain] = useState(false);
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ai = useAi();
 
   useEffect(() => {
     // settings only (never content) may persist
@@ -41,19 +45,40 @@ export function BriefApp() {
     setPlain(readSetting(PLAIN_KEY));
   }, []);
 
-  const run = () => {
+  const onText = (t: string) => {
+    setText(t);
+    ai.setDraft(t);
+  };
+
+  const run = async () => {
+    if (busy) return;
+    setError(false);
+    setBusy(true);
     try {
-      setError(false);
-      setReview(analyse(text, { receivedOn: receivedOn || undefined }));
+      const opts = { receivedOn: receivedOn || undefined };
+      let result: Review;
+      if (ai.on) {
+        const answer = await askAi(text);
+        result =
+          "candidates" in answer
+            ? analyse(text, { ...opts, aiCandidates: answer.candidates })
+            : analyse(text, { ...opts, fallbackReason: answer.fallback });
+      } else {
+        result = analyse(text, opts);
+      }
+      setReview(result);
       window.scrollTo({ top: 0 });
     } catch {
       setError(true);
+    } finally {
+      setBusy(false);
     }
   };
 
   const startOver = () => {
     setReview(null);
     setText("");
+    ai.setDraft("");
     setReceivedOn("");
     window.scrollTo({ top: 0 });
   };
@@ -79,10 +104,11 @@ export function BriefApp() {
           <PasteScreen
             text={text}
             receivedOn={receivedOn}
-            onText={setText}
+            onText={onText}
             onReceivedOn={setReceivedOn}
             onReview={run}
-            aiNote={<>Runs in your browser. Nothing is sent or saved.</>}
+            busy={busy}
+            aiNote={<AiNote />}
           />
         </>
       )}

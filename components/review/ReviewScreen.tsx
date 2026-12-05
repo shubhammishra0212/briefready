@@ -13,6 +13,7 @@ import {
 import { formatCopy, type CopyFormat } from "@/engine/render/reply";
 import type { Review } from "@/engine/types";
 import { copyText } from "@/lib/clipboard";
+import { FALLBACK_WORDS, type FallbackReason } from "@/lib/ai/contract";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useToast } from "../ui/Toast";
 import { BriefTab, titleOf } from "./BriefTab";
@@ -106,6 +107,24 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
   };
 
   const banners: { id: string; text: string }[] = [];
+  if (review.meta.fallbackReason) {
+    banners.push({
+      id: "ai-skipped",
+      text: `AI step skipped — results come from rules only. Still accurate; may find fewer items. (${
+        FALLBACK_WORDS[review.meta.fallbackReason as FallbackReason] ?? "The AI didn't answer."
+      })`,
+    });
+  }
+  if (review.meta.aiBlocked > 0) {
+    banners.push({
+      id: "ai-blocked",
+      text: `The AI suggested ${review.meta.aiBlocked} ${
+        review.meta.aiBlocked === 1 ? "thing" : "things"
+      } it couldn't quote exactly from the message. ${
+        review.meta.aiBlocked === 1 ? "It was" : "They were"
+      } left out.`,
+    });
+  }
   if (review.meta.notARequest) {
     banners.push({
       id: "thin",

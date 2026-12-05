@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { BlackBar, Badge, Clipping, HandInk } from "@/components/marks/Marks";
+import { AiSettingProvider, AiSwitch } from "@/components/ai/AiSetting";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { isAiAvailable } from "@/lib/server/ai-available";
 
 export const metadata: Metadata = { title: "How it works · BriefReady" };
 
 export default function HowItWorks() {
   return (
-    <>
-      <SiteHeader />
+    <AiSettingProvider available={isAiAvailable()}>
+      <SiteHeader aiSwitch={<AiSwitch />} />
       <main className="mx-auto max-w-[720px] space-y-10 px-4 pt-10 pb-8 text-[17px] leading-relaxed sm:px-6">
         <div className="space-y-2">
           <h1 className="text-[30px] font-semibold tracking-tight">How it works</h1>
@@ -108,6 +110,6 @@ export default function HowItWorks() {
         </section>
       </main>
       <SiteFooter />
-    </>
+    </AiSettingProvider>
   );
 }

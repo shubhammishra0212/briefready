@@ -11,6 +11,7 @@ type Props = {
   onText: (t: string) => void;
   onReceivedOn: (d: string) => void;
   onReview: () => void;
+  busy?: boolean;
   aiNote?: React.ReactNode;
 };
 
@@ -22,7 +23,15 @@ const useIsMac = () => useSyncExternalStore(noSubscribe, onMac, () => false);
 
 const wordCount = (s: string) => (s.trim().match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
-export function PasteScreen({ text, receivedOn, onText, onReceivedOn, onReview, aiNote }: Props) {
+export function PasteScreen({
+  text,
+  receivedOn,
+  onText,
+  onReceivedOn,
+  onReview,
+  busy = false,
+  aiNote,
+}: Props) {
   const [showDate, setShowDate] = useState(Boolean(receivedOn));
   const area = useRef<HTMLTextAreaElement>(null);
   const ids = { help: useId(), count: useId(), date: useId(), err: useId() };
@@ -140,8 +149,14 @@ export function PasteScreen({ text, receivedOn, onText, onReceivedOn, onReview, 
             <span className="hidden text-[14px] text-muted sm:inline" aria-hidden="true">
               {isMac ? "⌘" : "Ctrl"} + Enter
             </span>
-            <Button variant="primary" type="submit" disabled={!ready} className="px-6">
-              Review message
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={!ready || busy}
+              aria-busy={busy}
+              className="px-6"
+            >
+              {busy ? "Reading the message…" : "Review message"}
             </Button>
           </div>
         </div>

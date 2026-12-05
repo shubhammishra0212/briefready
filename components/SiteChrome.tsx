@@ -14,16 +14,16 @@ export function SiteHeader({ aiSwitch }: { aiSwitch?: React.ReactNode }) {
             Nothing assumed, everything cited.
           </span>
         </Link>
-        <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-[15px]">
+        <nav aria-label="Main" className="ml-auto flex items-center gap-0.5 text-[15px] sm:gap-1">
           <Link
             href="/"
-            className="flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-paper"
+            className="flex min-h-11 items-center rounded-md px-3 font-semibold whitespace-nowrap hover:bg-paper"
           >
             New brief
           </Link>
           <Link
             href="/privacy"
-            className="flex min-h-11 items-center rounded-md px-3 hover:bg-paper"
+            className="flex min-h-11 items-center rounded-md px-3 whitespace-nowrap hover:bg-paper"
           >
             Privacy
           </Link>

@@ -1,29 +1,38 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
+type Size = "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 min-h-11 rounded-md px-4 text-[15px] font-semibold select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
 
-const VARIANTS: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#2a2a2a]",
-  secondary: "bg-white text-ink border border-line hover:bg-paper",
-  ghost: "bg-transparent text-ink hover:bg-paper",
+const SIZES: Record<Size, string> = {
+  md: "min-h-11 px-4 text-[15px]",
+  lg: "min-h-[52px] px-6 text-[16px]",
 };
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant };
+const VARIANTS: Record<Variant, string> = {
+  primary: "bg-ink text-white hover:bg-[#33312a] active:bg-black",
+  secondary: "bg-surface text-ink border border-line-strong hover:bg-paper active:bg-line",
+  ghost: "bg-transparent text-ink hover:bg-paper active:bg-line",
+};
+
+/** The same look for links (next/link or <a>) that act as buttons. */
+export function buttonClass(variant: Variant = "secondary", size: Size = "md", extra = "") {
+  return `${BASE} ${SIZES[size]} ${VARIANTS[variant]} ${extra}`;
+}
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  size?: Size;
+};
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "secondary", className = "", type = "button", ...rest },
+  { variant = "secondary", size = "md", className = "", type = "button", ...rest },
   ref,
 ) {
   return (
-    <button
-      ref={ref}
-      type={type}
-      className={`${BASE} ${VARIANTS[variant]} ${className}`}
-      {...rest}
-    />
+    <button ref={ref} type={type} className={buttonClass(variant, size, className)} {...rest} />
   );
 });
 
@@ -38,7 +47,7 @@ export const IconButton = forwardRef<
       type={type}
       aria-label={label}
       title={label}
-      className={`inline-flex size-11 items-center justify-center rounded-md text-muted hover:bg-paper hover:text-ink disabled:opacity-40 ${className}`}
+      className={`inline-flex size-11 items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink disabled:opacity-40 ${className}`}
       {...rest}
     />
   );

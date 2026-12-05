@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
-import { AiSettingProvider, AiSwitch } from "@/components/ai/AiSetting";
+import { PageHead, Section } from "@/components/site/Article";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { isAiAvailable } from "@/lib/server/ai-available";
+import { SESSION_DAYS } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Privacy · BriefReady" };
 
 export default function Privacy() {
   const aiAvailable = isAiAvailable();
   return (
-    <AiSettingProvider available={isAiAvailable()}>
-      <SiteHeader aiSwitch={<AiSwitch />} />
-      <main className="mx-auto max-w-[720px] space-y-8 px-4 pt-10 pb-8 text-[17px] leading-relaxed sm:px-6">
-        <h1 className="text-[30px] font-semibold tracking-tight">Privacy</h1>
+    <>
+      <SiteHeader />
+      <main className="pb-8">
+        <PageHead
+          title="Privacy"
+          lead="Your client’s message is never saved. This page says exactly what does leave your browser, and what we keep."
+        />
 
-        <section className="space-y-2">
-          <h2 className="text-[20px]">Your client&rsquo;s message stays in your browser</h2>
+        <Section title="Your client’s message">
           <p>
             The review is built by code running in your browser. The message you paste is not sent
             to our server, is not saved, and is not put in the page address. Refreshing the page or
-            pressing &ldquo;Start over&rdquo; clears it.
+            pressing &ldquo;Start over&rdquo; clears it. This is the same whether or not you are
+            signed in.
           </p>
           {aiAvailable ? (
             <>
@@ -46,36 +50,50 @@ export default function Privacy() {
               service.
             </p>
           )}
-        </section>
+        </Section>
 
-        <section className="space-y-2">
-          <h2 className="text-[20px]">What we store</h2>
+        <Section title="Your account">
           <p>
-            Nothing. There are no accounts, no database, no analytics and no tracking cookies. Two
-            settings (Plain view and the AI switch, on or off) are kept in your own browser&rsquo;s
-            storage so they&rsquo;re remembered next time. They never contain any message text.
+            Signing in is optional and uses Google. We ask Google only for your account ID, your
+            name and your email address. We don&rsquo;t get your password or access to your Gmail,
+            Drive or contacts.
           </p>
-        </section>
+          <p>
+            There is no user database. Your name and email are kept only in a signed cookie in your
+            browser for up to {SESSION_DAYS} days. Signing out deletes it. Google knows that you
+            signed in to BriefReady, as with any &ldquo;Sign in with Google&rdquo;.
+          </p>
+        </Section>
 
-        <section className="space-y-2">
-          <h2 className="text-[20px]">Hosting</h2>
+        <Section title="What is kept in your browser">
+          <ul className="list-disc space-y-2 pl-6 marker:text-muted">
+            <li>Two settings: Plain view, and the AI switch (on or off).</li>
+            <li>How many free reviews you have used, as a number.</li>
+            <li>When signed in, the sign-in cookie described above.</li>
+          </ul>
+          <p>
+            None of these ever contain message text. There are no analytics and no tracking cookies.
+          </p>
+        </Section>
+
+        <Section title="Hosting">
           <p>
             The site is hosted on Vercel. Like any website, the host handles ordinary page requests
             (for example, your IP address and the page you opened). Those requests don&rsquo;t
             include the text you paste.
           </p>
-        </section>
+        </Section>
 
-        <section className="space-y-2">
-          <h2 className="text-[20px]">Security</h2>
+        <Section title="Security">
           <p>
             The site sends strict security headers (including a Content-Security-Policy that blocks
-            outside scripts) and shows all text as plain text, never as code. Anyone can check the
-            headers in their browser&rsquo;s developer tools.
+            outside scripts) and shows all text as plain text, never as code. The sign-in cookie
+            can&rsquo;t be read by scripts on the page. Anyone can check the headers in their
+            browser&rsquo;s developer tools.
           </p>
-        </section>
+        </Section>
       </main>
       <SiteFooter />
-    </AiSettingProvider>
+    </>
   );
 }

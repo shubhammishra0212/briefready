@@ -1,16 +1,21 @@
 @import "tailwindcss";
 
 /*
- * BriefReady design tokens (spec §6.1). White / black / cobalt paper look.
- * Cobalt is reserved for the user's own ink (handwriting) and the focus ring.
+ * BriefReady design tokens. Warm paper, white sheets, black ink and one
+ * accent. Cobalt is reserved for the user's own ink (handwriting), links in
+ * running text and the focus ring.
  */
 :root {
-  --bg: #ffffff;
-  --paper: #faf9f6;
-  --ink: #111111;
-  --muted: #5b5b5b;
-  --line: #e4e2dc;
-  --cobalt: #1f45d6;
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --paper: #efece5;
+  --ink: #17160f;
+  --muted: #5d5a52;
+  --line: #e2ded4;
+  --line-strong: #cbc5b7;
+  --cobalt: #2440c6;
+  /* Width of the panel sidebar, so fixed bars start beside it. */
+  --panel-offset: 0px;
   --ok: #0e6b3a;
   --warn: #8a4b00;
   --danger: #b3261e;
@@ -18,7 +23,9 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface: var(--surface);
   --color-paper: var(--paper);
+  --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -51,6 +58,20 @@ h2,
 h3 {
   font-weight: 600;
   line-height: 1.25;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Editorial display type: the serif at its display optical size. */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  font-optical-sizing: auto;
 }
 
 :focus-visible {

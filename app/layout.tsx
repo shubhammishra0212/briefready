@@ -7,7 +7,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const sourceSerif = Source_Serif_4({
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
+  axes: ["opsz"],
   variable: "--font-source-serif",
   display: "swap",
 });
@@ -19,16 +19,16 @@ const kalam = Kalam({
 });
 
 export const metadata: Metadata = {
-  title: "BriefReady — nothing assumed, everything cited",
+  title: "BriefReady — know what your client actually asked for",
   description:
-    "Paste a client's message. See what they actually said, what's unclear and what to ask. Nothing is saved.",
+    "Paste a client's message. See what they actually said, word for word, what they left vague and what to ask before you quote. Nothing you paste is saved.",
   referrer: "no-referrer",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#f6f4ef",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

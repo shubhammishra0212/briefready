@@ -41,11 +41,9 @@ export function PasteScreen({
   const isMac = useIsMac();
 
   return (
-    <main className="mx-auto max-w-[760px] px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
-      <h1 className="text-[28px] font-semibold tracking-tight sm:text-[32px]">
-        Paste your client&rsquo;s message
-      </h1>
-      <p id={ids.help} className="mt-2 text-[17px] text-muted">
+    <main className="mx-auto max-w-[760px] px-4 pt-10 pb-16 sm:px-6 sm:pt-16">
+      <h1 className="display text-[34px] sm:text-[44px]">Paste your client&rsquo;s message</h1>
+      <p id={ids.help} className="mt-3 text-[17px] leading-relaxed text-muted">
         We&rsquo;ll show what they actually said, what&rsquo;s unclear and what to ask. Nothing is
         saved.
       </p>
@@ -77,7 +75,7 @@ export function PasteScreen({
           aria-describedby={`${ids.help} ${over ? ids.err : ""} ${ids.count}`}
           aria-invalid={over || undefined}
           placeholder={"e.g. hi bro need website for my shop, modern type, need it jaldi"}
-          className="block w-full resize-y rounded-md border border-line bg-paper px-4 py-3 font-serif text-[17px] leading-relaxed placeholder:font-sans placeholder:text-[16px] placeholder:text-muted focus:border-ink focus:outline-none"
+          className="block w-full resize-y rounded-xl border border-line-strong bg-surface px-5 py-4 font-serif text-[18px] leading-relaxed shadow-[0_1px_0_rgba(23,22,15,0.04)] placeholder:font-sans placeholder:text-[16px] placeholder:text-muted focus:border-ink focus:outline-none"
         />
         <div className="mt-1 flex min-h-6 justify-end text-[14px] text-muted" id={ids.count}>
           {text.length > MAX_CHARS * 0.8 ? (
@@ -103,7 +101,7 @@ export function PasteScreen({
                 onText(ex.text);
                 area.current?.focus();
               }}
-              className="min-h-11 rounded-md border border-line bg-white px-3 text-[15px] hover:bg-paper"
+              className="min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-[15px] hover:bg-paper"
             >
               {ex.label}
             </button>
@@ -122,7 +120,7 @@ export function PasteScreen({
                 type="date"
                 value={receivedOn}
                 onChange={(e) => onReceivedOn(e.target.value)}
-                className="min-h-11 rounded-md border border-line bg-white px-3 text-[15px]"
+                className="min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-[15px]"
               />
               <span className="text-[14px] text-muted">
                 Helps with &ldquo;next Friday&rdquo; or &ldquo;kal&rdquo;.

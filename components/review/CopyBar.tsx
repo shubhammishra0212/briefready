@@ -20,7 +20,7 @@ export function CopyBar({
   onStartOver: () => void;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur-sm">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface lg:left-(--panel-offset)">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <AlertDialog.Root>
           <AlertDialog.Trigger asChild>

@@ -1,5 +1,5 @@
 "use client";
-import { X } from "lucide-react";
+import { Check, CircleHelp, Waves, X } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useMemo, useState } from "react";
 import {
@@ -133,11 +133,25 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
   }
 
   const summaryLine = (
-    <p className="text-[16px]" aria-live="polite">
-      <span className="font-semibold">Readiness:</span> {ready.confirmed} confirmed ·{" "}
-      {ready.unclear} unclear · {ready.toAsk} to ask
-      <span className="sr-only">. Review ready.</span>
-    </p>
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
+      <h1 className="display text-[30px] sm:text-[36px]">Review</h1>
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold" aria-live="polite">
+        <span className="sr-only">Readiness: </span>
+        <span className="inline-flex items-center gap-1.5 text-ok">
+          <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+          {ready.confirmed} confirmed
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-warn">
+          <Waves size={16} strokeWidth={2.5} aria-hidden="true" />
+          {ready.unclear} unclear
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <CircleHelp size={16} strokeWidth={2.5} aria-hidden="true" />
+          {ready.toAsk} to ask
+        </span>
+        <span className="sr-only">. Review ready.</span>
+      </p>
+    </div>
   );
 
   const bannerEls = (
@@ -149,7 +163,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
           <div
             key={b.id}
             role="status"
-            className="flex items-center gap-2 rounded-md border border-line bg-paper py-1 pr-1 pl-4 text-[15px]"
+            className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface py-1 pr-1 pl-4 text-[15px]"
           >
             <span className="flex-1">{b.text}</span>
             <button
@@ -181,7 +195,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
       type="button"
       aria-pressed={plain}
       onClick={() => onPlain(!plain)}
-      className="min-h-11 rounded-md border border-line bg-white px-3 text-[15px] hover:bg-paper aria-pressed:bg-ink aria-pressed:text-white"
+      className="min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-[15px] font-semibold hover:bg-paper aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
     >
       Plain view
     </button>
@@ -210,15 +224,17 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
   };
 
   const tabTrigger =
-    "min-h-11 min-w-0 flex-1 rounded-md px-1.5 text-[14px] font-semibold text-muted data-[state=active]:bg-ink data-[state=active]:text-white sm:flex-none sm:px-3 sm:text-[15px]";
+    "-mb-px min-h-12 min-w-0 flex-1 border-b-2 border-transparent px-1 text-[15px] font-semibold text-muted hover:text-ink data-[state=active]:border-ink data-[state=active]:text-ink sm:flex-none sm:px-4";
+  const sheet = "rounded-xl border border-line bg-surface px-4 py-4 sm:px-6 sm:py-5";
 
   return (
-    <main className={`mx-auto max-w-[1240px] px-4 pt-6 pb-32 sm:px-6 ${plain ? "plain" : ""}`}>
-      <h1 className="sr-only">Review</h1>
+    <main
+      className={`mx-auto max-w-[1240px] px-4 pt-6 pb-32 sm:px-6 lg:pt-8 ${plain ? "plain" : ""}`}
+    >
       {desktop ? (
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
           <section aria-labelledby="orig-h" className="sticky top-4 self-start">
-            <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-md border border-line bg-paper p-5">
+            <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-xl border border-line bg-surface p-5">
               <h2 id="orig-h" className="mb-3 text-[15px] font-semibold text-muted">
                 Client&rsquo;s message <span className="font-medium">(read-only)</span>
               </h2>
@@ -230,10 +246,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
             {bannerEls}
             {summaryLine}
             <Tabs.Root value={tab} onValueChange={setTab}>
-              <Tabs.List
-                aria-label="Review"
-                className="flex gap-1 rounded-md border border-line bg-paper p-1"
-              >
+              <Tabs.List aria-label="Review" className="flex gap-2 border-b border-line">
                 <Tabs.Trigger value="brief" className={tabTrigger}>
                   Brief
                 </Tabs.Trigger>
@@ -244,13 +257,13 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
                   Checklist
                 </Tabs.Trigger>
               </Tabs.List>
-              <Tabs.Content value="brief" className="pt-5">
+              <Tabs.Content value="brief" className={`mt-5 ${sheet}`}>
                 {panes.brief}
               </Tabs.Content>
-              <Tabs.Content value="questions" className="pt-5">
+              <Tabs.Content value="questions" className={`mt-5 ${sheet}`}>
                 {panes.questions}
               </Tabs.Content>
-              <Tabs.Content value="checklist" className="pt-5">
+              <Tabs.Content value="checklist" className={`mt-5 ${sheet}`}>
                 {panes.checklist}
               </Tabs.Content>
             </Tabs.Root>
@@ -263,7 +276,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
           <Tabs.Root value={tab} onValueChange={setTab}>
             <Tabs.List
               aria-label="Review"
-              className="sticky top-0 z-30 flex gap-1 rounded-md border border-line bg-paper p-1"
+              className="sticky top-0 z-30 -mx-4 flex gap-1 border-b border-line bg-bg px-4"
             >
               <Tabs.Trigger value="message" className={tabTrigger}>
                 Message
@@ -279,16 +292,16 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
               </Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value="message" className="pt-4">
-              <div className="rounded-md border border-line bg-paper p-4">{original}</div>
+              <div className={sheet}>{original}</div>
               <div className="mt-3">{plainToggle}</div>
             </Tabs.Content>
-            <Tabs.Content value="brief" className="pt-4">
+            <Tabs.Content value="brief" className={`mt-4 ${sheet}`}>
               {panes.brief}
             </Tabs.Content>
-            <Tabs.Content value="questions" className="pt-4">
+            <Tabs.Content value="questions" className={`mt-4 ${sheet}`}>
               {panes.questions}
             </Tabs.Content>
-            <Tabs.Content value="checklist" className="pt-4">
+            <Tabs.Content value="checklist" className={`mt-4 ${sheet}`}>
               {panes.checklist}
             </Tabs.Content>
           </Tabs.Root>

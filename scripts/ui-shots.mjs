@@ -34,6 +34,8 @@ async function sessionCookie() {
   const token = await new SignJWT({ email: "test.user@example.com", name: "Test User" })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("ui-shots-test-user")
+    .setIssuer("briefready")
+    .setAudience("briefready")
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(new TextEncoder().encode(secret));
@@ -94,7 +96,11 @@ try {
   for (const [vp, size] of Object.entries(VIEWPORTS)) {
     for (const s of SCREENS) {
       if (s.signedIn && !cookie) continue;
-      const context = await browser.newContext({ viewport: size, ...size, reducedMotion: "reduce" });
+      const context = await browser.newContext({
+        viewport: size,
+        ...size,
+        reducedMotion: "reduce",
+      });
       if (s.signedIn) await context.addCookies([cookie]);
       const page = await context.newPage();
       if (s.before) await s.before(page);

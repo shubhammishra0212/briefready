@@ -7,9 +7,11 @@ import { Component, useEffect, useState } from "react";
 import { analyse } from "@/engine/analyse";
 import type { Review } from "@/engine/types";
 import { askAi } from "@/lib/ai/client";
+import { FREE_REVIEWS, freeUsed, countFreeReview } from "@/lib/trial";
 import { AiNote, useAi } from "./ai/AiSetting";
 import { PasteScreen } from "./paste/PasteScreen";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { SignInGate } from "./trial/Trial";
 import { ToastProvider } from "./ui/Toast";
 import { Button } from "./ui/Button";
 
@@ -30,13 +32,15 @@ function writeSetting(key: string, v: boolean) {
   }
 }
 
-export function BriefApp() {
+/** `trial`: a visitor without an account gets FREE_REVIEWS reviews, then a sign-in prompt. */
+export function BriefApp({ trial = false }: { trial?: boolean }) {
   const [text, setText] = useState("");
   const [receivedOn, setReceivedOn] = useState("");
   const [review, setReview] = useState<Review | null>(null);
   const [plain, setPlain] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState(false);
   const ai = useAi();
 
   useEffect(() => {
@@ -52,6 +56,10 @@ export function BriefApp() {
 
   const run = async () => {
     if (busy) return;
+    if (trial && freeUsed() >= FREE_REVIEWS) {
+      setGate(true);
+      return;
+    }
     setError(false);
     setBusy(true);
     try {
@@ -67,6 +75,7 @@ export function BriefApp() {
         result = analyse(text, opts);
       }
       setReview(result);
+      if (trial) countFreeReview();
       window.scrollTo({ top: 0 });
     } catch {
       setError(true);
@@ -112,6 +121,7 @@ export function BriefApp() {
           />
         </>
       )}
+      {trial ? <SignInGate open={gate} onOpenChange={setGate} /> : null}
     </ToastProvider>
   );
 }

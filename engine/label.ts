@@ -65,11 +65,18 @@ export function labelItems(original: string, hits: Hit[]): Item[] {
   for (const d of ASK) {
     const mine = hits.filter((h) => h.decisionId === d.id);
     const definite = mine.filter((h) => h.strength === "definite");
-    const vague = mine.filter((h) => h.strength === "vague");
+    const hedged = mine.filter(isHedged);
+    const vague = mine.filter((h) => h.strength === "vague" && !isHedged(h));
 
-    if (definite.length > 0) {
-      const chosen = MULTI.has(d.id) ? definite : [pickBest(definite)];
-      for (const h of chosen) items.push(itemFrom(original, h, "confirmed", nextId(d.id)));
+    if (MULTI.has(d.id) && definite.length + hedged.length > 0) {
+      // each thing they named is its own line; hedged ones stay, marked Unclear
+      for (const h of [...definite, ...hedged].sort((a, b) => a.span.start - b.span.start))
+        items.push(hedgedOr(original, h, nextId(d.id)));
+    } else if (definite.length > 0) {
+      items.push(itemFrom(original, pickBest(definite), "confirmed", nextId(d.id)));
+    } else if (hedged.length > 0) {
+      // "maybe by Friday" is an unclear date: the usual Unclear question fits
+      items.push(itemFrom(original, hedged[0], "unclear", nextId(d.id)));
     } else if (vague.length > 0) {
       const h = vague[0];
       const others = vague.slice(1).map((v) => `"${original.slice(v.span.start, v.span.end)}"`);
@@ -91,8 +98,8 @@ export function labelItems(original: string, hits: Hit[]): Item[] {
   // things the client stated that aren't core decisions: lengths, platforms, links, own labels
   const coreIds = new Set(DECISIONS.map((d) => d.id));
   for (const h of hits) {
-    if (coreIds.has(h.decisionId) || h.strength !== "definite") continue;
-    items.push(itemFrom(original, h, "confirmed", nextId(h.decisionId)));
+    if (coreIds.has(h.decisionId) || (h.strength !== "definite" && !isHedged(h))) continue;
+    items.push(hedgedOr(original, h, nextId(h.decisionId)));
   }
   // stated quote-decisions (e.g. "2 revisions") are kept, but as reminders, not questions
   for (const d of DECISIONS.filter((x) => x.kind === "quote")) {
@@ -100,6 +107,14 @@ export function labelItems(original: string, hits: Hit[]): Item[] {
     if (h) items.push(itemFrom(original, h, "confirmed", nextId(d.id)));
   }
   return items;
+}
+
+const isHedged = (h: Hit) => h.rule.startsWith("hedge:");
+
+/** Confirmed, unless the client hedged it ("maybe a blog"). */
+function hedgedOr(original: string, h: Hit, id: string): Item {
+  if (!isHedged(h)) return itemFrom(original, h, "confirmed", id);
+  return { ...itemFrom(original, h, "unclear", id), hedged: true };
 }
 
 /** Prefer a hit that carries a number or a parsed value, then the earliest. */

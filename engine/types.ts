@@ -39,6 +39,8 @@ export type Item = {
   why: string;
   trigger?: Evidence;
   provenance: Provenance;
+  /** The client hedged it ("maybe a blog"): Unclear, with its own question. */
+  hedged?: boolean;
   /** Display title for non-core items (e.g. "Selling online", or the client's own label). */
   title?: string;
   count?: number;

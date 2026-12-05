@@ -57,7 +57,7 @@ export function buildQuestions(
   const all: Question[] = [];
 
   for (const d of ASK) {
-    const item = items.find((i) => i.decisionId === d.id);
+    const item = items.find((i) => i.decisionId === d.id && !i.hedged);
     if (!item || item.label === "confirmed") continue;
     const special = kind ? BY_KIND[kind]?.[d.id] : undefined;
     let text: string;
@@ -86,6 +86,21 @@ export function buildQuestions(
       anchor,
       quotes: item.label === "unclear" ? item.evidence : undefined,
       why,
+    });
+  }
+
+  // "Maybe a blog": ask whether they want it, right after where they said it
+  for (const item of items) {
+    if (!item.hedged || !item.evidence) continue;
+    const rank = ASK.find((d) => d.id === item.decisionId)?.rank ?? 6;
+    all.push({
+      id: `q-hedge-${item.evidence.span.start}`,
+      decisionId: item.decisionId,
+      text: `You wrote "${item.evidence.quote}". Should that be part of this job?`,
+      rank: rank + 0.1,
+      anchor: item.evidence.span.end,
+      quotes: item.evidence,
+      why: item.why,
     });
   }
 

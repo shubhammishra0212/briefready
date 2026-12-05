@@ -9,11 +9,12 @@ import { findCounts } from "./counts";
 import { findDates } from "./dates";
 import { findDeliverables } from "./deliverable";
 import { findFeatures, findPageNames, findPlatforms } from "./features";
+import { applyHedges } from "./hedge";
 import { findLabelled } from "./labelled";
 import { findLinks } from "./links";
 import { findMoney } from "./money";
 import { findRoles } from "./roles";
-import { overlaps } from "./scan";
+import { contains, overlaps } from "./scan";
 import { findVague } from "./vague";
 
 export type RulesResult = {
@@ -69,10 +70,21 @@ export function runRules(
     ...roles,
     ...labelled,
   ];
-  const hits = [...definite, ...vagueHits].sort(
+  // "maybe a blog": a hedge just before a stated thing makes it Unclear, not Confirmed
+  const hedged = applyHedges(original, c, cl, definite);
+  const vagueFlags = [
+    ...flags.filter((f) => !hedged.flags.some((h) => contains(h.span, f.span))),
+    ...hedged.flags,
+  ].sort((a, b) => a.span.start - b.span.start);
+  const plainVague = vagueHits.filter((v) => !hedged.flags.some((h) => contains(h.span, v.span)));
+  const hits = [...hedged.hits, ...plainVague].sort(
     (a, b) => a.span.start - b.span.start || a.decisionId.localeCompare(b.decisionId),
   );
 
-  const kind = deliverables[0]?.kind ?? null;
-  return { hits, vague: flags, pageNames, clauses: cl, kind };
+  const kind =
+    (
+      hedged.hits.find((h) => h.decisionId === "deliverable" && h.strength === "definite") ??
+      deliverables[0]
+    )?.kind ?? null;
+  return { hits, vague: vagueFlags, pageNames, clauses: cl, kind };
 }

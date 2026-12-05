@@ -70,7 +70,8 @@ export default function HowItWorks() {
             </li>
             <li>
               Fixed rules look for what to make, how many, dates, money, features, who supplies
-              content and who approves, plus vague words in English and Hinglish.
+              content and who approves, plus vague words in English and Hinglish. Anything the
+              client hedged (&ldquo;maybe a blog&rdquo;) is marked Unclear, not Confirmed.
             </li>
             <li>
               Every quote is checked against your original message. If the exact words aren&rsquo;t

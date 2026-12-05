@@ -1,14 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Inter, Kalam, Source_Serif_4 } from "next/font/google";
+import { Instrument_Sans, Kalam, Newsreader } from "next/font/google";
 import "./globals.css";
 
-/* Fonts are downloaded at build time and served from this site (no runtime Google requests). */
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sourceSerif = Source_Serif_4({
+/*
+ * Fonts are downloaded at build time and served from this site (no runtime Google requests).
+ * Newsreader: editorial serif with optical sizes and a true italic (headlines, quotes).
+ * Instrument Sans: the interface. Kalam: the user's own handwriting mark.
+ */
+const sans = Instrument_Sans({
   subsets: ["latin", "latin-ext"],
+  variable: "--font-sans-face",
+  display: "swap",
+});
+const serif = Newsreader({
+  subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
   axes: ["opsz"],
-  variable: "--font-source-serif",
+  variable: "--font-serif-face",
   display: "swap",
 });
 const kalam = Kalam({
@@ -35,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Reading request headers makes every page render per request, which the CSP nonce needs.
   await headers();
   return (
-    <html lang="en" className={`${inter.variable} ${sourceSerif.variable} ${kalam.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${kalam.variable}`}>
       <body className="min-h-dvh bg-bg text-ink">{children}</body>
     </html>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSession } from "@/lib/server/session";
+import { StickyHeader } from "./home/StickyHeader";
 import { Wordmark } from "./site/Wordmark";
 import { buttonClass } from "./ui/Button";
 
@@ -10,7 +11,7 @@ const navLink =
 export async function SiteHeader() {
   const session = await getSession();
   return (
-    <header className="border-b border-line">
+    <StickyHeader>
       <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-2 px-5 sm:px-8">
         <Wordmark />
         <nav aria-label="Main" className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -39,7 +40,7 @@ export async function SiteHeader() {
           )}
         </nav>
       </div>
-    </header>
+    </StickyHeader>
   );
 }
 

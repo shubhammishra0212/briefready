@@ -18,7 +18,8 @@ const REF_CUE =
 export function findLinks(original: string, c: Canon, cl: Clause[]): Hit[] {
   const hits: Hit[] = [];
   for (const m of scan(c, URL_RE)) {
-    let { start, end } = m.span;
+    const start = m.span.start;
+    let end = m.span.end;
     while (end > start && /[.,!?)\]]/.test(original[end - 1])) end--;
     const quote = original.slice(start, end);
     const clause = clauseAt(cl, start);

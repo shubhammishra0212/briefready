@@ -123,7 +123,8 @@ export function findDeliverables(original: string, c: Canon): Hit[] {
   const hits: Hit[] = [];
   for (const m of scan(c, RE)) {
     const noun = m.groups[0] ?? "";
-    let { start, end } = m.span;
+    const start = m.span.start;
+    let end = m.span.end;
     // drop a trailing function word the tail may have swallowed ("for my shop and")
     const raw = original.slice(start, end);
     const cut = raw.replace(STOP_TAIL, "").replace(/[\s,]+$/u, "");

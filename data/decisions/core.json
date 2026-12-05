@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "about": "The decisions every project brief needs. 'ask' decisions become questions for the client when missing or unclear. 'quote' decisions are reminders for the freelancer's own quote, never questions for the client.",
+  "decisions": [
+    {
+      "id": "deliverable",
+      "kind": "ask",
+      "group": "what",
+      "title": "What",
+      "rank": 1,
+      "missing": "What exactly do you need made: a website, an app, a logo, a video, something else?"
+    },
+    {
+      "id": "quantity",
+      "kind": "ask",
+      "group": "items",
+      "title": "How many",
+      "rank": 2,
+      "missing": "How many {noun} do you need?",
+      "unclear": "You mentioned \"{quote}\". How many {noun} exactly?"
+    },
+    {
+      "id": "deadline",
+      "kind": "ask",
+      "group": "timeline",
+      "title": "Deadline",
+      "rank": 3,
+      "missing": "By what date do you need it?",
+      "unclear": "You mentioned \"{quote}\". By what date do you need it?"
+    },
+    {
+      "id": "features",
+      "kind": "ask",
+      "group": "features",
+      "title": "Features",
+      "rank": 4,
+      "missing": "What must it do? For example: take orders, bookings, enquiries, or just show information?",
+      "unclear": "You mentioned \"{quote}\". Which features must it have?"
+    },
+    {
+      "id": "content",
+      "kind": "ask",
+      "group": "content",
+      "title": "Content",
+      "rank": 5,
+      "missing": "Who will provide the text and photos: you, or should I?"
+    },
+    {
+      "id": "budget",
+      "kind": "ask",
+      "group": "budget",
+      "title": "Budget",
+      "rank": 6,
+      "missing": "What budget range do you have in mind?",
+      "unclear": "You mentioned \"{quote}\". What budget range do you have in mind?"
+    },
+    {
+      "id": "style",
+      "kind": "ask",
+      "group": "what",
+      "title": "Style",
+      "rank": 7,
+      "missing": "Could you share 2 or 3 examples you like the look of?",
+      "unclear": "You mentioned \"{quote}\". Could you share 2 or 3 examples of what that means to you?"
+    },
+    {
+      "id": "approver",
+      "kind": "ask",
+      "group": "roles",
+      "title": "Approver",
+      "rank": 8,
+      "missing": "Who gives the final approval?"
+    },
+    {
+      "id": "done",
+      "kind": "ask",
+      "group": "roles",
+      "title": "Done means",
+      "rank": 9,
+      "missing": "What should be true for this to count as finished?"
+    },
+    {
+      "id": "revisions",
+      "kind": "quote",
+      "group": "other",
+      "title": "Revisions",
+      "reminder": "Say how many rounds of changes your price includes."
+    },
+    {
+      "id": "payment",
+      "kind": "quote",
+      "group": "other",
+      "title": "Payment terms",
+      "reminder": "Say how and when you'll be paid (for example, 50% upfront)."
+    },
+    {
+      "id": "lead_time",
+      "kind": "quote",
+      "group": "other",
+      "title": "Your lead time",
+      "reminder": "Check the deadline against your own schedule before you agree to it."
+    }
+  ]
+}

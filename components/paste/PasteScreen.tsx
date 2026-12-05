@@ -1,6 +1,6 @@
 "use client";
 import { CalendarPlus } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { MAX_CHARS } from "@/engine/analyse";
 import { EXAMPLES } from "@/lib/examples";
 import { Button } from "../ui/Button";
@@ -14,6 +14,12 @@ type Props = {
   aiNote?: React.ReactNode;
 };
 
+// The server can't know the reader's keyboard, so it says "Ctrl"; the browser
+// corrects it after hydration (no mismatch, no flash of wrong content in the HTML).
+const noSubscribe = () => () => {};
+const onMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+const useIsMac = () => useSyncExternalStore(noSubscribe, onMac, () => false);
+
 const wordCount = (s: string) => (s.trim().match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
 export function PasteScreen({ text, receivedOn, onText, onReceivedOn, onReview, aiNote }: Props) {
@@ -23,7 +29,7 @@ export function PasteScreen({ text, receivedOn, onText, onReceivedOn, onReview, 
   const words = wordCount(text);
   const over = text.length > MAX_CHARS;
   const ready = words >= 3 && !over;
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const isMac = useIsMac();
 
   return (
     <main className="mx-auto max-w-[760px] px-4 pt-10 pb-16 sm:px-6 sm:pt-14">

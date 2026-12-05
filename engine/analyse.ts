@@ -117,7 +117,7 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
     kind: rules.kind,
     counts,
     meta: {
-      aiUsed: (opts.aiCandidates?.length ?? 0) > 0,
+      aiUsed: opts.aiCandidates !== undefined,
       aiBlocked,
       aiAccepted,
       fallbackReason: opts.fallbackReason,

@@ -119,7 +119,11 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
             </Button>
           </form>
         ) : (
-          body
+          // Tapping the quote does what the title button does; the title stays the
+          // keyboard and screen-reader path, so this is a pointer shortcut only.
+          <div className="min-w-0 cursor-pointer" onClick={onSelect}>
+            {body}
+          </div>
         )}
       </div>
       {!editing ? (

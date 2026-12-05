@@ -31,7 +31,7 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading request headers makes every page render per request, which the CSP nonce needs.
   await headers();
   return (

@@ -68,3 +68,119 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- The four marks (spec §6.3) ---------- */
+
+/* Clipping: the client's words, cut out of their message. */
+.clip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 1px 1px 0 rgba(17, 17, 17, 0.12);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.clip svg {
+  flex: none;
+  align-self: center;
+  color: var(--muted);
+}
+
+/* Black bar: nobody said it. */
+.bar {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 2px 10px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Handwriting: the user's own words. */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--cobalt);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+/* In the original message: where a clipping was cut from. */
+.src-clip {
+  outline: 1px dashed #9a978f;
+  outline-offset: 1px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+/* In the original message: a vague word. Sharp on hover/focus. */
+.src-vague {
+  filter: blur(1.2px);
+  text-decoration: underline dotted var(--warn);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: help;
+  transition: filter 120ms ease;
+}
+.src-vague:hover,
+.src-vague:focus-visible {
+  filter: none;
+}
+.src-selected {
+  background: rgba(17, 17, 17, 0.1);
+  border-radius: 3px;
+}
+.pulse {
+  animation: pulse 900ms ease-out 1;
+}
+@keyframes pulse {
+  0% {
+    background: rgba(17, 17, 17, 0.28);
+  }
+  100% {
+    background: rgba(17, 17, 17, 0.1);
+  }
+}
+
+/* Plain view: no paper, no blur, no handwriting font. */
+.plain .clip {
+  box-shadow: none;
+  border-color: transparent;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-sans);
+}
+.plain .src-vague {
+  filter: none;
+}
+.plain .hand {
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .src-vague {
+    filter: none;
+  }
+}
+
+.fade-in {
+  animation: fade 150ms ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

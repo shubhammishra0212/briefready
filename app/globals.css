@@ -115,7 +115,8 @@ p {
 }
 .clip svg {
   flex: none;
-  align-self: center;
+  align-self: flex-start;
+  margin-top: 0.32em;
   color: var(--muted);
 }
 
@@ -194,9 +195,17 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .src-vague {
+  .src-vague,
+  .demo-seg.is-vague {
     filter: none;
   }
+}
+
+/* The paste box shows focus with its own ink border, not a second outline. */
+textarea.paste-box:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .fade-in {
@@ -227,7 +236,7 @@ p {
   outline-color: #9a978f;
 }
 .demo-seg.is-vague {
-  filter: blur(1.4px);
+  filter: blur(0.6px);
   text-decoration: underline dotted var(--warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;

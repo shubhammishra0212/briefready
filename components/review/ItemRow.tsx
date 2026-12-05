@@ -61,6 +61,10 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
   }
 
   const badgeLabel = line.provenance === "client" ? line.label : null;
+  // With a mouse, edit/remove show on hover or keyboard focus; on touch they're always there.
+  const quiet = selected
+    ? ""
+    : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100 pointer-fine:group-focus-within:opacity-100 transition-opacity";
 
   return (
     <li
@@ -134,11 +138,11 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
               Fill in
             </Button>
           ) : (
-            <IconButton label={`Edit ${title}`} onClick={start}>
+            <IconButton label={`Edit ${title}`} onClick={start} className={quiet}>
               <Pencil size={17} />
             </IconButton>
           )}
-          <IconButton label={`Remove ${title}`} onClick={onRemove}>
+          <IconButton label={`Remove ${title}`} onClick={onRemove} className={quiet}>
             <Trash2 size={17} />
           </IconButton>
           <Why text={line.why} />

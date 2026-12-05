@@ -36,11 +36,11 @@ export function StoryScroll({ steps, frames }: { steps: StoryStep[]; frames: Rea
             data-step={i}
             className="border-t border-line py-10 first:border-t-0 first:pt-0 lg:flex lg:min-h-[72vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0"
           >
-            <div
-              className={`transition-opacity duration-500 lg:max-w-[440px] ${active === i ? "lg:opacity-100" : "lg:opacity-35"}`}
-            >
+            <div className="lg:max-w-[440px]">
               <span className="font-serif text-[22px] text-muted italic">{s.n}</span>
-              <h3 className="mt-2 font-serif text-[30px] leading-tight font-medium sm:text-[36px]">
+              <h3
+                className={`mt-2 font-serif text-[30px] leading-tight font-medium transition-colors duration-500 sm:text-[36px] ${active === i ? "" : "lg:text-muted"}`}
+              >
                 {s.title}
               </h3>
               <div className="mt-4 space-y-3 text-[17px] leading-relaxed text-muted">{s.body}</div>

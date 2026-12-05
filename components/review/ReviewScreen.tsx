@@ -147,7 +147,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
         </span>
         <span className="inline-flex items-center gap-1.5">
           <CircleHelp size={16} strokeWidth={2.5} aria-hidden="true" />
-          {ready.toAsk} to ask
+          {list.now.length} to ask
         </span>
         <span className="sr-only">. Review ready.</span>
       </p>

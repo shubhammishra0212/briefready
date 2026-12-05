@@ -39,17 +39,33 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
   return (
     <div className="@container space-y-8">
       <p className="text-[17px] leading-loose" aria-label="Summary">
-        {review.summary.map((p, i) =>
-          p.type === "text" ? (
-            <span key={i} className="text-muted">
-              {p.text}
+        {review.summary.map((p, i) => {
+          if (p.type === "text") {
+            // a separator right after a mark is drawn with that mark, so a line never starts with "·"
+            const prev = review.summary[i - 1];
+            return prev && prev.type !== "text" ? null : (
+              <span key={i} className="text-muted">
+                {p.text}
+              </span>
+            );
+          }
+          const next = review.summary[i + 1];
+          const sep = next?.type === "text" ? next.text : "";
+          const lead = sep.match(/^\s*·\s*/)?.[0] ?? "";
+          return (
+            <span key={i}>
+              <span className="inline-flex max-w-full items-center gap-1.5 align-middle">
+                {p.type === "clip" ? <Clipping text={p.evidence.quote} /> : <BlackBar />}
+                {lead ? <span className="text-muted">·</span> : null}
+              </span>
+              {sep.slice(lead.length) ? (
+                <span className="text-muted"> {sep.slice(lead.length)}</span>
+              ) : lead ? (
+                " "
+              ) : null}
             </span>
-          ) : p.type === "clip" ? (
-            <Clipping key={i} text={p.evidence.quote} />
-          ) : (
-            <BlackBar key={i} />
-          ),
-        )}
+          );
+        })}
       </p>
 
       {GROUPS.map((g) => {
@@ -57,7 +73,14 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
         if (rows.length === 0) return null;
         return (
           <section key={g.id} aria-labelledby={`g-${g.id}`}>
-            <h3 id={`g-${g.id}`} className="mb-1 text-[15px] font-semibold text-muted">
+            <h3
+              id={`g-${g.id}`}
+              className={
+                rows.length === 1 && titleOf(rows[0]) === g.title
+                  ? "sr-only"
+                  : "mb-1 text-[15px] font-semibold text-muted"
+              }
+            >
               {g.title}
             </h3>
             <ul>

@@ -66,7 +66,7 @@ export function SignInGate({
             signing in.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
-            <GoogleButton label="Continue with Google" className="border-ink" />
+            <GoogleButton label="Continue with Google" variant="primary" />
             <Dialog.Close asChild>
               <Button variant="ghost">Not now</Button>
             </Dialog.Close>

@@ -100,7 +100,7 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
             <Avatar name={name} size={34} />
           </Link>
         </div>
-        <nav aria-label="Panel" className="flex gap-1 px-2 pb-2">
+        <nav aria-label="Panel" className="grid grid-cols-3 gap-1 px-2 pb-2">
           {ITEMS.map(({ href, label, icon: Icon }) => {
             const active = path === href;
             return (
@@ -108,7 +108,7 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] whitespace-nowrap ${
+                className={`flex min-h-11 items-center justify-center gap-2 rounded-lg text-[15px] whitespace-nowrap ${
                   active ? "bg-paper font-semibold text-ink" : "text-muted"
                 }`}
               >

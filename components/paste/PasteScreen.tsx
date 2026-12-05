@@ -75,7 +75,7 @@ export function PasteScreen({
           aria-describedby={`${ids.help} ${over ? ids.err : ""} ${ids.count}`}
           aria-invalid={over || undefined}
           placeholder={"e.g. hi bro need website for my shop, modern type, need it jaldi"}
-          className="block w-full resize-y rounded-xl border border-line-strong bg-surface px-5 py-4 font-serif text-[18px] leading-relaxed shadow-[0_1px_0_rgba(23,22,15,0.04)] placeholder:font-sans placeholder:text-[16px] placeholder:text-muted focus:border-ink focus:outline-none"
+          className="paste-box block w-full resize-y rounded-xl border border-line-strong bg-surface px-5 py-4 font-serif text-[18px] leading-relaxed shadow-[0_1px_0_rgba(23,22,15,0.04)] placeholder:font-sans placeholder:text-[16px] placeholder:text-muted focus:border-ink focus:outline-none"
         />
         <div className="mt-1 flex min-h-6 justify-end text-[14px] text-muted" id={ids.count}>
           {text.length > MAX_CHARS * 0.8 ? (

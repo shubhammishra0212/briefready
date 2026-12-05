@@ -29,19 +29,27 @@ export function GoogleButton({
   next = "/panel",
   size = "md",
   label = "Continue with Google",
+  variant = "secondary",
   className = "",
 }: {
   next?: string;
   size?: "md" | "lg";
   label?: string;
+  variant?: "primary" | "secondary";
   className?: string;
 }) {
   return (
     <a
       href={`/api/auth/google?next=${encodeURIComponent(next)}`}
-      className={buttonClass("secondary", size, className)}
+      className={buttonClass(variant, size, className)}
     >
-      <GoogleG />
+      {variant === "primary" ? (
+        <span className="inline-flex size-6 items-center justify-center rounded-full bg-white">
+          <GoogleG size={15} />
+        </span>
+      ) : (
+        <GoogleG />
+      )}
       {label}
     </a>
   );

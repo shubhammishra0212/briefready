@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Avatar, PanelTop, SignOutButton } from "@/components/panel/PanelNav";
+import { LogOut } from "lucide-react";
+import { Avatar } from "@/components/panel/PanelNav";
+import { buttonClass } from "@/components/ui/Button";
 import { GoogleG } from "@/components/site/GoogleButton";
 import { getSession, SESSION_DAYS } from "@/lib/server/session";
 
@@ -12,7 +14,6 @@ export default async function Account() {
   if (!session) redirect("/login");
   return (
     <>
-      <PanelTop title="Account" />
       <main className="mx-auto max-w-[760px] px-4 pt-10 pb-16 sm:px-8 sm:pt-14">
         <h1 className="display text-[36px] sm:text-[42px]">Account</h1>
 
@@ -47,9 +48,12 @@ export default async function Account() {
           .
         </p>
 
-        <div className="mt-10 max-w-[240px] rounded-lg border border-line-strong bg-surface">
-          <SignOutButton className="font-semibold text-ink" />
-        </div>
+        <form action="/api/auth/signout" method="post" className="mt-10">
+          <button type="submit" className={buttonClass("secondary", "md")}>
+            <LogOut size={18} aria-hidden="true" />
+            Sign out
+          </button>
+        </form>
       </main>
     </>
   );

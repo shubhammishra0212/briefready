@@ -12,7 +12,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { getSession } from "@/lib/server/session";
 import { FREE_REVIEWS } from "@/lib/trial";
 
-const wrap = "mx-auto max-w-[1240px] px-5 sm:px-8";
+const wrap = "mx-auto max-w-[1200px] px-5 sm:px-8";
 const h2 = "display text-[38px] sm:text-[56px]";
 
 export default async function Home() {
@@ -296,19 +296,19 @@ export default async function Home() {
         <section className="border-t border-line">
           <div className={`${wrap} py-20 sm:py-28`}>
             <h2 className={`${h2} reveal max-w-[760px]`}>
-              Three things it will <em>never</em> do.
+              Three <em>promises</em>.
             </h2>
             <ol className="mt-14 border-t border-line">
-              <Rule n="i." title="Write a fact the client didn’t say.">
+              <Rule n="i." title="Never writes a fact the client didn’t say.">
                 Everything marked Confirmed is a quote, checked character by character against the
                 message you pasted. If the words aren&rsquo;t there, it isn&rsquo;t shown as
                 something the client said.
               </Rule>
-              <Rule n="ii." title="Let AI decide what’s confirmed.">
+              <Rule n="ii." title="Never lets AI decide what’s confirmed.">
                 Labels come from fixed rules in code. When AI is switched on it can only suggest
                 quotes, and code checks every one. It works fully without AI.
               </Rule>
-              <Rule n="iii." title="Keep your client’s message.">
+              <Rule n="iii." title="Never keeps your client’s message.">
                 The message is read in your browser and forgotten when you leave. There is no
                 database of messages, and a message never goes into a link.
               </Rule>

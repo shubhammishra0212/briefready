@@ -181,6 +181,8 @@
 @media (max-width: 1023px) {
   .card {
     margin-right: 10px;
+    /* Stacked under the tail on narrow screens: tilt away, don't lift over it. */
+    --card-lift: 0px;
   }
 }
 .cardHead {
@@ -293,6 +295,7 @@
     animation: hcLeave 380ms cubic-bezier(0.6, 0, 0.85, 0.4) both;
     animation-delay: calc(var(--r, 0) * 140ms);
   }
+
   .out .stamp {
     animation: hcStampOut 260ms ease-in both;
   }
@@ -307,6 +310,82 @@
   }
   .dots span {
     transition: background-color 300ms ease;
+  }
+
+  /*
+   * Scrolling away, the headline comes apart: the lines slide off in opposite
+   * directions and the quoted word's letters scatter upward, each at its own
+   * pace. Tied to the scroll position, so scrolling back puts it together.
+   * Only translate / rotate / scale, so it never fights the entrance (which
+   * uses transform and filter).
+   */
+  @supports (animation-timeline: scroll()) {
+    .lead {
+      animation: hxLeft linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+    .tail1 {
+      animation: hxRight linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+    .tail2 {
+      animation: hxRight2 linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+    .ch,
+    .out .ch {
+      animation-name: hcFocus, hxScatter;
+      animation-duration: 820ms, auto;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.15, 1), linear;
+      animation-fill-mode: both, both;
+      animation-delay: calc(0.3s + var(--r, 0) * 0.6s), 0s;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 85vh;
+    }
+    .out .ch {
+      animation-name: hcLeave, hxScatter;
+      animation-duration: 380ms, auto;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4), linear;
+      animation-delay: calc(var(--r, 0) * 140ms), 0s;
+    }
+    .underline {
+      animation-name: hcDraw, hxRetract;
+      animation-duration: 520ms, auto;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1), linear;
+      animation-fill-mode: both, both;
+      animation-delay: 1s, 0s;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 60vh;
+    }
+    .stamp {
+      animation-name: hcStamp, hxStamp;
+      animation-duration: 380ms, auto;
+      animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1), linear;
+      animation-fill-mode: both, both;
+      animation-delay: 1.15s, 0s;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 70vh;
+    }
+    .card {
+      animation-name: hcCard, hxCard;
+      animation-duration: 900ms, auto;
+      animation-timing-function: cubic-bezier(0.2, 0.85, 0.1, 1), linear;
+      animation-fill-mode: both, both;
+      animation-delay: 1.4s, 0s;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 85vh;
+    }
   }
 }
 
@@ -360,6 +439,44 @@
 @keyframes hcCard {
   from {
     transform: translateY(40px) rotate(1.5deg);
+  }
+}
+@keyframes hxLeft {
+  to {
+    translate: -16vw 0;
+  }
+}
+@keyframes hxRight {
+  to {
+    translate: 10vw 0;
+  }
+}
+@keyframes hxRight2 {
+  to {
+    translate: 18vw 0;
+  }
+}
+@keyframes hxScatter {
+  to {
+    translate: 0 calc((0.25 + var(--r, 0)) * -0.9em);
+    rotate: calc((var(--r, 0) - 0.5) * 28deg);
+  }
+}
+@keyframes hxRetract {
+  to {
+    scale: 0 1;
+  }
+}
+@keyframes hxStamp {
+  to {
+    translate: -0.4em -1.2em;
+    rotate: -14deg;
+  }
+}
+@keyframes hxCard {
+  to {
+    translate: 0 var(--card-lift, -12vh);
+    rotate: 2.5deg;
   }
 }
 @keyframes hcBlink {

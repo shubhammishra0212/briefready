@@ -1,37 +1,52 @@
 @import "tailwindcss";
 
 /*
- * BriefReady design tokens: Ember Ivory, the home page palette. Warm ivory
- * paper, near-black ink and one ember accent. "Cobalt" is the name the code
- * uses for the user's own ink (handwriting), links in running text and the
- * focus ring; here it is a deep rust. Every pair is checked: body text at
- * least 4.5:1, large type and status colours at least 3:1.
+ * BriefReady design tokens: "The fog lifts" (design.md §5). Mist-white paper,
+ * near-black ink with a green tint, one terracotta accent, and the four mark
+ * colours. "Cobalt" is the name the code uses for the user's own ink
+ * (handwriting): here a real blue. Every pair is checked: body text at least
+ * 4.5:1, large type and status colours at least 3:1.
  */
 :root {
-  --bg: #f7f2ea;
-  --surface: #fffdf9;
-  --paper: #efe7db;
-  --ink: #1b1410;
-  --muted: #6b5e52;
-  --line: #e6dccd;
-  --line-strong: #cdbea9;
-  --cobalt: #a3360a;
-  --accent: #c2410c;
+  --bg: #f7f5f0;
+  --surface: #fdfcf9;
+  --paper: #fbf8f2;
+  --mist: #eef0ec;
+  --ink: #151a16;
+  --ink-700: #323a34;
+  --muted: #59625b;
+  --line: #e2e4de;
+  --line-strong: #c3c9c0;
+  --cobalt: #2d4fa8;
+  --accent: #b44a2a;
+  --accent-soft: #f6e1d8;
   --on-accent: #ffffff;
-  /* The accent pulled toward ink: readable as text and as thin rules. */
-  --accd: color-mix(in oklab, var(--accent) 72%, var(--ink));
+  /* Kept for older styles: the accent as text. Already dark enough. */
+  --accd: var(--accent);
   --hair: color-mix(in oklab, var(--ink) 8.5%, transparent);
   /* Width of the panel sidebar, so fixed bars start beside it. */
   --panel-offset: 0px;
-  --ok: #17663a;
-  --warn: #8a4b00;
+  --ok: #3f7340;
+  --warn: #a4431f;
   --danger: #b3261e;
+
+  /* Glass (use on three elements per screen at most: backdrop-filter is costly). */
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-strong: rgb(255 255 255 / 0.72);
+  --glass-border: rgb(255 255 255 / 0.65);
+  --shadow-soft: 0 1px 2px rgb(21 26 22 / 0.06), 0 8px 24px rgb(21 26 22 / 0.08);
+  --shadow-float: 0 2px 4px rgb(21 26 22 / 0.06), 0 24px 64px rgb(21 26 22 / 0.14);
+
+  /* Motion (design.md §6.2). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-paper: var(--paper);
+  --color-mist: var(--mist);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -45,19 +60,19 @@
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
   --font-hand: var(--font-kalam), "Comic Sans MS", cursive;
-  --font-display: var(--font-display-v2), var(--font-sans-face), ui-sans-serif, sans-serif;
-  /* Square corners everywhere, like the home page's Swiss grid. */
-  --radius-DEFAULT: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
+  --font-display: var(--font-serif-face), ui-serif, Georgia, serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
 }
 
 html {
   background: var(--bg);
   color: var(--ink);
+  /* Instrument Serif has one weight; never fake a bold one. */
+  font-synthesis-weight: none;
 }
 
 body {
@@ -82,28 +97,23 @@ p {
 }
 
 /*
- * Display type: Inter Tight capitals, set tight, as on the home page. An <em>
- * inside a heading is the one serif-italic accent word, in lower case.
+ * Display type: Instrument Serif in sentence case. An <em> inside a heading is
+ * the one italic accent word, in terracotta.
  */
 .display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 0.94;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
 }
 .display em {
-  font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-transform: none;
-  color: var(--accd);
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 3px solid var(--cobalt);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

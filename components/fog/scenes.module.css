@@ -953,6 +953,8 @@
 /* The name across the whole field, in the display serif. */
 .footWord {
   margin: 0;
+  /* Room for the tail of the "y" below the tight line. */
+  padding-bottom: 0.16em;
   font-size: clamp(72px, 17vw, 272px);
   line-height: 0.8;
   letter-spacing: -0.035em;
@@ -965,13 +967,6 @@
   .footWord {
     font-size: 22vw;
   }
-}
-.footCredit {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: right;
-  color: rgb(255 255 255 / 0.85);
 }
 .footBar {
   position: relative;

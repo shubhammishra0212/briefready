@@ -447,7 +447,6 @@ export function GoldenFooter() {
         <p className={`display ${s.footWord}`} aria-hidden="true" data-footword="">
           BriefReady
         </p>
-        <p className={s.footCredit}>Photography: Magnific.</p>
       </div>
     </footer>
   );

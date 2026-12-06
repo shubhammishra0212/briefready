@@ -1,4 +1,4 @@
-/* Variant 5 sections below the exploded view. Colours come from .root in v5.module.css. */
+/* Variant 5 sections below the exploded view. Colours come from the palette, via .root in v5.module.css. */
 
 /* Shared line-drawing strokes */
 .ln,
@@ -11,10 +11,10 @@
   vector-effect: non-scaling-stroke;
 }
 .ln {
-  stroke: var(--bone);
+  stroke: var(--ink);
 }
 .lnAcc {
-  stroke: var(--accent);
+  stroke: var(--acc);
   stroke-width: 2;
 }
 .lnDash {
@@ -36,7 +36,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--bone);
+  background: var(--ink);
   transform-origin: 50% 0;
   transform: scaleY(var(--p, 1));
 }
@@ -80,9 +80,9 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 600;
-  border: 1px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) calc(var(--on) * 100%), var(--bg));
-  color: color-mix(in srgb, var(--ink) calc(var(--on) * 100%), var(--accent));
+  border: 1px solid var(--acc);
+  background: color-mix(in oklab, var(--acc) calc(var(--on) * 100%), var(--bg));
+  color: color-mix(in oklab, var(--bg) calc(var(--on) * 100%), var(--acc));
   transition:
     background-color 220ms ease,
     color 220ms ease;
@@ -110,7 +110,7 @@
   margin-top: 10px;
   font-size: 16px;
   line-height: 1.55;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 /* ---------- Marks ---------- */
@@ -128,8 +128,8 @@
 .tile {
   position: relative;
   padding: 24px 24px 28px;
-  background: var(--plate);
-  border: 1px solid rgb(237 230 214 / 0.18);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
   border-radius: 16px;
   will-change: transform;
 }
@@ -166,7 +166,7 @@
   margin-top: 8px;
   font-size: 16px;
   line-height: 1.55;
-  color: var(--dim);
+  color: var(--muted);
   max-width: 30em;
 }
 .clipStage {
@@ -183,7 +183,7 @@
 }
 .cutLine rect {
   fill: none;
-  stroke: var(--bone);
+  stroke: var(--ink);
   stroke-width: 1.25;
   stroke-dasharray: 0.012 0.012;
 }
@@ -199,7 +199,7 @@
 .barUnder {
   font-size: 15px;
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
 }
 .barWipe {
   display: inline-block;
@@ -212,7 +212,7 @@
   display: inline-block;
   font-family: var(--font-serif);
   font-size: clamp(56px, 15vw, 88px);
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
   padding: 0 6px 6px;
@@ -241,7 +241,7 @@
 .handTag {
   font-size: 15px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--acc);
 }
 
 /* ---------- Promises ---------- */
@@ -276,12 +276,12 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 26px;
-  color: var(--accent);
+  color: var(--acc);
   line-height: 1.2;
 }
 .promiseLine {
   font-family: var(--font-serif);
-  font-weight: 450;
+  font-weight: 500;
   font-size: clamp(42px, 11vw, 50px);
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -294,15 +294,24 @@
     max-width: 14ch;
   }
 }
+/* One word of a promise line. The line's gradient paints through every word; until a word is
+   lit, a veil in the page colour covers it, so the gradient stays continuous across the line. */
+.word {
+  -webkit-text-fill-color: color-mix(
+    in oklab,
+    var(--bg) calc((1 - var(--lit, 1)) * 84%),
+    transparent
+  );
+}
 .em {
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
 }
 .promiseBody {
   margin-top: 24px;
   font-size: 17px;
   line-height: 1.6;
-  color: var(--dim);
+  color: var(--muted);
   max-width: 36em;
 }
 
@@ -336,7 +345,7 @@
 }
 .specRow th {
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
   width: 28%;
 }
 .specRule {
@@ -457,7 +466,7 @@
   gap: 8px;
   min-height: 44px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--acc);
   text-underline-offset: 4px;
 }
 .textLink:hover {
@@ -506,8 +515,8 @@
 .face {
   width: 100%;
   padding: 24px;
-  background: var(--plate);
-  border: 1px solid rgb(237 230 214 / 0.22);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent);
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -520,7 +529,7 @@
 .faceLabel {
   font-size: 14px;
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
@@ -538,7 +547,7 @@
   }
 }
 .inserted {
-  color: var(--accent);
+  color: var(--acc);
   font-weight: 600;
 }
 .faceFoot {
@@ -551,7 +560,7 @@
 }
 .faceNote {
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
 }
 .copied {
   display: inline-flex;
@@ -559,8 +568,8 @@
   gap: 8px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
   font-size: 15px;
   font-weight: 600;
 }
@@ -579,16 +588,16 @@
 }
 .frontTitle {
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
 }
 .frontQuote {
   font-family: var(--font-serif);
   justify-self: start;
   padding: 1px 8px 2px;
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--scrap);
+  color: var(--scrap-ink);
   border-radius: 3px;
-  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.55);
+  box-shadow: 2px 2px 0 var(--scrap-shadow);
 }
 .frontQ {
   margin-top: 18px;
@@ -601,6 +610,23 @@
 /* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--line);
+}
+/* The sign-off: the giant fading wordmark rises out of the footer's top edge as you arrive. */
+.signOff {
+  position: relative;
+  overflow: clip;
+  padding-top: 40px;
+  margin-bottom: -0.12em;
+  font-size: clamp(72px, 18.5vw, 300px);
+}
+@media (min-width: 1024px) {
+  .signOff {
+    padding-top: 72px;
+  }
+}
+.footGrid,
+.footLine {
+  position: relative;
 }
 .footGrid {
   display: grid;
@@ -624,14 +650,14 @@
   min-height: 44px;
   padding: 0 10px;
   font-size: 15px;
-  color: var(--dim);
+  color: var(--muted);
 }
 .footNav a:hover {
-  color: var(--bone);
+  color: var(--ink);
 }
 .footLine {
   border-top: 1px solid var(--line);
   padding-block: 20px;
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
 }

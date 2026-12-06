@@ -8,14 +8,19 @@
  * screen yet; reduced motion never arms.
  */
 
+/*
+ * Colours all come from the palette (app/v/palettes.css): the sheet is
+ * --surface, the highlighter --hl (ink stays readable on it), redaction bars
+ * --ink, footnote numbers and the wax seal --danger, the reader's pen --cobalt.
+ */
 .root {
-  --hl: rgba(240, 192, 56, 0.46);
-  --hl-edge: rgba(232, 178, 34, 0.6);
-  --sheet: #fffdf8;
-  --rule: #b9b2a2;
-  --ok: #0e6b3a;
-  --warn: #8a4b00;
-  --red: #a3261c;
+  --hl-edge: color-mix(in oklab, var(--hl) 84%, var(--ink));
+  --sheet: var(--surface);
+  --rule: var(--line-strong);
+  --red: var(--danger);
+  --wax: var(--danger);
+  --body: color-mix(in oklab, var(--ink) 86%, var(--muted));
+  --soft: color-mix(in oklab, var(--ink) 35%, var(--muted));
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --land: cubic-bezier(0.2, 0.9, 0.3, 1.25);
@@ -93,7 +98,7 @@
 .hero {
   display: grid;
   gap: 48px;
-  padding-top: 44px;
+  padding-top: 20px;
   padding-bottom: 72px;
 }
 @media (min-width: 1024px) {
@@ -101,7 +106,7 @@
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     gap: 72px;
     align-items: start;
-    padding-top: 64px;
+    padding-top: 28px;
     padding-bottom: 104px;
   }
 }
@@ -113,11 +118,64 @@
   letter-spacing: -0.035em;
   font-optical-sizing: auto;
 }
+/* The letterhead: the big fading wordmark across the top of the front page. */
+.letterhead {
+  grid-column: 1 / -1;
+  margin-bottom: -26px;
+}
+@media (min-width: 1024px) {
+  .letterhead {
+    margin-bottom: -60px;
+  }
+}
+/* Paints above the letterhead while it drifts down on scroll. */
+.heroText {
+  position: relative;
+}
+/* Each line is its own mask (padded so descenders and italic overhang fit). */
 .h1Line {
   display: block;
+  padding: 0.04em 0.1em 0.2em;
+  margin: -0.04em -0.1em -0.2em;
+}
+/*
+ * The gradient sits on each line's inner span (the part that moves), so it
+ * paints through the transform. Layer 1 is the reader's pen: an ink cover
+ * with a --cobalt leading edge, parked off to the right when finished. Layer 2
+ * is the palette gradient at twice the height, so line 2 continues where
+ * line 1 stops.
+ */
+.h1In {
+  display: block;
+  color: var(--ink);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .h1In {
+    background-image:
+      linear-gradient(90deg, transparent 45%, var(--cobalt) 49.5%, var(--ink) 56%),
+      var(--grad);
+    background-repeat: no-repeat;
+    background-size:
+      240% 100%,
+      100% 200%;
+    background-position:
+      0% 0,
+      0 var(--gy, 0%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .h1In {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
 }
 .h1 em {
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.04em;
 }
 .h1Hl {
@@ -126,6 +184,9 @@
   background-size: 100% 42%;
   background-position: 0 82%;
   padding: 0 0.06em;
+  /* Highlighted words stay solid ink, on --hl. */
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 .dek {
   margin-top: 28px;
@@ -134,7 +195,7 @@
   font-size: 21px;
   font-weight: 500;
   line-height: 1.5;
-  color: #2c2a22;
+  color: var(--body);
 }
 @media (min-width: 640px) {
   .dek {
@@ -161,8 +222,8 @@
   background: var(--sheet);
   border: 1px solid var(--line-strong);
   box-shadow:
-    0 1px 0 rgba(23, 22, 15, 0.06),
-    0 28px 50px -34px rgba(23, 22, 15, 0.42);
+    0 1px 0 rgb(var(--shadow-c) / 0.06),
+    0 28px 50px -34px rgb(var(--shadow-c) / 0.42);
   padding: 22px 22px 24px;
 }
 @media (min-width: 640px) {
@@ -224,13 +285,13 @@
 .tallyText {
   font-size: 15px;
   font-weight: 500;
-  color: #3a382f;
+  color: var(--body);
 }
 .barSm {
   display: inline-block;
   padding: 1px 8px;
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   font-size: 14px;
   font-weight: 600;
   border-radius: 2px;
@@ -238,7 +299,8 @@
 
 /* ---------- Marks ---------- */
 .hl {
-  color: inherit;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
   background-color: transparent;
   background-image: linear-gradient(
     100deg,
@@ -263,8 +325,13 @@
   font-weight: 700;
   line-height: 1;
   vertical-align: 0.7em;
-  margin-left: 0;
+  /* Tight against the highlighted quote... */
+  margin-left: -0.14em;
   color: var(--red);
+}
+/* ...and punctuation that follows tucks in right after the number. */
+.fnTight {
+  margin-right: -0.26em;
 }
 .fnref a {
   position: relative;
@@ -332,7 +399,7 @@
   min-height: 34px;
   padding: 4px 14px;
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 600;
@@ -487,8 +554,9 @@
 }
 .secNum {
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
   margin-right: 0.12em;
 }
 .h3 {
@@ -517,7 +585,7 @@
   font-size: 19px;
   font-weight: 500;
   line-height: 1.6;
-  color: #2a2820;
+  color: var(--body);
 }
 @media (min-width: 640px) {
   .p,
@@ -604,7 +672,7 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 1.55;
-  color: #3e3c33;
+  color: var(--body);
 }
 .note a {
   color: var(--cobalt);
@@ -713,7 +781,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  color: #4a473e;
+  color: var(--soft);
 }
 .fnStamp {
   margin-top: 10px;
@@ -763,7 +831,7 @@
   margin-top: 6px;
   font-size: 15px;
   font-weight: 500;
-  color: #4a473e;
+  color: var(--soft);
 }
 @media (min-width: 640px) {
   .ledgerWhy {
@@ -839,7 +907,10 @@
   color: var(--ink);
   background-image:
     linear-gradient(var(--ink), var(--ink)),
-    linear-gradient(rgba(23, 22, 15, 0.07), rgba(23, 22, 15, 0.07));
+    linear-gradient(
+      color-mix(in oklab, var(--ink) 8%, transparent),
+      color-mix(in oklab, var(--ink) 8%, transparent)
+    );
   background-repeat: no-repeat;
   background-size:
     100% 2px,
@@ -866,7 +937,7 @@
   padding: 0 16px;
   border-radius: 8px;
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   font-size: 15px;
   font-weight: 600;
 }
@@ -915,11 +986,13 @@
   align-items: center;
   min-height: 64px;
 }
-.specClip {
+.def .specClip {
+  background: var(--surface);
+  border-color: var(--line-strong);
   font-size: 22px;
   transform: rotate(-2deg) translate(-2px, -3px);
-  box-shadow: 4px 6px 0 rgba(17, 17, 17, 0.1);
-  outline: 1.5px dashed #8f8b82;
+  box-shadow: 4px 6px 0 rgb(var(--shadow-c) / 0.12);
+  outline: 1.5px dashed var(--muted);
   outline-offset: 5px;
 }
 .specBlur {
@@ -965,7 +1038,7 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 30px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.1;
   color: var(--muted);
 }
@@ -1008,8 +1081,8 @@
   background: var(--sheet);
   border: 1px solid var(--line-strong);
   box-shadow:
-    0 1px 0 rgba(23, 22, 15, 0.06),
-    0 36px 60px -40px rgba(23, 22, 15, 0.45);
+    0 1px 0 rgb(var(--shadow-c) / 0.06),
+    0 36px 60px -40px rgb(var(--shadow-c) / 0.45);
   padding: 52px 20px 26px;
   transform: rotate(-0.5deg);
 }
@@ -1025,12 +1098,12 @@
   width: 30px;
   height: 84px;
   fill: none;
-  stroke: #6b675d;
+  stroke: var(--muted);
   stroke-width: 3.2;
   stroke-linecap: round;
   transform: rotate(-8deg);
   transform-origin: 50% 70%;
-  filter: drop-shadow(1px 2px 0 rgba(23, 22, 15, 0.12));
+  filter: drop-shadow(1px 2px 0 rgb(var(--shadow-c) / 0.14));
 }
 .exbCols {
   display: grid;
@@ -1092,8 +1165,9 @@
   gap: 44px;
   margin-top: 72px;
   padding: 44px 22px 48px;
-  background: var(--ink);
-  color: #f6f4ef;
+  background: var(--band-solid);
+  background: var(--band);
+  color: var(--band-ink);
   border-top: 0;
 }
 @media (min-width: 640px) {
@@ -1109,7 +1183,8 @@
   }
 }
 .sealed .secNum {
-  color: #bdb7a8;
+  color: var(--band-muted);
+  -webkit-text-fill-color: var(--band-muted);
 }
 .sealList {
   margin-top: 26px;
@@ -1117,7 +1192,7 @@
 }
 .sealList li {
   padding: 14px 0 14px 30px;
-  border-top: 1px solid rgba(246, 244, 239, 0.22);
+  border-top: 1px solid var(--band-line);
   position: relative;
   font-family: var(--font-serif);
   font-size: 19px;
@@ -1132,8 +1207,9 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #c4473b;
-  box-shadow: 0 0 0 3px rgba(196, 71, 59, 0.25);
+  /* Wax red, pulled toward the band's ink so it holds on light and dark bands. */
+  background: color-mix(in oklab, var(--wax) 68%, var(--band-ink));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--wax) 30%, transparent);
 }
 .sealLink {
   display: inline-flex;
@@ -1143,8 +1219,8 @@
   margin-top: 16px;
   font-size: 16px;
   font-weight: 700;
-  color: #f6f4ef;
-  border-bottom: 2px solid #f6f4ef;
+  color: var(--band-ink);
+  border-bottom: 2px solid var(--band-ink);
 }
 .envelope {
   position: relative;
@@ -1156,7 +1232,7 @@
 .envBack {
   position: absolute;
   inset: 0;
-  background: #cfc7b6;
+  background: color-mix(in oklab, var(--surface) 52%, var(--line-strong));
   border-radius: 4px;
 }
 .envLetter {
@@ -1168,19 +1244,19 @@
   height: 74%;
   padding: 12px 14px;
   overflow: hidden;
-  background: #fffdf8;
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgb(var(--shadow-c) / 0.22);
 }
 .envFront {
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: #f1ece2;
+  background: color-mix(in oklab, var(--surface) 86%, var(--line-strong));
   border-radius: 4px;
   clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
 }
@@ -1191,8 +1267,8 @@
   top: 0;
   width: 100%;
   height: 60%;
-  fill: #e4ddcf;
-  stroke: rgba(23, 22, 15, 0.14);
+  fill: color-mix(in oklab, var(--surface) 70%, var(--line-strong));
+  stroke: color-mix(in oklab, var(--ink) 16%, transparent);
   stroke-width: 1;
   transform-origin: top center;
   transform: rotateX(0deg);
@@ -1205,7 +1281,7 @@
   top: 0;
   width: 100%;
   height: 60%;
-  fill: #c9c0ad;
+  fill: color-mix(in oklab, var(--surface) 42%, var(--line-strong));
   transform-origin: top center;
   transform: rotateX(90deg);
 }
@@ -1220,12 +1296,14 @@
   height: 92px;
   margin: -46px 0 0 -46px;
   border-radius: 50%;
-  background: #9e2b22;
-  color: #fff4ec;
+  /* Wax is --danger; --surface on it has the same contrast as --danger on --surface. */
+  background: var(--wax);
+  color: var(--surface);
   box-shadow:
-    inset 0 0 0 5px #8a231b,
-    inset 0 0 0 7px rgba(255, 244, 236, 0.5),
-    0 4px 10px rgba(0, 0, 0, 0.35);
+    inset 0 0 0 5px color-mix(in oklab, var(--wax) 82%, var(--ink)),
+    inset 0 0 0 7px color-mix(in oklab, var(--surface) 50%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--wax) 35%, transparent),
+    0 4px 10px rgb(var(--shadow-c) / 0.35);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 19px;
@@ -1253,7 +1331,21 @@
 .foot {
   display: grid;
   gap: 14px;
-  padding: 22px 0 44px;
+  /* Room at the end so the palette picker (bottom-right) covers nothing. */
+  padding: 22px 0 96px;
+}
+
+/* Primary buttons: the shared ones paint ink with white text, which vanishes
+ * on the dark palettes. Keep the ink button, with page-coloured text. */
+.btnP {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btnP:hover {
+  background: color-mix(in oklab, var(--ink) 84%, var(--bg));
+}
+.btnP:active {
+  background: color-mix(in oklab, var(--ink) 72%, var(--bg));
 }
 @media (min-width: 900px) {
   .foot {
@@ -1295,14 +1387,25 @@
  * ===================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   /* ---- Front page: marked up on load (CSS only; finished states are the fallback). ---- */
+  /*
+   * Opening: the letterhead rises and settles (shared FadeWordmark), each
+   * headline line rises out of its own mask in solid ink, then the reader's
+   * pen passes over it left to right and leaves the palette gradient behind.
+   * Finally "cited." gets highlighted and the exhibit is marked up.
+   */
   .hero .h1Line {
-    animation: v4lift 900ms var(--ease-out) both;
+    overflow: hidden;
   }
-  .hero .h1Line + .h1Line {
-    animation-delay: 90ms;
+  .hero .h1In {
+    animation:
+      v4rise 1000ms var(--ease-out) 120ms both,
+      v4develop 1500ms cubic-bezier(0.55, 0, 0.3, 1) 760ms both;
+  }
+  .hero .h1Line + .h1Line .h1In {
+    animation-delay: 260ms, 920ms;
   }
   .hero .h1Hl {
-    animation: v4sweepTall 700ms var(--ease-io) 900ms both;
+    animation: v4sweepTall 700ms var(--ease-io) 1950ms both;
   }
   .exhibitA {
     animation: v4sheet 1000ms var(--ease-out) 120ms both;
@@ -1341,9 +1444,7 @@
     transition-delay: calc(var(--i, 0) * 240ms + 520ms);
   }
   .stamp {
-    transition:
-      transform 420ms var(--land),
-      opacity 120ms linear;
+    transition: transform 420ms var(--land);
     transition-delay: calc(var(--i, 0) * 240ms + 400ms);
   }
   .fn .stamp {
@@ -1415,9 +1516,7 @@
     transition: transform 850ms var(--ease-io) 200ms;
   }
   .seal {
-    transition:
-      transform 480ms var(--land) 1950ms,
-      opacity 120ms linear 1950ms;
+    transition: transform 480ms var(--land) 1950ms;
   }
   .sealList li {
     transition:
@@ -1452,8 +1551,7 @@
     clip-path: inset(0 0 0 100%);
   }
   .root[data-armed] [data-r]:not([data-on]) .stamp {
-    transform: rotate(calc(var(--tilt, -3deg) - 14deg)) scale(1.9);
-    opacity: 0;
+    transform: rotate(calc(var(--tilt, -3deg) - 14deg)) scale(1.4) translateY(-8px);
   }
   .root[data-armed] [data-r]:not([data-on]) .strike::after {
     transform: rotate(-2deg) scaleX(0);
@@ -1485,7 +1583,11 @@
     top: 0;
     height: 2.4em;
     border-bottom: 2px solid var(--cobalt);
-    background: linear-gradient(to bottom, transparent, rgba(36, 64, 198, 0.08));
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--cobalt) 12%, transparent)
+    );
     pointer-events: none;
     animation: v4scan 1500ms var(--ease-io) 450ms both;
   }
@@ -1505,7 +1607,7 @@
   }
   .root[data-armed] [data-r]:not([data-on]) .specClip {
     transform: none;
-    box-shadow: 0 0 0 rgba(17, 17, 17, 0);
+    box-shadow: 0 0 0 rgb(var(--shadow-c) / 0);
     outline-color: transparent;
   }
   .root[data-armed] [data-r]:not([data-on]) .specBlur {
@@ -1535,8 +1637,7 @@
     transform: translateY(-62%);
   }
   .root[data-armed] [data-r]:not([data-on]) .seal {
-    transform: rotate(-34deg) scale(2.2);
-    opacity: 0;
+    transform: translateY(-70%) rotate(-34deg) scale(1.7);
   }
   .root[data-armed] [data-r]:not([data-on]) .sealList li {
     transform: translateY(16px);
@@ -1544,12 +1645,24 @@
   }
 }
 
-@keyframes v4lift {
+@keyframes v4rise {
   from {
-    transform: translateY(26px);
+    transform: translateY(135%);
   }
   to {
     transform: none;
+  }
+}
+@keyframes v4develop {
+  from {
+    background-position:
+      100% 0,
+      0 var(--gy, 0%);
+  }
+  to {
+    background-position:
+      0% 0,
+      0 var(--gy, 0%);
   }
 }
 @keyframes v4sheet {
@@ -1599,7 +1712,7 @@
   }
   30% {
     transform: rotate(calc(var(--tilt, -3deg) - 7deg)) scale(1.32);
-    box-shadow: 4px 8px 14px rgba(23, 22, 15, 0.18);
+    box-shadow: 4px 8px 14px rgb(var(--shadow-c) / 0.18);
   }
   70% {
     transform: rotate(var(--tilt, -3deg)) scale(0.96);

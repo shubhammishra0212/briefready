@@ -9,6 +9,7 @@ import s from "@/components/v4/case.module.css";
 import { GoogleButton } from "@/components/site/GoogleButton";
 import { Wordmark } from "@/components/site/Wordmark";
 import { buttonClass } from "@/components/ui/Button";
+import { FadeWordmark } from "@/components/v/FadeWordmark";
 import { getSession } from "@/lib/server/session";
 import { FREE_REVIEWS } from "@/lib/trial";
 
@@ -69,7 +70,7 @@ export default async function CaseFile() {
                 Log in
               </Link>
             )}
-            <Link href={start.href} className={buttonClass("primary", "md", s.mastCta)}>
+            <Link href={start.href} className={buttonClass("primary", "md", `${s.mastCta} ${s.btnP}`)}>
               {start.label}
             </Link>
           </nav>
@@ -84,11 +85,18 @@ export default async function CaseFile() {
       <main>
         {/* ---------- Front page ---------- */}
         <section id="front" className={`${s.wrap} ${s.hero}`} aria-labelledby="v4-h1">
+          <FadeWordmark className={s.letterhead} size="clamp(64px, 13vw, 176px)" />
           <div className={s.heroText}>
             <h1 id="v4-h1" className={s.h1}>
-              <span className={s.h1Line}>Nothing assumed.</span>{" "}
+              <span className={s.h1Line}>
+                <span className={s.h1In} style={v({ "--gy": "0%" })}>
+                  Nothing assumed.
+                </span>
+              </span>{" "}
               <em className={s.h1Line}>
-                Everything <span className={s.h1Hl}>cited.</span>
+                <span className={s.h1In} style={v({ "--gy": "100%" })}>
+                  Everything <span className={s.h1Hl}>cited.</span>
+                </span>
               </em>
             </h1>
             <p className={s.dek}>
@@ -97,7 +105,7 @@ export default async function CaseFile() {
               writes the questions to send before you quote.
             </p>
             <div className={s.ctaRow}>
-              <Link href={start.href} className={buttonClass("primary", "lg")}>
+              <Link href={start.href} className={buttonClass("primary", "lg", s.btnP)}>
                 {start.label}
               </Link>
               {session ? null : <GoogleButton size="lg" label="Sign in with Google" />}
@@ -144,7 +152,7 @@ export default async function CaseFile() {
           <div className={s.content}>
             {/* ---------- §1 The method ---------- */}
             <section id="method" className={s.section} aria-labelledby="v4-method">
-              <h2 id="v4-method" className={s.h2}>
+              <h2 id="v4-method" className={`${s.h2} grad-type`}>
                 <span className={s.secNum}>§1</span> How one message becomes a brief
               </h2>
               <div className={s.cols}>
@@ -380,7 +388,7 @@ export default async function CaseFile() {
 
             {/* ---------- §2 Definitions ---------- */}
             <section id="marks" className={s.section} aria-labelledby="v4-marks">
-              <h2 id="v4-marks" className={s.h2}>
+              <h2 id="v4-marks" className={`${s.h2} grad-type`}>
                 <span className={s.secNum}>§2</span> Four marks, one meaning each
               </h2>
               <p className={`${s.p} ${s.intro}`}>
@@ -455,7 +463,7 @@ export default async function CaseFile() {
 
             {/* ---------- §3 Terms ---------- */}
             <section id="terms" className={s.section} aria-labelledby="v4-terms">
-              <h2 id="v4-terms" className={s.h2}>
+              <h2 id="v4-terms" className={`${s.h2} grad-type`}>
                 <span className={s.secNum}>§3</span> Three terms we hold ourselves to
               </h2>
               <ol className={s.terms}>
@@ -534,7 +542,7 @@ export default async function CaseFile() {
 
             {/* ---------- §4 Exhibit B ---------- */}
             <section id="exhibit-b" className={s.section} aria-labelledby="v4-exb">
-              <h2 id="v4-exb" className={s.h2}>
+              <h2 id="v4-exb" className={`${s.h2} grad-type`}>
                 <span className={s.secNum}>§4</span> {FREE_REVIEWS} reviews on us. Then sign in,
                 still free.
               </h2>
@@ -572,7 +580,7 @@ export default async function CaseFile() {
                           <dd>Never saved</dd>
                         </div>
                       </dl>
-                      <Link href="/app" className={buttonClass("primary", "md", s.exbBtn)}>
+                      <Link href="/app" className={buttonClass("primary", "md", `${s.exbBtn} ${s.btnP}`)}>
                         Try it free
                       </Link>
                     </section>
@@ -622,7 +630,7 @@ export default async function CaseFile() {
               data-r
             >
               <div className={s.sealedText}>
-                <h2 id="v4-sealed" className={s.h2}>
+                <h2 id="v4-sealed" className={`${s.h2} grad-type-band`}>
                   <span className={s.secNum}>§5</span> Sealed. What you paste stays yours.
                 </h2>
                 <ul className={s.sealList}>
@@ -665,7 +673,7 @@ export default async function CaseFile() {
               aria-labelledby="v4-next"
               data-r
             >
-              <h2 id="v4-next" className={s.closeHead}>
+              <h2 id="v4-next" className={`${s.closeHead} grad-type`}>
                 <span className={s.secNum}>§6</span> Before you quote, read what they{" "}
                 <mark className={s.hl} style={v({ "--i": 0 })}>
                   actually said.
@@ -676,7 +684,7 @@ export default async function CaseFile() {
                 reviews need no account.
               </p>
               <div className={s.ctaRow}>
-                <Link href={start.href} className={buttonClass("primary", "lg")}>
+                <Link href={start.href} className={buttonClass("primary", "lg", s.btnP)}>
                   {start.label}
                 </Link>
                 {session ? null : <GoogleButton size="lg" label="Sign in with Google" />}

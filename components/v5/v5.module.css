@@ -1,22 +1,26 @@
 /*
- * Variant 5, "Exploded View". Warm near-black canvas, bone type, one accent (cobalt brightened
- * for dark, which is also the user's own handwriting). Hairlines, never glows.
+ * Variant 5, "Exploded View". Designed as a dark technical sheet; every colour comes from the
+ * palette, so light palettes read as the same sheet printed on bone. Hairlines, never glows.
  */
 .root {
-  --bg: #0f0e0b;
-  --plate: #1a1814;
-  --plate-2: #22201b;
-  --bone: #ede6d6;
-  --dim: #aaa496;
-  --line: rgb(237 230 214 / 0.13);
-  --line-strong: rgb(237 230 214 / 0.3);
-  --accent: #8fa1ff;
-  --ok: #82d3a3;
-  --warn: #f0b45e;
-  --ink: #17160f;
+  /* Everything comes from the palette (app/v/palettes.css). Local names, so the variant reads
+     the same on dark palettes (as designed) and on light ones:
+       --acc    the user's own handwriting and the one accent: the palette's cobalt
+       --scrap  a clipping of paper: bone on dark palettes, warm paper on light ones
+       --void   the black bar: true black on dark, ink on light */
+  --acc: var(--cobalt);
+  --plate-2: var(--paper);
+  --scrap: light-dark(var(--paper), var(--ink));
+  --scrap-ink: light-dark(var(--ink), var(--bg));
+  --scrap-icon: color-mix(in oklab, var(--scrap-ink) 62%, var(--scrap));
+  --scrap-shadow: light-dark(rgb(var(--shadow-c) / 0.32), rgb(var(--shadow-c) / 0.55));
+  --void: light-dark(var(--ink), rgb(var(--shadow-c)));
+  --void-ink: light-dark(var(--surface), var(--ink));
+  --void-line: color-mix(in oklab, var(--ink) 28%, transparent);
+  --hair: color-mix(in oklab, var(--ink) 22%, transparent);
   --cardW: min(352px, calc(100vw - 40px));
   background: var(--bg);
-  color: var(--bone);
+  color: var(--ink);
   min-height: 100dvh;
   overflow-x: clip;
 }
@@ -25,17 +29,14 @@
     --cardW: 520px;
   }
 }
-:global(html):has(.root) {
-  background: #0f0e0b;
-}
 .root :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--acc);
   outline-offset: 3px;
   border-radius: 4px;
 }
 .root ::selection {
-  background: var(--accent);
-  color: var(--ink);
+  background: var(--acc);
+  color: var(--bg);
 }
 
 .wrap {
@@ -50,9 +51,15 @@
 }
 
 /* ---------- Type ---------- */
+/* Gradient display type spans its own words, not the column, so short headings get the whole
+   gradient too. */
+.root :global(.grad-type) {
+  width: fit-content;
+  max-width: 100%;
+}
 .display {
   font-family: var(--font-serif);
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 0.98;
   font-optical-sizing: auto;
@@ -62,7 +69,7 @@
 .h2 em,
 .endTitle em {
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
 }
 .h1 {
   font-size: clamp(48px, 13vw, 60px);
@@ -74,7 +81,7 @@
 }
 .h2 {
   font-family: var(--font-serif);
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.02;
   font-size: clamp(38px, 9.5vw, 46px);
@@ -88,7 +95,7 @@
 .lede {
   font-size: 18px;
   line-height: 1.55;
-  color: var(--dim);
+  color: var(--muted);
   max-width: 34em;
 }
 @media (min-width: 1024px) {
@@ -98,7 +105,7 @@
 }
 .small {
   font-size: 15px;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 /* ---------- Buttons ---------- */
@@ -113,14 +120,14 @@
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
   transition:
     background-color 160ms ease,
     transform 160ms ease;
 }
 .btn:hover {
-  background: #fff;
+  background: color-mix(in oklab, var(--ink) 86%, var(--acc));
 }
 .btn:active {
   transform: translateY(1px);
@@ -140,7 +147,7 @@
 .btnRow a[href^="/api/auth/google"],
 .ghostBtn a[href^="/api/auth/google"] {
   background: transparent;
-  color: var(--bone);
+  color: var(--ink);
   border: 1px solid var(--line-strong);
   min-height: 52px;
   border-radius: 10px;
@@ -148,8 +155,8 @@
 }
 .btnRow a[href^="/api/auth/google"]:hover,
 .ghostBtn a[href^="/api/auth/google"]:hover {
-  background: rgb(237 230 214 / 0.07);
-  border-color: rgb(237 230 214 / 0.55);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  border-color: color-mix(in oklab, var(--ink) 55%, transparent);
 }
 .ghostLink {
   display: inline-flex;
@@ -161,10 +168,10 @@
   border-radius: 10px;
   border: 1px solid var(--line-strong);
   font-weight: 600;
-  color: var(--bone);
+  color: var(--ink);
 }
 .ghostLink:hover {
-  background: rgb(237 230 214 / 0.07);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
 }
 
 /* ---------- Header / footer ---------- */
@@ -181,7 +188,17 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  color: var(--bone);
+  color: var(--ink);
+}
+.brandTile {
+  fill: var(--ink);
+}
+.brandInk {
+  fill: var(--bg);
+}
+.brandStroke {
+  fill: none;
+  stroke: var(--bg);
 }
 .brandName {
   font-family: var(--font-serif);
@@ -202,10 +219,10 @@
   padding: 0 12px;
   border-radius: 8px;
   font-size: 15px;
-  color: var(--dim);
+  color: var(--muted);
 }
 .navLink:hover {
-  color: var(--bone);
+  color: var(--ink);
 }
 @media (min-width: 640px) {
   .navLink {
@@ -220,8 +237,8 @@
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
   margin-left: 6px;
 }
 .navSign {
@@ -232,7 +249,7 @@
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--bone);
+  color: var(--ink);
 }
 
 /* ---------- Hero ---------- */
@@ -264,7 +281,7 @@
   position: relative;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .heroCopy > * {
+  .heroCopy > *:not(.heroTitle) {
     animation: v5lift 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .heroCopy > *:nth-child(2) {
@@ -283,6 +300,71 @@
   }
   to {
     transform: none;
+  }
+}
+/* Hero headline: each word rises out of its own mask, and the palette's gradient sweeps across
+   the line once and rests. Each word paints its own slice of one gradient (see HeroTitle). */
+.heroTitle {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.mask,
+.word {
+  display: inline-block;
+  /* Room for ascenders, descenders and the italic overhang, without moving the layout. */
+  padding: 0.1em 0.1em 0.16em 0.03em;
+  margin: -0.1em -0.1em -0.16em -0.03em;
+}
+.mask {
+  overflow: clip;
+  vertical-align: top;
+}
+.word {
+  color: var(--ink);
+  transform-origin: 0 100%;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .word {
+    background-image: var(--grad);
+    background-repeat: no-repeat;
+    background-size: var(--gw, 100%) var(--gh, 100%);
+    background-position: calc(-1 * var(--wx, 0px)) calc(-1 * var(--wy, 0px));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation:
+      v5rise 1050ms cubic-bezier(0.16, 0.84, 0.24, 1) both,
+      v5sweep 2100ms cubic-bezier(0.33, 0.6, 0.12, 1) both;
+    animation-delay:
+      calc(var(--i, 0) * 85ms + 120ms),
+      calc(var(--i, 0) * 50ms + 380ms);
+  }
+}
+@keyframes v5rise {
+  from {
+    transform: translateY(118%) rotate(5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+/* The gradient starts stretched and pushed back, so the line opens on its far colour (the
+   accent end), then slides into its resting place: a single sweep, then still. */
+@keyframes v5sweep {
+  from {
+    background-size: calc(var(--gw, 100%) * 2.6) calc(var(--gh, 100%) * 2.2);
+    background-position: calc(-1 * var(--wx, 0px) - var(--gw, 100%) * 1.6)
+      calc(-1 * var(--wy, 0px) - var(--gh, 100%) * 1.2);
+  }
+  to {
+    background-size: var(--gw, 100%) var(--gh, 100%);
+    background-position: calc(-1 * var(--wx, 0px)) calc(-1 * var(--wy, 0px));
   }
 }
 .heroCopy .lede {
@@ -442,7 +524,7 @@
   bottom: 22px;
   right: 40px;
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
   display: none;
 }
 @media (min-width: 1024px) {
@@ -462,13 +544,13 @@
 }
 .leaders path {
   fill: none;
-  stroke: var(--bone);
+  stroke: var(--ink);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .leaders circle {
   fill: var(--bg);
-  stroke: var(--accent);
+  stroke: var(--acc);
   stroke-width: 1.5;
 }
 
@@ -488,11 +570,11 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--acc);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--acc);
 }
 .calloutTitle {
   font-family: var(--font-serif);
@@ -504,7 +586,7 @@
 .calloutBody {
   font-size: 15px;
   line-height: 1.5;
-  color: var(--dim);
+  color: var(--muted);
 }
 .slot0 {
   left: max(40px, calc((100vw - 1280px) / 2 + 40px));
@@ -551,10 +633,18 @@
     padding-top: 0;
   }
 }
+.endAfter {
+  padding: 8px 20px 72px;
+}
+@media (min-width: 640px) {
+  .endAfter {
+    padding-inline: 40px;
+  }
+}
 .endTitle {
   font-family: var(--font-serif);
   font-size: 28px;
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.08;
 }
@@ -566,7 +656,7 @@
 .endBody {
   margin-top: 10px;
   font-size: 16px;
-  color: var(--dim);
+  color: var(--muted);
   line-height: 1.5;
 }
 @media (min-width: 1024px) {
@@ -597,18 +687,19 @@
 }
 .plateBase {
   position: relative;
-  background: var(--plate);
+  background: var(--surface);
   border: 1px solid
-    color-mix(in srgb, var(--accent) calc(var(--hi) * 100%), rgb(237 230 214 / 0.22));
+    color-mix(in oklab, var(--acc) calc(var(--hi) * 100%), var(--hair));
+  box-shadow: 0 48px 90px -50px rgb(var(--shadow-c) / 0.5);
 }
 .plateUp {
   position: absolute;
   inset: 0;
   border: 1px solid
     color-mix(
-      in srgb,
-      var(--accent) calc(var(--hi) * 100%),
-      rgb(237 230 214 / calc(var(--back) * 0.2))
+      in oklab,
+      var(--acc) calc(var(--hi) * 100%),
+      color-mix(in oklab, var(--ink) calc(var(--back) * 20%), transparent)
     );
   pointer-events: none;
 }
@@ -628,7 +719,7 @@
   position: absolute;
   width: 0;
   height: calc(3 * var(--gap, 120px));
-  border-left: 1px dashed rgb(237 230 214 / 0.32);
+  border-left: 1px dashed color-mix(in oklab, var(--ink) 32%, transparent);
   transform-origin: 0 0;
   transform: rotateX(90deg) scaleY(var(--sep));
   pointer-events: none;
@@ -655,7 +746,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
@@ -666,11 +757,11 @@
   border-radius: 8px;
 }
 .backing {
-  background: rgb(26 24 20 / var(--back));
-  box-shadow: 0 0 0 1px rgb(237 230 214 / calc(var(--back) * 0.2));
+  background: color-mix(in oklab, var(--surface) calc(var(--back) * 100%), transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) calc(var(--back) * 20%), transparent);
 }
 .film {
-  background: rgb(15 14 11 / calc(var(--back) * 0.82));
+  background: color-mix(in oklab, var(--bg) calc(var(--back) * 82%), transparent);
 }
 .tag {
   position: absolute;
@@ -685,9 +776,9 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
-  color: var(--accent);
+  color: var(--acc);
   background: var(--bg);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--acc);
   opacity: var(--back);
 }
 .anchor {
@@ -707,7 +798,7 @@
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.62;
-  font-weight: 450;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 @media (min-width: 1024px) {
@@ -717,17 +808,17 @@
 }
 .clipLine {
   color: transparent;
-  outline: 1px dashed rgb(237 230 214 / 0.7);
+  outline: 1px dashed color-mix(in oklab, var(--ink) 70%, transparent);
   outline-offset: 1px;
   border-radius: 3px;
 }
 .vagueOuter {
-  background: var(--plate);
-  box-shadow: 0 0 0 3px var(--plate);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--surface);
   text-decoration: underline dotted var(--warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
-  color: var(--bone);
+  color: var(--ink);
 }
 .vagueInner {
   filter: blur(1.4px);
@@ -735,7 +826,7 @@
 .cLabel {
   font-size: 14px;
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
   padding-bottom: 4px;
 }
 .rows {
@@ -759,7 +850,7 @@
 }
 .rowTitle {
   font-weight: 600;
-  color: var(--dim);
+  color: var(--muted);
 }
 .rowVal {
   min-width: 0;
@@ -773,7 +864,7 @@
 }
 .rowNorm {
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
   padding-left: 2px;
 }
 
@@ -784,10 +875,10 @@
   gap: 6px;
   max-width: 100%;
   padding: 1px 8px 2px;
-  background: var(--bone);
-  color: var(--ink);
+  background: var(--scrap);
+  color: var(--scrap-ink);
   border-radius: 3px;
-  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.55);
+  box-shadow: 2px 2px 0 var(--scrap-shadow);
   font-family: var(--font-serif);
   font-weight: 500;
   font-size: 15px;
@@ -797,23 +888,23 @@
 .chipIcon {
   flex: none;
   align-self: center;
-  color: #5d5a52;
+  color: var(--scrap-icon);
 }
 .chipBig {
   font-size: clamp(30px, 8vw, 44px);
   padding: 6px 18px 8px;
   gap: 12px;
   border-radius: 5px;
-  box-shadow: 5px 5px 0 rgb(0 0 0 / 0.6);
+  box-shadow: 5px 5px 0 var(--scrap-shadow);
 }
-/* Black bar: nobody said it. Pure black, with a hairline so it reads on the dark plate. */
+/* Black bar: nobody said it. Darkest colour available, with a hairline so it reads on a dark plate. */
 .bar {
   display: inline-block;
   white-space: nowrap;
   padding: 2px 10px;
-  background: #000;
-  color: var(--bone);
-  border: 1px solid rgb(237 230 214 / 0.28);
+  background: var(--void);
+  color: var(--void-ink);
+  border: 1px solid var(--void-line);
   border-radius: 3px;
   font-size: 14px;
   font-weight: 600;
@@ -841,7 +932,7 @@
   color: var(--warn);
 }
 .miss {
-  color: var(--bone);
+  color: var(--ink);
 }
 .qs {
   display: grid;
@@ -863,17 +954,17 @@
 }
 .qn {
   font-style: italic;
-  color: var(--dim);
+  color: var(--muted);
 }
 .qMore {
   margin-top: 8px;
   font-size: 14px;
-  color: var(--dim);
+  color: var(--muted);
 }
 .hand {
   font-family: var(--font-hand);
   font-weight: 700;
-  color: var(--accent);
+  color: var(--acc);
 }
 
 /* ---------- Sections ---------- */

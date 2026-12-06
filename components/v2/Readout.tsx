@@ -64,7 +64,9 @@ export function Readout({ items }: { items: Item[] }) {
                 style={{ transform: `translateY(-${strip.length - 1}em)` }}
               >
                 {strip.map((d, i) => (
-                  <span key={i}>{d}</span>
+                  <span key={i} className={s.gt}>
+                    {d}
+                  </span>
                 ))}
               </span>
             </dd>

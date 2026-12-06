@@ -60,7 +60,7 @@ function ClipSpecimen({
   const opacity = useTransform(lift, (l) => (l > 0 ? 1 : 0));
   const boxShadow = useTransform([lift, t], ([l, v]: number[]) => {
     const a = l * (1 - v) + Math.sin(Math.PI * v) * 0.6;
-    return `0 ${1 + 18 * a}px ${2 + 28 * a}px rgba(23,22,15,${0.14 + 0.18 * a}), 0 0 0 1px rgba(23,22,15,0.1)`;
+    return `0 ${1 + 18 * a}px ${2 + 28 * a}px rgb(var(--shadow-c) / ${(0.16 + 0.2 * a).toFixed(3)}), 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent)`;
   });
 
   useEffect(() => {
@@ -99,12 +99,7 @@ function ClipSpecimen({
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 pl-2">
         <span ref={dstRef} className="relative inline-block">
-          {live ? (
-            <span
-              aria-hidden="true"
-              className="absolute -inset-[3px] border border-dashed border-[rgba(23,22,15,0.3)]"
-            />
-          ) : null}
+          {live ? <span aria-hidden="true" className={`${s.slot} absolute -inset-[3px]`} /> : null}
           <motion.span
             className={`${s.clipping} relative text-[20px]`}
             style={live ? { x, y, rotate, opacity, boxShadow, zIndex: 5 } : { rotate: 2 }}
@@ -162,15 +157,7 @@ function PencilSpecimen({ words }: { words: string[] }) {
   // Written crisply, then it smudges as you look closer.
   const blur = useTransform(p, (v) => `blur(${(1.4 * easeOut(span(v, 0.2, 0.9))).toFixed(2)}px)`);
   return (
-    <div
-      ref={ref}
-      className="relative -rotate-[0.8deg] rounded-[3px] bg-[#fbfaf3] px-6 pt-5 pb-6 shadow-[0_1px_0_rgba(23,22,15,0.06),0_2px_3px_rgba(23,22,15,0.1),0_10px_18px_-12px_rgba(23,22,15,0.35)]"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(58,96,160,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(58,96,160,0.14) 1px, transparent 1px)",
-        backgroundSize: "16px 16px",
-      }}
-    >
+    <div ref={ref} className={`${s.graph} relative -rotate-[0.8deg] rounded-[3px] px-6 pt-5 pb-6`}>
       <p className="text-[14px] font-semibold text-muted">
         Vague words from the example. Tap one to read it.
       </p>
@@ -183,7 +170,7 @@ function PencilSpecimen({ words }: { words: string[] }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setSharp(on ? null : w)}
-                className="min-h-11 rounded-md px-2 font-serif text-[26px] leading-none hover:bg-black/[0.03]"
+                className="min-h-11 rounded-md px-2 font-serif text-[26px] leading-none hover:bg-ink/5"
               >
                 <motion.span
                   className={`${s.smudge} ${on ? s.sharp : ""} inline-block`}

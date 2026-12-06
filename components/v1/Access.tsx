@@ -23,7 +23,7 @@ function Hole({ p, i, n, live }: { p: MotionValue<number>; i: number; n: number;
       <span className="relative inline-block size-9">
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border-[1.5px] border-dashed border-[rgba(23,22,15,0.35)]"
+          className="absolute inset-0 rounded-full border-[1.5px] border-dashed border-ink/35"
         />
         <motion.span
           aria-hidden="true"
@@ -33,7 +33,7 @@ function Hole({ p, i, n, live }: { p: MotionValue<number>; i: number; n: number;
         {live ? (
           <motion.span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[#fffdf8] shadow-[0_1px_2px_rgba(23,22,15,0.3)]"
+            className={`${s.disc} absolute inset-0 rounded-full`}
             style={{ y: discY, rotate: discR, opacity: discO }}
           />
         ) : null}
@@ -84,7 +84,7 @@ export function Access({
               <Hole key={i} p={p} i={i} n={free} live={live} />
             ))}
           </div>
-          <a href="/app" className={buttonClass("primary", "lg", "mt-7")}>
+          <a href="/app" className={buttonClass("primary", "lg", `${s.primary} mt-7`)}>
             Try it free
           </a>
         </div>
@@ -120,9 +120,8 @@ export function Access({
         {/* The sleeve */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[-10px] bottom-[-18px] z-10 h-20 rounded-b-[4px] bg-[#cfc2a4] shadow-[0_-1px_0_rgba(255,255,255,0.4)_inset,0_8px_16px_-10px_rgba(23,22,15,0.4)]"
+          className={`${s.sleeve} pointer-events-none absolute inset-x-[-10px] bottom-[-18px] z-10 h-20 rounded-b-[4px]`}
           style={{
-            backgroundImage: "var(--noise)",
             clipPath: "polygon(0 0, 40% 0, 50% 34%, 60% 0, 100% 0, 100% 100%, 0 100%)",
           }}
         />

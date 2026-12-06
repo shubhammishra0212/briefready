@@ -48,13 +48,8 @@ export function Privacy({ message }: { message: string }) {
                   <Crumb key={i} e={e} x={x} y={y} r={r} />
                 ))}
                 <motion.span
-                  className="absolute top-1/2 h-[86px] w-[40px] -translate-y-1/2 rounded-[6px] border border-[rgba(23,22,15,0.25)] shadow-[2px_6px_10px_rgba(23,22,15,0.25)]"
-                  style={{
-                    left,
-                    rotate: eraserR,
-                    opacity: eraserO,
-                    background: "linear-gradient(#e7dccd 0 58%, #3f5a8a 58% 82%, #e7dccd 82%)",
-                  }}
+                  className={`${s.eraser} absolute top-1/2 h-[86px] w-[40px] -translate-y-1/2 rounded-[6px]`}
+                  style={{ left, rotate: eraserR, opacity: eraserO }}
                 />
               </>
             ) : null}
@@ -70,7 +65,7 @@ function Crumb({ e, x, y, r }: { e: MotionValue<number>; x: number; y: number; r
   const opacity = useTransform(e, (v) => ((1 - v) * 100 < x ? 0.8 : 0));
   return (
     <motion.span
-      className="absolute rounded-full bg-[#b9ad9d]"
+      className={`${s.crumb} absolute rounded-full`}
       style={{ left: `${x}%`, top: `${y}%`, width: r, height: r, opacity }}
     />
   );

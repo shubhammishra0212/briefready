@@ -1,6 +1,7 @@
 /*
  * Variant 2 — Swiss Kinetic.
- * Off-white, near-black, one signal accent. A visible 12-column grid.
+ * Paper, ink and one signal accent, all from the active palette
+ * (app/v/palettes.css). A visible 12-column grid. Display type is gradient.
  * Motion is CSS (time-based transforms in the hero, scroll-driven
  * animation-timeline elsewhere) plus a few scroll-linked values from motion.
  * Every animation is inside prefers-reduced-motion: no-preference, and every
@@ -8,14 +9,15 @@
  */
 
 .root {
-  --p: #f2f0ea;
-  --white: #fbfaf7;
-  --k: #111110;
-  --m: #55534c;
-  --acc: #e8430c;
-  --accd: #a32c06;
-  --hair: rgba(17, 17, 16, 0.085);
-  --rule: rgba(17, 17, 16, 0.28);
+  --p: var(--bg);
+  --card: var(--surface);
+  --k: var(--ink);
+  --m: var(--muted);
+  --acc: var(--accent);
+  /* The accent pulled toward ink: readable as text and thin rules on every palette. */
+  --accd: color-mix(in oklab, var(--accent) 72%, var(--ink));
+  --hair: color-mix(in oklab, var(--ink) 8.5%, transparent);
+  --rule: color-mix(in oklab, var(--ink) 28%, transparent);
   --pad: clamp(20px, 3.3vw, 56px);
   --gap: clamp(12px, 1.5vw, 24px);
   --max: 1680px;
@@ -29,7 +31,7 @@
 }
 
 .root a:focus-visible {
-  outline: 3px solid var(--acc);
+  outline: 3px solid var(--cobalt);
   outline-offset: 3px;
   border-radius: 0;
 }
@@ -180,7 +182,7 @@
   color: var(--p);
 }
 .btn:hover {
-  background: #2e2d28;
+  background: color-mix(in oklab, var(--ink) 84%, var(--bg));
 }
 .btnLine {
   background: transparent;
@@ -202,11 +204,12 @@
   min-height: 60px !important;
   padding-inline: 24px !important;
   border: 2px solid var(--k) !important;
-  background: var(--white) !important;
+  background: var(--card) !important;
+  color: var(--k) !important;
   font-size: 17px !important;
 }
 .btnGoogle:hover {
-  background: #fff !important;
+  background: color-mix(in oklab, var(--card) 88%, var(--ink)) !important;
 }
 
 .textLink {
@@ -293,7 +296,7 @@
   padding-top: 0.22em;
   margin-top: -0.12em;
   padding-left: calc((100% + var(--gap)) / 12);
-  color: var(--acc);
+  color: var(--accd);
 }
 .l2gap {
   flex: 0 0 100%;
@@ -338,8 +341,11 @@
   display: inline-block;
   white-space: nowrap;
 }
+/* Room around each glyph so descenders and italic overhang take the gradient. */
 .ch {
   display: inline-block;
+  padding: 0.1em 0.07em 0.2em;
+  margin: -0.1em -0.07em -0.2em;
 }
 
 .vague {
@@ -353,7 +359,7 @@
   right: 0.12em;
   bottom: 0.02em;
   height: max(4px, 0.03em);
-  background: repeating-linear-gradient(90deg, var(--acc) 0 0.06em, transparent 0.06em 0.11em);
+  background: repeating-linear-gradient(90deg, var(--accd) 0 0.06em, transparent 0.06em 0.11em);
   transform-origin: left;
 }
 .stamp {
@@ -463,19 +469,121 @@
   }
 }
 
+/* ---------- Gradient type ---------- */
+
+/* Whole-element gradient for display type whose own box is the right frame. */
+.gt {
+  color: var(--k);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .gt {
+    background-image: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+/* Tight line-heights: give the glyphs room inside the painted box. */
+.bigNum.gt,
+.stepNum.gt,
+.planFig.gt {
+  padding-block: 0.09em;
+  margin-block: -0.09em;
+}
+
+/*
+ * One gradient across split, transformed pieces ([data-g], measured by
+ * GradText). A second layer on top holds each line's original solid colour
+ * (--pre: ink, accent on the vague line) behind an accent edge; sliding it
+ * right (--v2sw) wipes the solid type into the continuous gradient.
+ */
+@property --v2sw {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+.gradRoot {
+  position: relative;
+  display: block;
+  --pre: var(--k);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .gradRoot[data-grad-on] [data-g] {
+    background-image:
+      linear-gradient(
+        104deg,
+        transparent 0 29.3%,
+        var(--acc) 31.7%,
+        var(--acc) 32.7%,
+        var(--pre) 34.7%,
+        var(--pre) 100%
+      ),
+      var(--grad);
+    background-size:
+      calc(var(--gw) * 3) var(--gh),
+      var(--gw) var(--gh);
+    background-position:
+      calc(var(--gx) + var(--v2sw) * var(--gw)) var(--gy),
+      var(--gx) var(--gy);
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+.l2 {
+  --pre: var(--accd);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Plays once, when the letters have landed; rests on the gradient. */
+  .h1vis[data-grad-on] {
+    animation: v2sweep 1.9s cubic-bezier(0.6, 0, 0.3, 1) 1.05s both;
+  }
+  /* The 12 columns draw down first: the grid is built, then filled. */
+  .gridlines span {
+    transform-origin: top;
+    animation: v2col 1.2s cubic-bezier(0.6, 0, 0.15, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+}
+@keyframes v2sweep {
+  from {
+    --v2sw: -1.6;
+  }
+  to {
+    --v2sw: 0.5;
+  }
+}
+@keyframes v2col {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (forced-colors: active) {
+  .gt,
+  .mqVague,
+  .gradRoot [data-g] {
+    background: none !important;
+    -webkit-text-fill-color: CanvasText !important;
+    color: CanvasText !important;
+  }
+}
+
 /* ---------- Marquee ---------- */
 
 .marquee {
   position: relative;
   padding-block: clamp(36px, 5vw, 72px);
-  background: var(--k);
-  color: var(--p);
+  background: var(--band);
+  color: var(--band-ink);
 }
 .mqLabel {
   margin: 0 auto 22px;
   font-size: 15px;
   font-weight: 600;
-  color: #c9c6bd;
+  color: var(--band-muted);
 }
 .mqRow {
   overflow: clip;
@@ -495,14 +603,24 @@
   letter-spacing: -0.045em;
   line-height: 1.08;
   white-space: nowrap;
+  color: color-mix(in oklab, var(--band-ink) 66%, transparent);
 }
+/* The vague word is the loud one: full band gradient, blurred. */
 .mqVague {
-  color: var(--acc);
+  color: var(--band-ink);
   filter: blur(2.5px);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .mqVague {
+    background-image: var(--grad-band);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 .mqSep {
   margin-left: 0.32em;
-  color: #6b6960;
+  color: color-mix(in oklab, var(--band-ink) 38%, transparent);
   font-weight: 500;
 }
 
@@ -725,7 +843,7 @@
   margin: 0;
   padding: clamp(20px, 2.4vw, 36px);
   border: 2px solid var(--k);
-  background: var(--white);
+  background: var(--card);
   font-size: clamp(22px, 2.15vw, 34px);
   font-weight: 500;
   line-height: 1.38;
@@ -809,7 +927,7 @@
   max-width: 100%;
   padding: 4px 14px 6px;
   border: 2px solid var(--k);
-  background: var(--white);
+  background: var(--card);
   font-size: clamp(20px, 1.9vw, 30px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -834,7 +952,7 @@
   font-size: clamp(20px, 1.9vw, 30px);
   font-weight: 600;
   letter-spacing: -0.02em;
-  text-decoration: underline dotted var(--acc);
+  text-decoration: underline dotted var(--accd);
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
   filter: blur(calc(1.2px + (1 - var(--t, 1)) * 10px));
@@ -879,7 +997,7 @@
   margin: 0;
   padding: clamp(20px, 2.4vw, 36px);
   border: 2px solid var(--k);
-  background: var(--white);
+  background: var(--card);
   font-size: clamp(19px, 1.75vw, 28px);
   font-weight: 500;
   line-height: 1.5;
@@ -888,7 +1006,10 @@
 .ins {
   color: var(--accd);
   font-weight: 650;
-  background-image: linear-gradient(rgba(232, 67, 12, 0.13), rgba(232, 67, 12, 0.13));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--accent) 16%, transparent),
+    color-mix(in oklab, var(--accent) 16%, transparent)
+  );
   background-repeat: no-repeat;
   background-size: calc(var(--a, 1) * 100%) 100%;
   box-decoration-break: clone;
@@ -939,8 +1060,8 @@
 
 .cutLine {
   display: inline-block;
-  outline: 2px dashed rgba(17, 17, 16, 0.5);
-  background: rgba(17, 17, 16, 0.07);
+  outline: 2px dashed color-mix(in oklab, var(--ink) 50%, transparent);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
 }
 .specClip {
   display: inline-flex;
@@ -948,7 +1069,7 @@
   gap: 0.2em;
   padding: 0.06em 0.3em 0.12em;
   border: 3px solid var(--k);
-  background: var(--white);
+  background: var(--card);
   font-size: clamp(48px, 6.4vw, 108px);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -978,7 +1099,7 @@
   font-weight: 700;
   letter-spacing: -0.055em;
   line-height: 0.95;
-  text-decoration: underline dotted var(--acc);
+  text-decoration: underline dotted var(--accd);
   text-decoration-thickness: 0.04em;
   text-underline-offset: 0.12em;
   filter: blur(3px);
@@ -1166,7 +1287,7 @@
   margin: 0;
   padding: clamp(20px, 2.4vw, 36px);
   border: 2px solid var(--k);
-  background: var(--white);
+  background: var(--card);
   font-size: clamp(22px, 2.4vw, 38px);
   font-weight: 500;
   line-height: 1.32;
@@ -1211,7 +1332,7 @@
 .urlBad {
   align-self: flex-start;
   color: var(--m);
-  background-image: linear-gradient(var(--acc), var(--acc));
+  background-image: linear-gradient(var(--accd), var(--accd));
   background-repeat: no-repeat;
   background-position: 0 55%;
   background-size: 100% 3px;
@@ -1242,8 +1363,15 @@
 .closeB {
   padding-left: calc((100% + var(--gap)) / 12 * 2);
 }
+/* The one accent word stays solid accent inside the gradient line. */
 .closeC .serifWord {
-  color: var(--acc);
+  color: var(--accd);
+  -webkit-text-fill-color: var(--accd);
+}
+.closeT {
+  display: inline-block;
+  padding: 0.06em 0.1em 0.16em;
+  margin: -0.06em -0.1em -0.16em;
 }
 .closeFoot {
   row-gap: 16px;
@@ -1266,7 +1394,24 @@
 .footer {
   row-gap: 16px;
   align-items: center;
-  padding-bottom: 40px;
+}
+/* LateLoop's fading wordmark as the page's sign-off, edge to edge of the grid. */
+.signoff {
+  margin-top: clamp(28px, 4vw, 64px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .signoff :global(.fade-wordmark) {
+      animation: v2signoff linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes v2signoff {
+  from {
+    transform: translateY(55%);
+  }
 }
 .footer::before {
   content: "";

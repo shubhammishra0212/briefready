@@ -2,8 +2,9 @@
  * Chat primitives for "The Conversation". No hooks, so they work in both
  * server and client components.
  *
- * Three voices: the client (warm paper, left), BriefReady (dark, left) and
- * you (pale cobalt, right — cobalt is the user's own ink everywhere).
+ * Three voices: the client (the plain --surface sheet, left), BriefReady (the
+ * palette's band, left) and you (a --cobalt wash, right — cobalt is the
+ * user's own ink everywhere).
  */
 import s from "./v3.module.css";
 
@@ -17,9 +18,9 @@ export function cx(...c: (string | false | null | undefined)[]) {
 export function Glyph({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
-      <rect x="1" y="1" width="20" height="20" rx="5" fill="#f1ece1" />
-      <path d="M6 8h10M6 11.5h6" stroke="#1b1a15" strokeWidth="2" strokeLinecap="round" />
-      <rect x="5" y="14.5" width="8" height="2.5" rx="1" fill="#1b1a15" />
+      <rect x="1" y="1" width="20" height="20" rx="5" className={s.glyphTile} />
+      <path d="M6 8h10M6 11.5h6" className={s.glyphStroke} strokeWidth="2" strokeLinecap="round" />
+      <rect x="5" y="14.5" width="8" height="2.5" rx="1" className={s.glyphFill} />
     </svg>
   );
 }

@@ -66,7 +66,7 @@ export function HowThread({ data }: { data: DemoData }) {
         labelledBy="v3-how"
         side={
           <>
-            <h2 id="v3-how" className={s.h2}>
+            <h2 id="v3-how" className={`${s.h2} grad-type`}>
               Paste. Read. Ask. <em>Copy.</em>
             </h2>
             <p className={s.lead}>

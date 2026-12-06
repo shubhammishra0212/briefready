@@ -8,6 +8,8 @@ import { ArrowRight, Scissors } from "lucide-react";
 import Link from "next/link";
 import { GoogleButton } from "@/components/site/GoogleButton";
 import { Wordmark } from "@/components/site/Wordmark";
+import { FadeWordmark } from "@/components/v/FadeWordmark";
+import { GradText } from "./GradText";
 import { Status } from "./Status";
 import s from "./v2.module.css";
 
@@ -37,11 +39,14 @@ export function SectionHead({
 }) {
   return (
     <div className={`${s.wrap} ${s.g} ${s.head}`}>
-      <span className={`${s.bigNum} col-span-full lg:col-start-1 lg:col-end-6`} aria-hidden="true">
+      <span
+        className={`${s.bigNum} ${s.gt} col-span-full lg:col-start-1 lg:col-end-6`}
+        aria-hidden="true"
+      >
         {n}
       </span>
       <div className={`${s.headText} col-span-full lg:col-start-6 lg:col-end-13`}>
-        <h2 id={id} className={s.h2}>
+        <h2 id={id} className={`${s.h2} grad-type`}>
           {title}
         </h2>
         {children ? <p className={s.lede}>{children}</p> : null}
@@ -200,7 +205,7 @@ export function Promises() {
             {i + 1}
           </span>
           <p className={`${s.pBig} col-span-full lg:col-start-2 lg:col-end-13`}>
-            <span className={s.wipe}>{big}</span>
+            <span className={`${s.wipe} grad-type`}>{big}</span>
             <span className={s.wipeBar} aria-hidden="true" />
           </p>
           <p className={`${s.pSmall} col-span-full lg:col-start-7 lg:col-end-12`}>{small}</p>
@@ -216,7 +221,7 @@ export function Plans({ signedIn, freeReviews }: { signedIn: boolean; freeReview
       <div className={`${s.plan} col-span-full lg:col-start-1 lg:col-end-7`}>
         <h3 className={s.h3}>Without an account</h3>
         <p className={s.planBig}>
-          <span className={s.planFig}>{freeReviews}</span>
+          <span className={`${s.planFig} ${s.gt}`}>{freeReviews}</span>
           <span className={s.planUnit}>free reviews</span>
         </p>
         <ul className={s.planList}>
@@ -232,7 +237,7 @@ export function Plans({ signedIn, freeReviews }: { signedIn: boolean; freeReview
       <div className={`${s.plan} ${s.planRight} col-span-full lg:col-start-7 lg:col-end-13`}>
         <h3 className={s.h3}>Signed in with Google, free</h3>
         <p className={s.planBig}>
-          <span className={s.planFig}>Unlimited</span>
+          <span className={`${s.planFig} ${s.gt}`}>Unlimited</span>
           <span className={s.planUnit}>reviews</span>
         </p>
         <ul className={s.planList}>
@@ -294,11 +299,23 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
   return (
     <section className={`${s.wrap} ${s.closing}`} aria-labelledby="v2-close">
       <h2 id="v2-close" className={s.closeH}>
-        <span className={`${s.closeLn} ${s.closeA}`}>New client</span>
-        <span className={`${s.closeLn} ${s.closeB}`}>message?</span>
-        <span className={`${s.closeLn} ${s.closeC}`}>
-          Paste it <span className={s.serifWord}>first.</span>
-        </span>
+        <GradText className={s.gradRoot}>
+          <span className={`${s.closeLn} ${s.closeA}`}>
+            <span data-g="" className={s.closeT}>
+              New client
+            </span>
+          </span>
+          <span className={`${s.closeLn} ${s.closeB}`}>
+            <span data-g="" className={s.closeT}>
+              message?
+            </span>
+          </span>
+          <span className={`${s.closeLn} ${s.closeC}`}>
+            <span data-g="" className={s.closeT}>
+              Paste it <span className={s.serifWord}>first.</span>
+            </span>
+          </span>
+        </GradText>
       </h2>
       <div className={`${s.g} ${s.closeFoot}`}>
         <div className={`${s.ctaRow} col-span-full lg:col-start-1 lg:col-end-8`}>
@@ -342,6 +359,7 @@ export function Footer() {
       <p className={`${s.footNote} col-span-full lg:col-start-10 lg:col-end-13`}>
         Built by Team Parakh for CodeCrafters India 2026.
       </p>
+      <FadeWordmark drift={false} className={`${s.signoff} col-span-full`} />
     </footer>
   );
 }

@@ -10,8 +10,13 @@ export function Wordmark({ href = "/", className = "" }: { href?: string; classN
     >
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
         <rect x="1" y="1" width="20" height="20" rx="4" fill="currentColor" />
-        <path d="M6 8h10M6 11.5h6" stroke="#f6f4ef" strokeWidth="2" strokeLinecap="round" />
-        <rect x="5" y="14.5" width="8" height="2.5" rx="1" fill="#f6f4ef" />
+        <path
+          d="M6 8h10M6 11.5h6"
+          style={{ stroke: "var(--bg)" }}
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <rect x="5" y="14.5" width="8" height="2.5" rx="1" style={{ fill: "var(--bg)" }} />
       </svg>
       <span className="font-serif text-[21px] leading-none font-semibold tracking-[-0.01em]">
         BriefReady

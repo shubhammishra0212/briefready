@@ -96,13 +96,18 @@ export function Marked({
       {segments.map((seg, i) => {
         if (seg.kind === "clip" && clips) {
           const n = seg.n!;
+          // Punctuation right after a quote tucks in against its footnote number.
+          const tight = /^[.,;:!?)\]»”’]/.test(segments[i + 1]?.text ?? "");
           return (
             <Fragment key={i}>
               <mark className={s.hl} style={v({ "--i": n - 1 })}>
                 {seg.text}
               </mark>
               {refs ? (
-                <sup className={s.fnref} style={v({ "--i": n - 1 })}>
+                <sup
+                  className={tight ? `${s.fnref} ${s.fnTight}` : s.fnref}
+                  style={v({ "--i": n - 1 })}
+                >
                   {idPrefix ? (
                     <a href={`#${idPrefix}-fn-${n}`} id={`${idPrefix}-ref-${n}`}>
                       <span className="sr-only">footnote </span>

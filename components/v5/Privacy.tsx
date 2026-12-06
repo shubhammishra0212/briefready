@@ -63,7 +63,7 @@ export function Privacy() {
           </svg>
         </div>
         <div>
-          <h2 id="v5-privacy" className={s.h2}>
+          <h2 id="v5-privacy" className={`${s.h2} grad-type`}>
             Your client&rsquo;s words <em>stay with you.</em>
           </h2>
           <ul className={t.points}>

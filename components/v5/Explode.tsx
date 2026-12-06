@@ -3,10 +3,15 @@
  * Hero + the long pinned "exploded view". The example review sits in perspective beside the
  * headline; scrolling lifts its four plates apart, each with a callout that draws itself,
  * then sets them back down as one finished review.
+ * On load the plates arrive apart and settle into one card (the hardware being assembled),
+ * while the headline rises and its gradient sweeps (HeroTitle).
  * Server render / reduced motion: the assembled card beside the headline, then the four
  * layers listed in plain text.
+ * Card text is 14px or more; the card rests at scale 1 (start and end poses) and is only drawn
+ * smaller while it is tilted apart.
  */
 import {
+  animate,
   motion,
   useAnimationFrame,
   useMotionValue,
@@ -24,38 +29,47 @@ import s from "./v5.module.css";
 export function Explode({ data, copy }: { data: DemoData; copy: ReactNode }) {
   const live = useLive();
   const wide = useWide();
-  if (!live) return <StaticHero data={data} copy={copy} />;
-  return <LiveHero key={wide ? "w" : "n"} data={data} copy={copy} wide={wide} />;
-}
-
-const HERO_POSE = { rotateX: 9, rotateY: 16, scale: 0.96, transformPerspective: 2400 };
-
-function StaticHero({ data, copy }: { data: DemoData; copy: ReactNode }) {
+  // One tree for both states, so the headline is not remounted (and its load animation not
+  // restarted) when the page turns live after hydration.
   return (
-    <section aria-labelledby="v5-hero" className={s.hero}>
-      <div className={s.heroGrid}>
-        <div className={s.heroCopy}>{copy}</div>
-        <div className={s.cardCell}>
-          <ReviewCard data={data} styles={{ root: HERO_POSE }} />
+    <section aria-labelledby="v5-hero" className={`${s.hero} ${live ? s.heroLive : ""}`}>
+      <div className={live ? s.copyLayer : undefined}>
+        <div className={s.heroGrid}>
+          <div className={s.heroCopy}>{copy}</div>
+          {live ? (
+            <div aria-hidden="true" className={s.copySpacer} />
+          ) : (
+            <div className={s.cardCell}>
+              <ReviewCard data={data} styles={{ root: HERO_POSE }} />
+            </div>
+          )}
         </div>
       </div>
-      <div className={s.legend}>
-        <h2 className={s.h2}>
-          Four layers in <em>every</em> review.
-        </h2>
-        <ol className={s.legendList}>
-          {LAYERS.map((l, i) => (
-            <li key={l.title}>
-              <span className={s.calloutNum} aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className={s.calloutTitle}>{l.title}</span>
-              <span className={s.calloutBody}>{l.body}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+      {live ? <LiveHero key={wide ? "w" : "n"} data={data} wide={wide} /> : <Legend />}
     </section>
+  );
+}
+
+const HERO_POSE = { rotateX: 9, rotateY: 16, scale: 1, transformPerspective: 2400 };
+
+function Legend() {
+  return (
+    <div className={s.legend}>
+      <h2 className={`${s.h2} grad-type`}>
+        Four layers in <em>every</em> review.
+      </h2>
+      <ol className={s.legendList}>
+        {LAYERS.map((l, i) => (
+          <li key={l.title}>
+            <span className={s.calloutNum} aria-hidden="true">
+              {i + 1}
+            </span>
+            <span className={s.calloutTitle}>{l.title}</span>
+            <span className={s.calloutBody}>{l.body}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -68,28 +82,29 @@ const POSES = {
     rotX: [9, 55, 55, 55, 0, 0],
     rotY: [16, 0, 0, 0, 0, 0],
     rotZ: [0, -32, -32, -32, 0, 0],
-    scale: [0.96, 0.8, 0.8, 0.8, 0.96, 0.96],
+    scale: [1, 0.8, 0.8, 0.8, 1, 1],
     sep: [0, 0.14, 1, 1, 0, 0],
     toCenter: [0, 1, 1, 1, 0, 0],
     y: [0, 24, 24, 24, 0, 0],
     gap: 128,
   },
   // Phone: no full explosion. The stack tilts a little and one layer at a time slides up
-  // out of it while the others dim.
+  // out of it while the others dim. It settles back flat at full size (its 14px text stays
+  // 14px); the closing line follows below the stage.
   narrow: {
     rotX: [8, 26, 26, 26, 0, 0],
     rotY: [0, 0, 0, 0, 0, 0],
     rotZ: [0, 0, 0, 0, 0, 0],
-    scale: [1, 0.7, 0.7, 0.7, 0.66, 0.66],
+    scale: [1, 0.7, 0.7, 0.7, 1, 1],
     sep: [0, 0, 0, 0, 0, 0],
     toCenter: [0, 0, 0, 0, 0, 0],
-    y: [0, -44, -44, -44, -124, -124],
+    y: [0, -44, -44, -44, 0, 0],
     gap: 70,
   },
 };
 const AT = [0, T.iso, T.apart, T.hold, T.back, 1];
 
-function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide: boolean }) {
+function LiveHero({ data, wide }: { data: DemoData; wide: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const cell = useRef<HTMLDivElement>(null);
@@ -102,6 +117,13 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.5 });
   const P = wide ? POSES.wide : POSES.narrow;
+
+  // Opening: the plates arrive apart and settle into one card. 1 = apart, 0 = assembled.
+  const intro = useMotionValue(1);
+  useEffect(() => {
+    const c = animate(intro, 0, { duration: 1.7, delay: 0.25, ease: [0.22, 0.8, 0.16, 1] });
+    return () => c.stop();
+  }, [intro]);
 
   // Horizontal distance from the card's slot (beside the headline) to the stage centre.
   const dx = useMotionValue(0);
@@ -116,11 +138,17 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
     return () => window.removeEventListener("resize", measure);
   }, [dx]);
 
-  const rotateX = useTransform(p, (v) => keys(v, AT, P.rotX));
+  const rotateX = useTransform(
+    [p, intro] as MotionValue<number>[],
+    ([v, k]: number[]) => keys(v, AT, P.rotX) + k * (wide ? 14 : 10),
+  );
   const rotateY = useTransform(p, (v) => keys(v, AT, P.rotY));
   const rotateZ = useTransform(p, (v) => keys(v, AT, P.rotZ));
   const scale = useTransform(p, (v) => keys(v, AT, P.scale));
-  const sep = useTransform(p, (v) => keys(v, AT, P.sep));
+  const sep = useTransform(
+    [p, intro] as MotionValue<number>[],
+    ([v, k]: number[]) => Math.max(keys(v, AT, P.sep), wide ? k * 0.55 : 0),
+  );
   const x = useTransform(
     [p, dx] as MotionValue<number>[],
     ([v, d]: number[]) => keys(v, AT, P.toCenter) * d,
@@ -128,10 +156,10 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
   const y = useTransform(p, (v) => keys(v, AT, P.y));
   const back = useTransform(sep, [0.1, 0.5], [0, 1]);
   const L = [
-    useLayer(p, sep, 0, P.gap, wide),
-    useLayer(p, sep, 1, P.gap, wide),
-    useLayer(p, sep, 2, P.gap, wide),
-    useLayer(p, sep, 3, P.gap, wide),
+    useLayer(p, sep, intro, 0, P.gap, wide),
+    useLayer(p, sep, intro, 1, P.gap, wide),
+    useLayer(p, sep, intro, 2, P.gap, wide),
+    useLayer(p, sep, intro, 3, P.gap, wide),
   ];
   const titleO = useTransform(
     p,
@@ -170,14 +198,19 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
     }
   });
 
+  const end = (
+    <>
+      <p className={`${s.endTitle} grad-type`}>
+        Put back together, it&rsquo;s <em>one</em> review.
+      </p>
+      <p className={s.endBody}>
+        Every fact traced to the client&rsquo;s words, every gap turned into a question.
+      </p>
+    </>
+  );
+
   return (
-    <section aria-labelledby="v5-hero" className={`${s.hero} ${s.heroLive}`}>
-      <div className={s.copyLayer}>
-        <div className={s.heroGrid}>
-          <div className={s.heroCopy}>{copy}</div>
-          <div aria-hidden="true" className={s.copySpacer} />
-        </div>
-      </div>
+    <>
       <div ref={track} className={s.track}>
         <div ref={stage} className={s.stage}>
           <span className={`${s.crop} ${s.cropTL}`} aria-hidden="true" />
@@ -185,7 +218,7 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
           <span className={`${s.crop} ${s.cropBL}`} aria-hidden="true" />
           <span className={`${s.crop} ${s.cropBR}`} aria-hidden="true" />
 
-          <motion.h2 className={`${s.h2} ${s.stageTitle}`} style={{ opacity: titleO }}>
+          <motion.h2 className={`${s.h2} ${s.stageTitle} grad-type`} style={{ opacity: titleO }}>
             Four layers in <em>every</em> review.
           </motion.h2>
 
@@ -269,21 +302,20 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
             </motion.div>
           ))}
 
-          <motion.div className={s.endNote} style={{ opacity: endO, y: endY }}>
-            <p className={s.endTitle}>
-              Put back together, it&rsquo;s <em>one</em> review.
-            </p>
-            <p className={s.endBody}>
-              Every fact traced to the client&rsquo;s words, every gap turned into a question.
-            </p>
-          </motion.div>
+          {wide ? (
+            <motion.div className={s.endNote} style={{ opacity: endO, y: endY }}>
+              {end}
+            </motion.div>
+          ) : null}
 
           <motion.p className={s.fig} style={{ opacity: figO }} aria-hidden="true">
             Fig. 1 &nbsp;Example, written by us, run through the real engine.
           </motion.p>
         </div>
       </div>
-    </section>
+      {/* Phone: the reassembled card fills the stage at full size, so its line follows it. */}
+      {wide ? null : <div className={s.endAfter}>{end}</div>}
+    </>
   );
 }
 
@@ -291,6 +323,7 @@ function LiveHero({ data, copy, wide }: { data: DemoData; copy: ReactNode; wide:
 function useLayer(
   p: MotionValue<number>,
   sep: MotionValue<number>,
+  intro: MotionValue<number>,
   i: number,
   gap: number,
   wide: boolean,
@@ -306,7 +339,13 @@ function useLayer(
   );
   // The phone's film slides aside rather than up, so its marks sit just off the words they mark.
   const film = !wide && i === 1;
-  const y = useTransform(p, (v) => (base ? 0 : -bump(v) * (film ? 10 : 30)));
+  // The phone's opening: the plates slide up from below, staggered, and land on the base
+  // (from below, so they never cross the headline above).
+  const y = useTransform(
+    [p, intro] as MotionValue<number>[],
+    ([v, k]: number[]) =>
+      (base ? 0 : -bump(v) * (film ? 10 : 30)) + (wide ? 0 : LIFT[i] * k ** (1 + i * 0.3) * 40),
+  );
   const x = useTransform(p, (v) => (film ? bump(v) * 22 : 0));
   const back = useTransform(p, (v) => bump(v));
   const fade = useTransform(p, (v) => {

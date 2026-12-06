@@ -65,7 +65,7 @@ export function FoldedNote({ pieces }: { pieces: Piece[] }) {
               <Body pieces={pieces} />
             </div>
             <motion.span
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[rgba(23,22,15,0.35)] to-transparent"
+              className={`${s.creaseUp} pointer-events-none absolute inset-x-0 bottom-0 h-10`}
               style={{ opacity: crease }}
             />
           </div>
@@ -79,7 +79,7 @@ export function FoldedNote({ pieces }: { pieces: Piece[] }) {
                 <Body pieces={pieces} />
               </div>
               <motion.span
-                className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[rgba(23,22,15,0.25)] to-transparent"
+                className={`${s.creaseDown} pointer-events-none absolute inset-x-0 top-0 h-10`}
                 style={{ opacity: crease }}
               />
             </div>

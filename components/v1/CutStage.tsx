@@ -99,7 +99,7 @@ export function CutStage({
           m.rotate.set(lift * (1 - travel) * (i % 2 ? 4 : -4) + travel * TILT[i % TILT.length]);
           m.scale.set(1 + 0.07 * air);
           m.shadow.set(
-            `0 ${1 + 16 * air}px ${2 + 26 * air}px rgba(23,22,15,${0.14 + 0.18 * air}), 0 0 0 1px rgba(23,22,15,0.1)`,
+            `0 ${1 + 16 * air}px ${2 + 26 * air}px rgb(var(--shadow-c) / ${(0.16 + 0.2 * air).toFixed(3)}), 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent)`,
           );
           m.stampOpacity.set(press > 0 ? 1 : 0);
           m.stampScale.set(1.9 - 0.9 * easeOut(press));
@@ -209,7 +209,7 @@ export function CutStage({
                 return (
                   <li
                     key={r.title}
-                    className="grid min-h-[44px] grid-cols-[68px_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-dashed border-[rgba(23,22,15,0.2)] py-1.5 last:border-b-0 sm:min-h-[62px] sm:grid-cols-[104px_minmax(0,1fr)_auto] lg:min-h-[66px] sm:gap-x-4"
+                    className="grid min-h-[44px] grid-cols-[68px_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-dashed border-ink/20 py-1.5 last:border-b-0 sm:min-h-[62px] sm:grid-cols-[104px_minmax(0,1fr)_auto] lg:min-h-[66px] sm:gap-x-4"
                   >
                     <span className="text-[14px] leading-tight font-semibold text-muted sm:text-[15px]">
                       {r.title}
@@ -225,7 +225,7 @@ export function CutStage({
                           {live ? (
                             <span
                               aria-hidden="true"
-                              className="absolute -inset-[3px] rounded-[2px] border border-dashed border-[rgba(23,22,15,0.25)]"
+                              className={`${s.slot} absolute -inset-[3px] rounded-[2px]`}
                             />
                           ) : null}
                           <motion.span

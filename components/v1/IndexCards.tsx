@@ -13,7 +13,7 @@ import { easeOut, span, useLive, useWide } from "./hooks";
 
 const REST = [-2.2, 1.4, -1, 2];
 const lifted = (a: number) =>
-  `0 1px 0 rgba(23,22,15,0.06), 0 ${2 + 22 * a}px ${3 + 34 * a}px rgba(23,22,15,${0.12 + 0.14 * a}), 0 10px 18px -12px rgba(23,22,15,0.35)`;
+  `0 1px 0 rgb(var(--shadow-c) / 0.06), 0 ${2 + 22 * a}px ${3 + 34 * a}px rgb(var(--shadow-c) / ${(0.14 + 0.16 * a).toFixed(3)}), 0 10px 18px -12px rgb(var(--shadow-c) / 0.4)`;
 
 export type CardSpec = { n: string; title: string; body: string; detail: React.ReactNode };
 
@@ -111,14 +111,14 @@ export function IndexCards({ cards, children }: { cards: CardSpec[]; children: R
                   : { rotate: REST[i], zIndex: i + 1 }
               }
             >
-              {/* Index card rules: one red, the rest pale blue. */}
+              {/* Index card rules: one accent line, the rest pale cobalt. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-[68px] h-px bg-[#c2554a]/45"
+                className={`${s.cardRule} pointer-events-none absolute inset-x-0 top-[68px] h-px`}
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-[69px] bottom-4 bg-[repeating-linear-gradient(transparent_0_27px,rgba(58,96,160,0.1)_27px_28px)]"
+                className={`${s.cardLines} pointer-events-none absolute inset-x-0 top-[69px] bottom-4`}
               />
               <div className="relative flex items-baseline justify-between">
                 <span className="font-serif text-[40px] leading-none font-medium italic">

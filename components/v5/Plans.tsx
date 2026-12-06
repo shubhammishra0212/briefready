@@ -22,7 +22,7 @@ export function Plans({
     <section className={s.section} aria-labelledby="v5-plans">
       <div className={s.wrap}>
         <div className={s.secHead}>
-          <h2 id="v5-plans" className={s.h2}>
+          <h2 id="v5-plans" className={`${s.h2} grad-type`}>
             Free to try. <em>Free</em> with an account.
           </h2>
         </div>

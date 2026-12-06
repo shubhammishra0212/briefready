@@ -51,7 +51,7 @@ export default async function SwissKinetic() {
     <div className={s.root}>
       <div className={s.gridlines} aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
-          <span key={i} />
+          <span key={i} style={{ "--i": i } as React.CSSProperties} />
         ))}
       </div>
       <Header signedIn={signedIn} />

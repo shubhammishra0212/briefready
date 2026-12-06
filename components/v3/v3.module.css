@@ -1,39 +1,65 @@
 /*
  * Variant 3 — The Conversation.
- * A deep warm-ink canvas, one continuous thread strip, three voices:
- * the client (warm paper), BriefReady (dark) and you (pale cobalt).
+ * One continuous thread strip on the palette's page, three voices:
+ * the client (--surface, the plain sheet), BriefReady (the palette's band,
+ * solid) and you (a --cobalt tint: cobalt is the user's own ink).
+ * Every colour comes from the palette tokens in app/v/palettes.css; the
+ * local --c-* names below only alias them. Palette tokens are never redefined
+ * here, so shared marks (e.g. the muted "read as" line) keep their contrast.
  * Pre-arrival states only exist under [data-arrive="waiting"|"typing"],
  * which JavaScript sets after hydration; the server markup is complete.
  */
 
 .page {
-  --canvas: #12110d;
-  --strip: #1a1914;
-  --strip-line: #2b2922;
-  --text: #f1ece1;
-  --head: #f6f1e6;
-  --muted: #b3ad9e;
-  --br: #27251f;
-  --br-line: #38352d;
-  --client: #f3efe6;
-  --you: #e2e7fb;
-  --you-ink: #14163a;
-  --paper: #fbfaf6;
-  --ink: #17160f;
-  --ink-muted: #5d5a52;
+  /* The thread lane: recessed on light palettes, lifted on dark ones. */
+  --c-strip: var(--paper);
+  /* Text on the current voice. Rescoped inside BriefReady's band bubbles. */
+  --c-text: var(--ink);
+  --c-soft: var(--muted);
+  --c-lead: color-mix(in oklab, var(--ink) 80%, var(--bg));
+  /* The user's own bubble: a wash of their ink. */
+  --c-you: color-mix(in oklab, var(--cobalt) 14%, var(--surface));
+  /* Light cards attached inside a bubble. */
+  --c-card: color-mix(in oklab, var(--bg) 55%, var(--surface));
+  /* BriefReady glyph: tile and marks. */
+  --c-glyph: var(--ink);
+  --c-glyph-ink: var(--bg);
+  --c-shadow: rgb(var(--shadow-c) / 0.55);
   --spring: cubic-bezier(0.2, 1.25, 0.35, 1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  background: var(--canvas);
-  color: var(--text);
+  background: var(--bg);
+  color: var(--ink);
   min-height: 100dvh;
   overflow-x: clip;
+}
+
+/* Shared marks, in this page's tokens (globals.css paints them for paper). */
+.page :global(.clip) {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: 1px 1px 0 rgb(var(--shadow-c) / 0.14);
+}
+.page :global(.bar) {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* BriefReady glyph */
+.glyphTile {
+  fill: var(--c-glyph);
+}
+.glyphStroke {
+  stroke: var(--c-glyph-ink);
+}
+.glyphFill {
+  fill: var(--c-glyph-ink);
 }
 
 /* ---------- Header and footer ---------- */
 
 .top {
-  border-bottom: 1px solid #26241e;
+  border-bottom: 1px solid var(--line);
 }
 .topInner {
   max-width: 1320px;
@@ -53,7 +79,7 @@
   font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--head);
+  color: var(--ink);
   border-radius: 6px;
 }
 .nav {
@@ -70,18 +96,23 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 10px;
-  background: var(--text);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 15px;
   font-weight: 650;
   transition: background-color 150ms ease;
 }
 .navCta:hover {
-  background: #fff;
+  background: color-mix(in oklab, var(--accent) 84%, var(--ink));
 }
 
 .footer {
-  border-top: 1px solid #26241e;
+  border-top: 1px solid var(--line);
+}
+.signoff {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px 8px 0;
 }
 .footInner {
   max-width: 1320px;
@@ -106,12 +137,12 @@
   padding: 0 8px;
   font-size: 15px;
   font-weight: 600;
-  color: #d8d1c1;
+  color: var(--ink);
   border-radius: 6px;
 }
 .footNav a:hover,
 .navLink:hover {
-  color: #fff;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -134,7 +165,7 @@
   padding: 64px 20px 28px;
 }
 .strip {
-  background: var(--strip);
+  background: var(--c-strip);
   padding: 20px 12px 48px;
   display: flex;
   flex-direction: column;
@@ -142,24 +173,71 @@
   min-width: 0;
 }
 .chapter + .chapter .strip {
-  border-top: 1px solid var(--strip-line);
+  border-top: 1px solid var(--line);
 }
 
 .h1 {
+  position: relative;
   font-family: var(--font-serif);
   font-weight: 500;
+  color: var(--ink);
   font-size: clamp(46px, 12.6vw, 64px);
   line-height: 0.98;
   letter-spacing: -0.032em;
-  color: var(--head);
   font-optical-sizing: auto;
 }
+/*
+ * Hero headline: each word is a mask (.w) holding a word (.wi) that carries
+ * the gradient, sized to the whole h1 (--hw/--hh) and shifted by the word's
+ * own offset (--ox/--oy) so it reads as one continuous gradient. --sweep runs
+ * 0 -> 1 once on load: the gradient flows in from the left over the accent.
+ * Its resting value is 1 (finished), so a stalled animation still reads.
+ */
+@property --sweep {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.w {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  overflow-clip-margin: 0.14em;
+}
+.wi {
+  display: inline-block;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .wi {
+    background-image: var(--grad), linear-gradient(var(--accent), var(--accent));
+    background-size:
+      var(--hw, 100%) var(--hh, 100%),
+      100% 100%;
+    background-position:
+      calc(var(--ox, 0px) * -1 + (var(--sweep) - 1) * var(--hw, 0px)) calc(var(--oy, 0px) * -1),
+      0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+}
+@media (forced-colors: active) {
+  .wi {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+}
+/* The headings carry .grad-type: the em keeps the gradient, only turns italic. */
 .h1 em,
 .h2 em,
 .h2Close em {
   font-style: italic;
-  font-weight: 450;
-  color: #e6d8b8;
+  font-weight: 500;
 }
 .h2,
 .h2Close {
@@ -168,12 +246,7 @@
   font-size: 40px;
   line-height: 1.04;
   letter-spacing: -0.026em;
-  color: var(--head);
   font-optical-sizing: auto;
-}
-.h2 em,
-.h2Close em {
-  color: #cfc5ae;
 }
 .lead {
   margin-top: 16px;
@@ -194,9 +267,9 @@
   margin-top: 8px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--head);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: #6d685c;
+  text-decoration-color: var(--line-strong);
   text-underline-offset: 5px;
 }
 .textLink:hover {
@@ -212,7 +285,7 @@
   max-width: 34em;
   font-size: 18px;
   line-height: 1.55;
-  color: #cbc4b4;
+  color: var(--c-lead);
 }
 .ctas {
   margin-top: 30px;
@@ -228,15 +301,16 @@
   min-height: 52px;
   padding: 0 24px;
   border-radius: 8px;
-  background: var(--text);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 16px;
   font-weight: 650;
   white-space: nowrap;
+  box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--accent) 70%, transparent);
   transition: background-color 150ms ease;
 }
 .btnPrimary:hover {
-  background: #fff;
+  background: color-mix(in oklab, var(--accent) 84%, var(--ink));
 }
 .heroNote {
   margin-top: 14px;
@@ -250,7 +324,7 @@
   align-items: center;
   gap: 12px;
   padding: 4px 4px 16px;
-  border-bottom: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--line);
   margin-bottom: 4px;
 }
 .avatar {
@@ -260,7 +334,8 @@
   height: 42px;
   flex: none;
   border-radius: 999px;
-  background: var(--client);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   color: var(--ink);
   font-family: var(--font-serif);
   font-style: italic;
@@ -270,7 +345,7 @@
   display: block;
   font-size: 16px;
   font-weight: 650;
-  color: var(--head);
+  color: var(--ink);
 }
 .chatSub {
   display: block;
@@ -285,7 +360,7 @@
 .scrollHint {
   margin-top: 10px;
   font-size: 15px;
-  color: #d8d1c1;
+  color: var(--c-text);
 }
 
 /* ---------- Messages ---------- */
@@ -337,19 +412,28 @@
   margin-top: 8px;
 }
 .client {
-  background: var(--client);
+  background: var(--surface);
   color: var(--ink);
+  border: 1px solid var(--line-strong);
   border-bottom-left-radius: 6px;
+  box-shadow: 0 1px 0 rgb(var(--shadow-c) / 0.06);
 }
+/* BriefReady speaks in the palette's band. Text inside is rescoped to it;
+   cards attached inside go back to the page tokens. */
 .br {
-  background: var(--br);
-  color: var(--text);
-  border: 1px solid var(--br-line);
+  --c-text: var(--band-ink);
+  --c-soft: var(--band-muted);
+  --c-glyph: var(--band-ink);
+  --c-glyph-ink: var(--band-solid);
+  background: var(--band-solid);
+  color: var(--band-ink);
+  border: 1px solid var(--band-solid);
   border-bottom-left-radius: 6px;
 }
 .you {
-  background: var(--you);
-  color: var(--you-ink);
+  background: var(--c-you);
+  color: var(--ink);
+  border: 1px solid color-mix(in oklab, var(--cobalt) 26%, var(--surface));
   border-bottom-right-radius: 6px;
 }
 .sender {
@@ -361,13 +445,13 @@
   font-weight: 650;
 }
 .client .sender {
-  color: #6a5530;
+  color: var(--muted);
 }
 .br .sender {
-  color: #d8d1c1;
+  color: var(--band-muted);
 }
 .you .sender {
-  color: #2440c6;
+  color: var(--cobalt);
 }
 .clientText {
   display: block;
@@ -384,14 +468,14 @@
   margin-top: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--paper);
+  background: var(--c-card);
   color: var(--ink);
 }
 .cardTitle {
   margin-bottom: 6px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 /* System lines */
@@ -403,9 +487,9 @@
   max-width: 100%;
   padding: 7px 14px;
   border-radius: 999px;
-  background: #23211b;
-  border: 1px solid var(--strip-line);
-  color: #d3ccbc;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -430,18 +514,18 @@
   gap: 10px;
   padding: 6px 16px 6px 6px;
   border-radius: 999px;
-  background: #100f0c;
-  border: 1px solid #3d3a31;
-  color: var(--head);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
   font-size: 15px;
   font-weight: 650;
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 24px -12px var(--c-shadow);
 }
 .pillN {
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--text);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 15px;
@@ -513,19 +597,19 @@
   animation-delay: 0.3s;
 }
 .typing_client {
-  background: var(--client);
-  color: #8a8272;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
 }
 .typing_br {
-  background: var(--br);
-  border: 1px solid var(--br-line);
-  color: var(--muted);
+  background: var(--band-solid);
+  color: var(--band-muted);
 }
 .typing_you {
   left: auto;
   right: 0;
-  background: var(--you);
-  color: #5b6bc4;
+  background: var(--c-you);
+  color: var(--cobalt);
   border-radius: 18px 18px 6px 18px;
   transform-origin: 100% 100%;
 }
@@ -585,8 +669,14 @@
   .heroSys {
     animation: pillIn 520ms var(--ease) var(--t) both;
   }
-  .heroSide > * {
-    animation: lift 900ms var(--ease) calc(var(--i, 0) * 90ms) both;
+  .heroSide > :not(.h1) {
+    animation: lift 900ms var(--ease) calc(var(--i, 0) * 90ms + 380ms) both;
+  }
+  .h1 {
+    animation: sweep 1500ms cubic-bezier(0.55, 0, 0.2, 1) 620ms both;
+  }
+  .wi {
+    animation: wordUp 820ms var(--spring) calc(120ms + var(--i, 0) * 75ms) both;
   }
   .heroSide > :nth-child(2) {
     --i: 1;
@@ -599,6 +689,22 @@
   }
   .countStamp {
     animation: stampIn 460ms cubic-bezier(0.2, 1.5, 0.35, 1) var(--t) both;
+  }
+}
+@keyframes wordUp {
+  from {
+    transform: translateY(118%) rotate(4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sweep {
+  from {
+    --sweep: 0;
+  }
+  to {
+    --sweep: 1;
   }
 }
 @keyframes lift {
@@ -668,7 +774,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-top: 1px solid #e7e3d9;
+  border-top: 1px solid var(--line);
   transform-origin: 0% 50%;
 }
 .counts li:first-child {
@@ -682,7 +788,7 @@
 }
 .countWhat {
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--muted);
   text-align: right;
 }
 
@@ -700,7 +806,7 @@
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 16px;
   padding: 12px 0;
-  color: #948e80;
+  color: var(--muted);
   transition: color 250ms ease;
 }
 .railN {
@@ -711,8 +817,8 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  background: #1d1c17;
-  border: 1px solid #3d3a31;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   font-size: 14px;
   font-weight: 700;
   transition:
@@ -739,12 +845,12 @@
     opacity 300ms ease;
 }
 .railOn {
-  color: var(--head);
+  color: var(--ink);
 }
 .railOn .railN {
-  background: var(--text);
-  color: var(--ink);
-  border-color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
   transform: scale(1.08);
 }
 .railOn .railBody {
@@ -758,7 +864,7 @@
   top: 28px;
   bottom: 28px;
   width: 2px;
-  background: var(--text);
+  background: var(--accent);
   transform-origin: 50% 0%;
   border-radius: 2px;
 }
@@ -803,7 +909,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .fauxBtn {
   display: inline-flex;
@@ -811,7 +917,7 @@
   padding: 6px 12px;
   border-radius: 8px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   font-size: 14px;
   font-weight: 650;
 }
@@ -821,19 +927,19 @@
   margin-top: 10px;
   padding: 9px 12px 11px;
   border-radius: 12px;
-  border-left: 3px solid #c8b790;
-  background: var(--client);
+  border-left: 3px solid var(--line-strong);
+  background: var(--surface);
   color: var(--ink);
 }
 .quoteWho {
   display: block;
   font-size: 14px;
   font-weight: 650;
-  color: #6a5530;
+  color: var(--muted);
 }
 .quoteNote {
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .quoteText {
   display: block;
@@ -853,14 +959,14 @@
     filter 600ms ease;
 }
 .segClip {
-  outline-color: #857f72;
+  outline-color: var(--muted);
 }
 .segNow {
-  background: rgba(23, 22, 15, 0.1);
+  background: var(--hl);
 }
 .segVague {
   filter: blur(1.1px);
-  text-decoration: underline dotted #8a4b00;
+  text-decoration: underline dotted var(--warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
@@ -874,7 +980,7 @@
   align-items: flex-start;
   gap: 5px;
   padding: 9px 0;
-  border-top: 1px solid #e5e1d7;
+  border-top: 1px solid var(--line);
 }
 .row:first-child {
   border-top: 0;
@@ -890,7 +996,7 @@
 .rowTitle {
   font-size: 14px;
   font-weight: 650;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .flyer {
   display: inline-flex;
@@ -915,7 +1021,7 @@
 }
 .cutRow:not(.cutOn) .slot,
 .cutChip:not(.cutOn) {
-  outline-color: #cbc5b7;
+  outline-color: var(--line-strong);
 }
 .cutRow:not(.cutOn) .flyer,
 .cutChip:not(.cutOn) .flyer {
@@ -933,17 +1039,17 @@
   gap: 8px;
   margin-top: 6px;
   padding-top: 10px;
-  border-top: 1px solid #e5e1d7;
+  border-top: 1px solid var(--line);
 }
 .alsoLabel {
   font-size: 14px;
   font-weight: 650;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .vagueNote {
   margin-top: 10px;
   font-size: 15px;
-  color: #d8d1c1;
+  color: var(--c-text);
   transition:
     opacity 300ms ease,
     transform 400ms var(--spring);
@@ -958,7 +1064,7 @@
   font-family: var(--font-serif);
   font-size: 17px;
   filter: blur(1.1px);
-  text-decoration: underline dotted #8a4b00;
+  text-decoration: underline dotted var(--warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
   transition: filter 800ms ease var(--d, 0ms);
@@ -992,7 +1098,8 @@
   margin-top: 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: var(--paper);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--cobalt) 18%, var(--line));
 }
 .handDraw :global(.hand) {
   display: inline-block;
@@ -1029,8 +1136,8 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: var(--text);
-  color: var(--ink);
+  background: var(--c-text);
+  color: var(--band-solid);
   font-size: 14px;
   font-weight: 700;
   transition:
@@ -1038,8 +1145,8 @@
     background-color 200ms ease;
 }
 .qWait::before {
-  background: #4a463c;
-  color: var(--text);
+  background: color-mix(in oklab, var(--c-text) 22%, transparent);
+  color: var(--c-text);
   transform: scale(0.85);
 }
 .ghost {
@@ -1055,7 +1162,7 @@
   background: currentColor;
 }
 .caretInk {
-  background: #2440c6;
+  background: var(--cobalt);
   animation: blink 1s steps(1) infinite;
 }
 @keyframes blink {
@@ -1069,11 +1176,11 @@
   margin-top: 4px;
   padding: 14px 16px 12px;
   border-radius: 20px;
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   box-shadow:
-    0 0 0 1px #3d3a31,
-    0 28px 50px -28px rgba(0, 0, 0, 0.75);
+    0 0 0 1px var(--line-strong),
+    0 28px 50px -28px var(--c-shadow);
 }
 .composerLabel {
   display: flex;
@@ -1082,10 +1189,10 @@
   gap: 2px 12px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .composerHint {
-  color: #2440c6;
+  color: var(--cobalt);
 }
 .composerText {
   margin-top: 8px;
@@ -1097,8 +1204,8 @@
 .inserted {
   padding: 1px 3px;
   border-radius: 4px;
-  background: #e1e7fd;
-  color: #1c33a6;
+  background: color-mix(in oklab, var(--cobalt) 15%, var(--surface));
+  color: var(--cobalt);
   font-weight: 600;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -1106,7 +1213,7 @@
 .composerFoot {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #e5e1d7;
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1115,7 +1222,7 @@
 }
 .composerNote {
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .copyBtn {
   display: inline-flex;
@@ -1125,7 +1232,7 @@
   padding: 0 18px;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   font-size: 15px;
   font-weight: 650;
   cursor: pointer;
@@ -1134,14 +1241,14 @@
     transform 300ms var(--spring);
 }
 .copyBtn:hover {
-  background: #33312a;
+  background: color-mix(in oklab, var(--ink) 84%, var(--bg));
 }
 .copyPressed {
-  background: #0e6b3a;
+  background: var(--ok);
   animation: press 420ms var(--spring) 1;
 }
 .copyPressed:hover {
-  background: #0b5a31;
+  background: color-mix(in oklab, var(--ok) 84%, var(--ink));
 }
 @keyframes press {
   40% {
@@ -1158,8 +1265,9 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--text);
-  color: var(--ink);
+  background: color-mix(in oklab, var(--ok) 12%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--ok) 35%, var(--surface));
+  color: var(--ok);
   font-size: 14px;
   font-weight: 650;
   transition:
@@ -1181,10 +1289,10 @@
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--head);
+  color: var(--c-text);
 }
 .markNameYou {
-  color: var(--you-ink);
+  color: var(--ink);
 }
 .markStage {
   display: flex;
@@ -1197,12 +1305,12 @@
   font-family: var(--font-serif);
   font-size: 18px;
   line-height: 1.6;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .markSrcClip {
   color: var(--ink);
   border-radius: 3px;
-  outline: 1.5px dashed #857f72;
+  outline: 1.5px dashed var(--muted);
   outline-offset: 2px;
   transition: outline-color 300ms ease 500ms;
 }
@@ -1227,7 +1335,7 @@
   border-radius: 3px;
   cursor: help;
   filter: blur(1.2px);
-  text-decoration: underline dotted #8a4b00;
+  text-decoration: underline dotted var(--warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
   transition: filter 1000ms ease 900ms;
@@ -1266,8 +1374,9 @@
   width: 100%;
   padding: 18px 16px 18px 16px;
   border-radius: 16px;
-  border: 1px solid #3d3a31;
-  background: #14130f;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 18px 36px -30px var(--c-shadow);
 }
 .promiseIcon {
   display: grid;
@@ -1275,8 +1384,8 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--text);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .promiseTitle {
   font-family: var(--font-serif);
@@ -1284,7 +1393,7 @@
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--head);
+  color: var(--ink);
 }
 .promiseBody {
   margin-top: 6px;
@@ -1297,7 +1406,7 @@
   font-style: italic;
   font-size: 30px;
   line-height: 1;
-  color: #8a8476;
+  color: var(--muted);
 }
 
 /* ---------- Free vs account ---------- */
@@ -1315,9 +1424,9 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1.5px solid var(--text);
-  background: var(--text);
-  color: var(--ink);
+  border: 1.5px solid var(--c-text);
+  background: var(--c-text);
+  color: var(--band-solid);
   font-size: 15px;
   font-weight: 700;
   transition:
@@ -1329,14 +1438,14 @@
 [data-arrive="waiting"] .meterCell,
 [data-arrive="typing"] .meterCell {
   background: transparent;
-  color: var(--text);
-  border-color: #6d685c;
+  color: var(--c-text);
+  border-color: var(--c-soft);
   transform: scale(0.86);
 }
 .meterLabel {
   margin-left: 4px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--c-soft);
 }
 .compareGrid {
   display: grid;
@@ -1344,13 +1453,13 @@
   gap: 14px;
 }
 .compareGrid > div + div {
-  border-left: 1px solid #e5e1d7;
+  border-left: 1px solid var(--line);
   padding-left: 14px;
 }
 .compareGrid dt {
   font-size: 14px;
   font-weight: 650;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 .compareGrid dd {
   margin-top: 3px;
@@ -1378,7 +1487,7 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 18px;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 [data-arrive] .goneOrig {
   display: block;
@@ -1442,13 +1551,13 @@
   min-height: 64px;
   padding: 8px 8px 8px 22px;
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   font-size: 17px;
   font-weight: 600;
   box-shadow:
-    0 0 0 1px #3d3a31,
-    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+    0 0 0 1px var(--line-strong),
+    0 30px 60px -30px var(--c-shadow);
   transition: transform 220ms var(--ease);
 }
 .ctaComposer:hover {
@@ -1464,8 +1573,8 @@
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   transition: transform 300ms var(--spring);
 }
 .ctaComposer:hover .ctaSend {
@@ -1510,7 +1619,7 @@
     border-radius: 8px;
     font-size: 15px;
     font-weight: 600;
-    color: #d8d1c1;
+    color: var(--ink);
   }
   .topInner,
   .footInner {
@@ -1543,20 +1652,20 @@
   }
   .strip {
     padding: 56px 36px 72px;
-    border-inline: 1px solid var(--strip-line);
+    border-inline: 1px solid var(--line);
   }
   .chapter + .chapter .strip {
     border-top: 0;
-    box-shadow: inset 0 1px 0 var(--strip-line);
+    box-shadow: inset 0 1px 0 var(--line);
   }
   .stripFirst {
     margin-top: 40px;
     padding-top: 24px;
-    border-top: 1px solid var(--strip-line);
+    border-top: 1px solid var(--line);
     border-radius: 28px 28px 0 0;
   }
   .stripLast {
-    border-bottom: 1px solid var(--strip-line);
+    border-bottom: 1px solid var(--line);
     border-radius: 0 0 28px 28px;
     padding-bottom: 56px;
   }
@@ -1590,7 +1699,7 @@
     top: 28px;
     bottom: 28px;
     width: 2px;
-    background: #34322a;
+    background: var(--line-strong);
     border-radius: 2px;
   }
   .pinOn.pinCut .pinInner {

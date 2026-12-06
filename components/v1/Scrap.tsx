@@ -183,14 +183,20 @@ export function Scrap({
                   <motion.path
                     d={d}
                     fill="none"
-                    stroke="#fff"
+                    stroke="#fff" /* mask luminance, not a colour */
                     strokeWidth={6}
                     style={{ pathLength: t }}
                   />
                 </mask>
               ) : null}
               {holes?.[i] ? (
-                <motion.path d={d} fill="rgba(44,58,50,0.13)" style={{ opacity: holes[i] }} />
+                <motion.path
+                  d={d}
+                  style={{
+                    fill: "color-mix(in oklab, var(--mat) 16%, transparent)",
+                    opacity: holes[i],
+                  }}
+                />
               ) : null}
               <path
                 ref={(el) => {
@@ -209,8 +215,15 @@ export function Scrap({
         {traces?.length ? (
           <motion.g style={{ x: head.x, y: head.y, rotate: head.r, opacity: head.o }}>
             <g transform="translate(-11 -11)">
-              <rect x="1" y="1" width="20" height="20" rx="10" fill="var(--ink)" />
-              <Scissors x={4} y={4} width={14} height={14} color="#fff" strokeWidth={2.4} />
+              <rect x="1" y="1" width="20" height="20" rx="10" style={{ fill: "var(--ink)" }} />
+              <Scissors
+                x={4}
+                y={4}
+                width={14}
+                height={14}
+                color="var(--surface)"
+                strokeWidth={2.4}
+              />
             </g>
           </motion.g>
         ) : null}

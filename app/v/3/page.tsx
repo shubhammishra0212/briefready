@@ -10,6 +10,7 @@ import {
 } from "@/components/v3/Beats";
 import { Hero } from "@/components/v3/Hero";
 import { HowThread } from "@/components/v3/HowThread";
+import { FadeWordmark } from "@/components/v/FadeWordmark";
 import { Glyph } from "@/components/v3/Thread";
 import s from "@/components/v3/v3.module.css";
 import { getSession } from "@/lib/server/session";
@@ -60,6 +61,8 @@ export default async function ConversationHome() {
       </main>
 
       <footer className={s.footer}>
+        {/* The thread signs off: the wordmark as the conversation's signature. */}
+        <FadeWordmark drift={false} className={s.signoff} />
         <div className={s.footInner}>
           <Link href="/" className={s.brand} aria-label="BriefReady home">
             <Glyph size={20} />

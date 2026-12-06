@@ -12,7 +12,8 @@ const SIZES: Record<Size, string> = {
 };
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#33312a] active:bg-black",
+  primary:
+    "bg-ink text-bg hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--bg))] active:bg-[color-mix(in_oklab,var(--ink)_78%,var(--bg))]",
   secondary: "bg-surface text-ink border border-line-strong hover:bg-paper active:bg-line",
   ghost: "bg-transparent text-ink hover:bg-paper active:bg-line",
 };

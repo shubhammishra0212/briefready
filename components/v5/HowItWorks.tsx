@@ -35,7 +35,7 @@ export function HowItWorks() {
     <section id="how-it-works" className={`${s.section} ${t.how}`} aria-labelledby="v5-how">
       <div className={s.wrap}>
         <div className={s.secHead}>
-          <h2 id="v5-how" className={s.h2}>
+          <h2 id="v5-how" className={`${s.h2} grad-type`}>
             Paste. Read. Ask. <em>Copy.</em>
           </h2>
           <p className={s.lede}>

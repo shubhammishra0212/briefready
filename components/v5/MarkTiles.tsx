@@ -33,7 +33,7 @@ export function MarkTiles() {
     <section className={s.section} aria-labelledby="v5-marks">
       <div className={s.wrap}>
         <div className={s.secHead}>
-          <h2 id="v5-marks" className={s.h2}>
+          <h2 id="v5-marks" className={`${s.h2} grad-type`}>
             Four marks. You already know how to <em>read</em> them.
           </h2>
           <p className={s.lede}>

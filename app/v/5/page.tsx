@@ -5,11 +5,13 @@ import { demoData } from "@/components/home/demoData";
 import { GoogleButton } from "@/components/site/GoogleButton";
 import { Closing } from "@/components/v5/Closing";
 import { Explode } from "@/components/v5/Explode";
+import { HeroTitle } from "@/components/v5/HeroTitle";
 import { HowItWorks } from "@/components/v5/HowItWorks";
 import { MarkTiles } from "@/components/v5/MarkTiles";
 import { Plans } from "@/components/v5/Plans";
 import { Privacy } from "@/components/v5/Privacy";
 import { Promises } from "@/components/v5/Promises";
+import { SignOff } from "@/components/v5/SignOff";
 import s from "@/components/v5/v5.module.css";
 import t from "@/components/v5/sections.module.css";
 import { getSession } from "@/lib/server/session";
@@ -19,14 +21,14 @@ export const metadata: Metadata = {
   title: "BriefReady — take your client’s message apart (variant 5)",
 };
 
-/* The mark, re-inked for the dark canvas. */
+/* The mark, inked in the palette: an ink tile with the page colour cut into it. */
 function Brand() {
   return (
     <Link href="/" className={s.brand} aria-label="BriefReady home">
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <rect x="1" y="1" width="20" height="20" rx="4" fill="#ede6d6" />
-        <path d="M6 8h10M6 11.5h6" stroke="#0f0e0b" strokeWidth="2" strokeLinecap="round" />
-        <rect x="5" y="14.5" width="8" height="2.5" rx="1" fill="#0f0e0b" />
+        <rect x="1" y="1" width="20" height="20" rx="4" className={s.brandTile} />
+        <path d="M6 8h10M6 11.5h6" className={s.brandStroke} strokeWidth="2" strokeLinecap="round" />
+        <rect x="5" y="14.5" width="8" height="2.5" rx="1" className={s.brandInk} />
       </svg>
       <span className={s.brandName}>BriefReady</span>
     </Link>
@@ -48,9 +50,7 @@ export default async function Variant5() {
 
   const copy = (
     <>
-      <h1 id="v5-hero" className={`${s.display} ${s.h1}`}>
-        Take your client&rsquo;s message <em>apart</em>.
-      </h1>
+      <HeroTitle id="v5-hero" />
       <p className={s.lede}>
         Paste a WhatsApp message or email. BriefReady separates what they said, word for word, from
         what they left vague and what they never said. Then it gives you the questions to send.
@@ -141,6 +141,7 @@ export default async function Variant5() {
       </main>
 
       <footer className={t.footer}>
+        <SignOff />
         <div className={`${s.wrap} ${t.footGrid}`}>
           <div>
             <Brand />

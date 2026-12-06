@@ -2,10 +2,15 @@
  * The hero headline assembles letter by letter (transform only, CSS, so the
  * server-rendered text is complete without JavaScript). The client's vague
  * words arrive blurred, snap sharp, and get stamped Unclear.
+ *
+ * Opening: the 12 grid columns draw down, the letters rise into register, and
+ * once they land a single band of light sweeps through the headline's
+ * gradient, continuous across every split letter (see GradText), then rests.
  */
 import { ArrowRight, Waves } from "lucide-react";
 import Link from "next/link";
 import { GoogleButton } from "@/components/site/GoogleButton";
+import { GradText } from "./GradText";
 import s from "./v2.module.css";
 
 type CSSVars = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -17,6 +22,7 @@ function Word({ text, at, step = 0.034 }: { text: string; at: number; step?: num
       {[...text].map((c, i) => (
         <span
           key={i}
+          data-g=""
           className={s.ch}
           style={{ "--d": `${(at + i * step).toFixed(3)}s` } as CSSVars}
         >
@@ -75,7 +81,7 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
     <section className={`${s.wrap} ${s.hero}`}>
       <h1 className={s.h1}>
         <span className="sr-only">They said modern, jaldi. Ask before you quote.</span>
-        <span aria-hidden="true" className={s.h1vis}>
+        <GradText hidden className={`${s.h1vis} ${s.gradRoot}`}>
           <span className={`${s.ln} ${s.l1}`}>
             <Words text="They said" at={0.1} />
           </span>
@@ -91,7 +97,7 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
             </span>{" "}
             <Words text="you quote." at={1.38} step={0.03} />
           </span>
-        </span>
+        </GradText>
       </h1>
 
       <div className={`${s.g} ${s.heroFoot}`}>

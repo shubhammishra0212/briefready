@@ -177,7 +177,7 @@ export function Steps({ data }: { data: DemoData }) {
     // 4 Reply
     <figure key="reply" className={s.fig}>
       <figcaption className={s.cap}>
-        Example, written by us. The client&rsquo;s words in black, your questions in red.
+        Example, written by us. The client&rsquo;s words in plain type, your questions highlighted.
       </figcaption>
       <p className={s.reply}>
         {reply.map((p, i) =>
@@ -277,7 +277,7 @@ function Panel({
     >
       <div className={`${s.wrap} ${s.g} ${s.panelGrid}`}>
         <div className={`${s.panelHead} col-span-full lg:col-start-1 lg:col-end-6`}>
-          <span className={s.stepNum} aria-hidden="true">
+          <span className={`${s.stepNum} ${s.gt}`} aria-hidden="true">
             {n}
           </span>
           <h3 className={s.stepTitle}>

@@ -9,6 +9,7 @@ import type { DemoData } from "@/components/home/demoData";
 import { Badge } from "@/components/marks/Marks";
 import { GoogleButton } from "@/components/site/GoogleButton";
 import { FREE_REVIEWS } from "@/lib/trial";
+import { HeroTitle } from "./HeroTitle";
 import { Bubble, Card, Chapter, Dots, Glyph, SystemLine, cx } from "./Thread";
 import s from "./v3.module.css";
 
@@ -28,9 +29,7 @@ export function Hero({
       labelledBy="v3-h1"
       side={
         <div className={s.heroSide}>
-          <h1 id="v3-h1" className={s.h1}>
-            Read what your client <em>actually</em> said.
-          </h1>
+          <HeroTitle id="v3-h1" />
           <p className={s.heroLead}>
             Paste a client&rsquo;s WhatsApp or email message, in English or Hinglish. BriefReady
             cuts out their exact words, blurs what&rsquo;s vague, bars what&rsquo;s missing, and

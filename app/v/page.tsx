@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/site/Wordmark";
+import { FadeWordmark } from "@/components/v/FadeWordmark";
 
 const VARIANTS = [
   {
@@ -31,14 +32,20 @@ const VARIANTS = [
 
 export default function Variants() {
   return (
-    <main className="mx-auto max-w-[960px] px-5 py-12 sm:px-8 sm:py-20">
-      <Wordmark />
-      <h1 className="display mt-12 text-[44px] sm:text-[64px]">Five home pages. Pick one.</h1>
-      <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-muted">
-        Same product, same words where it matters, completely different ideas. Each one moves all
-        the way down the page.
-      </p>
-      <ol className="mt-12 border-t border-line">
+    <main className="relative mx-auto max-w-[960px] px-5 py-12 pb-28 sm:px-8 sm:py-20">
+      <div className="relative">
+        <Wordmark />
+        <FadeWordmark size="min(18vw, 172px)" className="mt-10" />
+        <h1 className="display grad-type -mt-[3vw] text-[44px] sm:text-[64px]">
+          Five home pages. Pick one.
+        </h1>
+        <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-muted">
+          Same product, same words where it matters, completely different ideas. Each one moves all
+          the way down the page. Use the palette button at the bottom right to try each one in six
+          colour palettes.
+        </p>
+      </div>
+      <ol className="relative mt-12 border-t border-line">
         {VARIANTS.map((v) => (
           <li key={v.n} className="border-b border-line">
             <Link

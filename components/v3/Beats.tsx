@@ -36,7 +36,7 @@ export function MarksChapter({ data }: { data: DemoData }) {
       labelledBy="v3-marks"
       side={
         <>
-          <h2 id="v3-marks" className={s.h2}>
+          <h2 id="v3-marks" className={`${s.h2} grad-type`}>
             Four marks. <em>Nothing to decode.</em>
           </h2>
           <p className={s.lead}>
@@ -137,7 +137,7 @@ export function PromisesChapter() {
       labelledBy="v3-promises"
       side={
         <>
-          <h2 id="v3-promises" className={s.h2}>
+          <h2 id="v3-promises" className={`${s.h2} grad-type`}>
             Three promises, <em>kept in code.</em>
           </h2>
           <p className={s.lead}>
@@ -177,7 +177,7 @@ export function AccountChapter({ signedIn }: { signedIn: boolean }) {
       labelledBy="v3-free"
       side={
         <>
-          <h2 id="v3-free" className={s.h2}>
+          <h2 id="v3-free" className={`${s.h2} grad-type`}>
             {FREE_REVIEWS} free reviews. <em>Then sign in, still free.</em>
           </h2>
           <p className={s.lead}>
@@ -249,7 +249,7 @@ export function PrivacyChapter({ data }: { data: DemoData }) {
       labelledBy="v3-privacy"
       side={
         <>
-          <h2 id="v3-privacy" className={s.h2}>
+          <h2 id="v3-privacy" className={`${s.h2} grad-type`}>
             Your client&rsquo;s message <em>stays yours.</em>
           </h2>
           <p className={s.lead}>
@@ -298,7 +298,7 @@ export function ClosingChapter({ start, signedIn }: { start: string; signedIn: b
       last
       side={
         <>
-          <h2 id="v3-close" className={s.h2Close}>
+          <h2 id="v3-close" className={`${s.h2Close} grad-type`}>
             The next message is <em>already waiting.</em>
           </h2>
           <p className={s.lead}>Paste it before you quote a price or a date.</p>

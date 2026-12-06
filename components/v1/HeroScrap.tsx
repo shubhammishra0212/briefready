@@ -31,8 +31,8 @@ export function HeroScrap({
     scrollYProgress,
     [0, 1],
     [
-      "drop-shadow(0 1px 1px rgba(23,22,15,0.14)) drop-shadow(0 12px 14px rgba(23,22,15,0.16))",
-      "drop-shadow(0 6px 6px rgba(23,22,15,0.12)) drop-shadow(0 48px 40px rgba(23,22,15,0.22))",
+      "drop-shadow(0 1px 1px rgb(var(--shadow-c) / 0.16)) drop-shadow(0 12px 14px rgb(var(--shadow-c) / 0.2))",
+      "drop-shadow(0 6px 6px rgb(var(--shadow-c) / 0.14)) drop-shadow(0 48px 40px rgb(var(--shadow-c) / 0.26))",
     ],
   );
 
@@ -43,7 +43,7 @@ export function HeroScrap({
       animate(drop.r, [-6, 0], { duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }),
       animate(drop.tape, [1.35, 1], { duration: 0.35, delay: 0.7, ease: "easeOut" }),
       ...traces.map((t, i) =>
-        animate(t, [0, 1], { duration: 0.75, delay: 1.0 + i * 0.42, ease: [0.45, 0, 0.3, 1] }),
+        animate(t, [0, 1], { duration: 0.75, delay: 1.95 + i * 0.42, ease: [0.45, 0, 0.3, 1] }),
       ),
     ];
     return () => runs.forEach((r) => r.stop());

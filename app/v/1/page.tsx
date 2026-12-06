@@ -12,8 +12,10 @@ import { buttonClass } from "@/components/ui/Button";
 import { Access } from "@/components/v1/Access";
 import { Mark, Stamp, s } from "@/components/v1/bits";
 import { CutStage } from "@/components/v1/CutStage";
+import { FadeWordmark } from "@/components/v/FadeWordmark";
 import { FoldedNote } from "@/components/v1/FoldedNote";
 import { HeroScrap } from "@/components/v1/HeroScrap";
+import { HeroTitle } from "@/components/v1/HeroTitle";
 import { IndexCards, type CardSpec } from "@/components/v1/IndexCards";
 import { MarksSheet } from "@/components/v1/MarksSheet";
 import { Privacy } from "@/components/v1/Privacy";
@@ -25,6 +27,12 @@ import { FREE_REVIEWS } from "@/lib/trial";
 const wrap = "mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12";
 const h2 =
   "font-serif font-medium tracking-[-0.022em] leading-[1.04] text-[38px] sm:text-[52px] lg:text-[60px]";
+/** Section display heading on the desk, and on the mat (the palette's band). */
+const h2Desk = `${h2} grad-type`;
+const h2Mat = `${h2} grad-type-band`;
+/** The shared primary button, with a label that flips on dark palettes. */
+const primary = (size: "md" | "lg", extra = "") =>
+  buttonClass("primary", size, `${s.primary} ${extra}`);
 
 /** The sentence holding `q`, with one sentence either side, without stray emoji at the ends. */
 function excerptAround(text: string, quote: string) {
@@ -89,7 +97,7 @@ export default async function CuttingTable() {
       detail: (
         <p
           aria-hidden="true"
-          className="rounded-[3px] border border-ink bg-white px-3 py-2 font-serif text-[16px] leading-snug"
+          className="rounded-[3px] border border-ink bg-(--scrap) px-3 py-2 font-serif text-[16px] leading-snug"
         >
           {message}
         </p>
@@ -161,25 +169,25 @@ export default async function CuttingTable() {
           <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
             <Link
               href="/how-it-works"
-              className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-black/[0.04] md:inline-flex"
+              className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-ink/5 md:inline-flex"
             >
               How it works
             </Link>
             <Link
               href="/privacy"
-              className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-black/[0.04] md:inline-flex"
+              className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-ink/5 md:inline-flex"
             >
               Privacy
             </Link>
             {session ? null : (
               <Link
                 href="/login"
-                className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-black/[0.04] sm:inline-flex"
+                className="hidden min-h-11 items-center rounded-md px-3 text-[15px] font-semibold hover:bg-ink/5 sm:inline-flex"
               >
                 Sign in
               </Link>
             )}
-            <Link href={start} className={buttonClass("primary", "md", "ml-1")}>
+            <Link href={start} className={primary("md", "ml-1")}>
               {session ? "Open your panel" : "Try it free"}
             </Link>
           </nav>
@@ -188,22 +196,17 @@ export default async function CuttingTable() {
         <main>
           {/* ---------- Hero ---------- */}
           <section
-            className={`${wrap} grid items-center gap-12 pt-10 pb-20 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-32`}
+            className={`${wrap} grid items-center gap-12 pt-10 pb-14 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-20`}
           >
             <div className="lg:col-span-6">
-              <h1 className="font-serif text-[48px] leading-[0.98] font-medium tracking-[-0.03em] sm:text-[66px] lg:text-[76px]">
-                Cut out what your client <em className="font-normal">actually</em> said.
-                <span className="mt-4 block text-[0.5em] leading-[1.1] tracking-[-0.02em] text-muted sm:mt-5">
-                  Then ask about the rest.
-                </span>
-              </h1>
+              <HeroTitle />
               <p className="mt-7 max-w-[520px] text-[18px] leading-[1.6] text-ink/80">
                 Paste a client&rsquo;s WhatsApp or email message, in English or Hinglish. BriefReady
                 clips their exact words onto a brief, smudges what&rsquo;s vague, tapes over
                 what&rsquo;s missing and writes the questions to send before you quote.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link href={start} className={buttonClass("primary", "lg")}>
+                <Link href={start} className={primary("lg")}>
                   {session ? "Open your panel" : "Try it free"}
                 </Link>
                 {session ? null : <GoogleButton size="lg" label="Sign in with Google" />}
@@ -216,6 +219,8 @@ export default async function CuttingTable() {
               <HeroScrap message={message} targets={heroTargets} vague={vague} />
             </div>
           </section>
+          {/* The desk's stencil: the giant fading wordmark, under the hero. */}
+          <FadeWordmark className={`${s.heroMark} relative`} />
 
           {/* ---------- 01 The cut (on the mat) ---------- */}
           <section aria-labelledby="v1-cut" className={`${s.mat} relative`}>
@@ -234,9 +239,9 @@ export default async function CuttingTable() {
                 />
                 One message, cut into a brief
               </p>
-              <h2 id="v1-cut" className={`${h2} mt-5 max-w-[860px] text-[var(--mat-ink)]`}>
+              <h2 id="v1-cut" className={`${h2Mat} mt-5 max-w-[860px]`}>
                 Nothing goes on the brief unless it was{" "}
-                <em className="font-normal">cut from the message.</em>
+                <em className="font-medium">cut from the message.</em>
               </h2>
               <p className="mt-5 max-w-[580px] text-[18px] leading-[1.6] text-[var(--mat-muted)]">
                 Scroll, and watch each fact get cut out of the client&rsquo;s words and taped down.
@@ -256,8 +261,8 @@ export default async function CuttingTable() {
           <section aria-labelledby="v1-how" className="pt-24 sm:pt-32 lg:pt-0">
             <IndexCards cards={cards}>
               <Mark n="02">How it works</Mark>
-              <h2 id="v1-how" className={`${h2} mt-5 max-w-[760px]`}>
-                Four moves, <em className="font-normal">from paste to send.</em>
+              <h2 id="v1-how" className={`${h2Desk} mt-5 max-w-[760px]`}>
+                Four moves, <em className="font-medium">from paste to send.</em>
               </h2>
             </IndexCards>
           </section>
@@ -265,8 +270,8 @@ export default async function CuttingTable() {
           {/* ---------- 03 The four marks ---------- */}
           <section aria-labelledby="v1-marks" className={`${wrap} pt-24 pb-10 sm:pt-32`}>
             <Mark n="03">The four marks</Mark>
-            <h2 id="v1-marks" className={`${h2} mt-5 max-w-[820px]`}>
-              Four marks. <em className="font-normal">You&rsquo;ll read them without a legend.</em>
+            <h2 id="v1-marks" className={`${h2Desk} mt-5 max-w-[820px]`}>
+              Four marks. <em className="font-medium">You&rsquo;ll read them without a legend.</em>
             </h2>
             <div className="mt-14 sm:mt-20">
               <MarksSheet
@@ -286,8 +291,8 @@ export default async function CuttingTable() {
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-24">
                 <Mark n="04">Promises</Mark>
-                <h2 id="v1-promises" className={`${h2} mt-5`}>
-                  Three things it will <em className="font-normal">never</em> do.
+                <h2 id="v1-promises" className={`${h2Desk} mt-5`}>
+                  Three things it will <em className="font-medium">never</em> do.
                 </h2>
               </div>
             </div>
@@ -299,8 +304,8 @@ export default async function CuttingTable() {
           {/* ---------- 05 Free vs signed in ---------- */}
           <section aria-labelledby="v1-access" className={`${wrap} pt-24 sm:pt-36`}>
             <Mark n="05">Free, either way</Mark>
-            <h2 id="v1-access" className={`${h2} mt-5 max-w-[760px]`}>
-              Start without an account. <em className="font-normal">Sign in when you need more.</em>
+            <h2 id="v1-access" className={`${h2Desk} mt-5 max-w-[760px]`}>
+              Start without an account. <em className="font-medium">Sign in when you need more.</em>
             </h2>
             <div className="mt-12 sm:mt-16">
               <Access free={FREE_REVIEWS} start={start} signedIn={Boolean(session)} />
@@ -314,10 +319,10 @@ export default async function CuttingTable() {
           >
             <div className="lg:col-span-6">
               <Mark n="06">Privacy</Mark>
-              <h2 id="v1-privacy" className={`${h2} mt-5`}>
-                Their message <em className="font-normal">stays theirs.</em>
+              <h2 id="v1-privacy" className={`${h2Desk} mt-5`}>
+                Their message <em className="font-medium">stays theirs.</em>
               </h2>
-              <ul className="mt-8 border-t border-[rgba(23,22,15,0.2)]">
+              <ul className="mt-8 border-t border-ink/20">
                 {[
                   "Nothing you paste is saved.",
                   "No message ever goes in a URL, so it can't end up in links or history.",
@@ -326,7 +331,7 @@ export default async function CuttingTable() {
                 ].map((f) => (
                   <li
                     key={f}
-                    className="border-b border-dashed border-[rgba(23,22,15,0.22)] py-3.5 text-[17px] leading-[1.5] font-medium"
+                    className="border-b border-dashed border-ink/20 py-3.5 text-[17px] leading-[1.5] font-medium"
                   >
                     {f}
                   </li>
@@ -354,22 +359,15 @@ export default async function CuttingTable() {
               className={`${wrap} grid items-center gap-14 pt-24 pb-28 sm:pt-32 sm:pb-36 lg:grid-cols-12 lg:gap-12`}
             >
               <div className="lg:col-span-5">
-                <h2 id="v1-close" className={`${h2} text-[var(--mat-ink)]`}>
-                  Ask first. <em className="font-normal">Then quote.</em>
+                <h2 id="v1-close" className={h2Mat}>
+                  Ask first. <em className="font-medium">Then quote.</em>
                 </h2>
                 <p className="mt-5 max-w-[460px] text-[18px] leading-[1.6] text-[var(--mat-muted)]">
                   Send back the client&rsquo;s own message with your questions written in. They
                   answer next to their own words, and you quote on facts.
                 </p>
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                  <Link
-                    href={start}
-                    className={buttonClass(
-                      "secondary",
-                      "lg",
-                      "border-transparent! bg-[var(--mat-ink)]! hover:bg-white!",
-                    )}
-                  >
+                  <Link href={start} className={buttonClass("secondary", "lg", s.bandBtn)}>
                     {session ? "Open your panel" : "Try it free"}
                   </Link>
                   {session ? null : <GoogleButton size="lg" label="Sign in with Google" />}
@@ -384,7 +382,7 @@ export default async function CuttingTable() {
 
         {/* ---------- Footer ---------- */}
         <footer className={`${wrap} pt-12 pb-14`}>
-          <div className="flex flex-col gap-6 border-t border-[rgba(23,22,15,0.25)] pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-6 border-t border-ink/25 pt-8 sm:flex-row sm:items-center sm:justify-between">
             <Wordmark />
             <nav aria-label="Footer" className="flex flex-wrap gap-x-2 gap-y-1">
               {[
@@ -396,7 +394,7 @@ export default async function CuttingTable() {
                 <Link
                   key={href}
                   href={href}
-                  className="inline-flex min-h-11 items-center rounded-md px-2 text-[15px] font-semibold hover:bg-black/[0.04]"
+                  className="inline-flex min-h-11 items-center rounded-md px-2 text-[15px] font-semibold hover:bg-ink/5"
                 >
                   {label}
                 </Link>

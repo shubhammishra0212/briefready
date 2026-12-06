@@ -1,28 +1,32 @@
 /*
  * Variant 1, "Cutting Table". A warm desk with a cutting-mat grid, paper
  * scraps, masking tape, rubber stamps and black gaffer tape.
- * All colours pass AA on the surface they sit on.
+ * Every colour comes from the palette tokens (app/v/palettes.css), so on a
+ * dark palette the scraps read as tinted card stock on a dark desk.
  */
 
 .page {
-  --desk: #ebe5d7;
-  --scrap: #fcfaf5;
-  --card: #fffdf8;
-  --mat: #2c3a32;
-  --mat-ink: #ece6d5;
-  --mat-muted: #c3c3b2;
-  --tape: rgba(222, 207, 164, 0.86);
-  --graphite: #45433d;
+  --desk: color-mix(in oklab, var(--bg) 84%, var(--line-strong));
+  --scrap: var(--surface);
+  --card: color-mix(in oklab, var(--surface) 72%, var(--paper));
+  --mat: var(--band-solid);
+  --mat-ink: var(--band-ink);
+  --mat-muted: var(--band-muted);
+  --tape: color-mix(in oklab, color-mix(in oklab, var(--hl) 82%, var(--accent)) 84%, transparent);
+  --graphite: color-mix(in oklab, var(--ink) 55%, var(--muted));
+  --grid: color-mix(in oklab, var(--ink) 7%, transparent);
+  --grid-fine: color-mix(in oklab, var(--ink) 3.2%, transparent);
   --lift:
-    0 1px 0 rgba(23, 22, 15, 0.06), 0 2px 3px rgba(23, 22, 15, 0.1),
-    0 10px 18px -12px rgba(23, 22, 15, 0.35);
+    0 1px 0 rgb(var(--shadow-c) / 0.06), 0 2px 3px rgb(var(--shadow-c) / 0.12),
+    0 10px 18px -12px rgb(var(--shadow-c) / 0.4);
+  /* Grain only: near-black at 9% alpha roughens any paper colour. */
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-color: var(--desk);
   background-image:
-    var(--noise), linear-gradient(rgba(23, 22, 15, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 22, 15, 0.07) 1px, transparent 1px),
-    linear-gradient(rgba(23, 22, 15, 0.032) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 22, 15, 0.032) 1px, transparent 1px);
+    var(--noise), linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
   background-size:
     180px 180px,
     120px 120px,
@@ -73,8 +77,8 @@
   );
 }
 .tornWrap {
-  filter: drop-shadow(0 1px 1px rgba(23, 22, 15, 0.14))
-    drop-shadow(0 12px 14px rgba(23, 22, 15, 0.16));
+  filter: drop-shadow(0 1px 1px rgb(var(--shadow-c) / 0.16))
+    drop-shadow(0 12px 14px rgb(var(--shadow-c) / 0.2));
 }
 
 /* Masking tape: translucent, frayed ends. */
@@ -96,19 +100,22 @@
     3% 52%,
     0 30%
   );
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--surface) 22%, transparent);
   pointer-events: none;
 }
 
-/* Black gaffer tape: nobody said it. */
+/* Black gaffer tape: nobody said it. --shadow-c is near-black in every
+   palette; on dark palettes a faint ink edge keeps it off the dark card and
+   the label takes the light text colour of either scheme. */
 .gaffer {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
   padding: 0 18px;
-  background-color: #141410;
+  background-color: color-mix(in oklab, rgb(var(--shadow-c)) 94%, var(--ink));
   background-image: var(--noise);
-  color: #fff;
+  color: light-dark(var(--surface), var(--ink));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -132,15 +139,15 @@
 .clipping {
   display: inline-block;
   padding: 3px 10px 4px;
-  background: #fff;
+  background-color: var(--scrap);
   background-image: var(--noise);
   font-family: var(--font-serif-face), Georgia, serif;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.3;
   box-shadow:
-    0 0 0 1px rgba(23, 22, 15, 0.1),
-    1px 2px 0 rgba(23, 22, 15, 0.1);
+    0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent),
+    1px 2px 0 rgb(var(--shadow-c) / 0.14);
   border-radius: 1px;
   overflow-wrap: anywhere;
 }
@@ -191,8 +198,8 @@
   color: var(--graphite);
   filter: blur(0.9px);
   text-shadow:
-    1px 0 2px rgba(69, 67, 61, 0.35),
-    -1px 1px 3px rgba(69, 67, 61, 0.2);
+    1px 0 2px color-mix(in oklab, var(--graphite) 35%, transparent),
+    -1px 1px 3px color-mix(in oklab, var(--graphite) 20%, transparent);
   text-decoration: underline wavy var(--warn);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
@@ -213,7 +220,7 @@
 
 /* Faint printed guide around a quote that is not on the board. */
 .guide {
-  outline: 1px dashed rgba(23, 22, 15, 0.32);
+  outline: 1px dashed color-mix(in oklab, var(--ink) 34%, transparent);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -229,26 +236,72 @@
 .insert {
   color: var(--cobalt);
   font-weight: 600;
-  background: linear-gradient(transparent 62%, rgba(36, 64, 198, 0.1) 62%);
+  background: linear-gradient(
+    transparent 62%,
+    color-mix(in oklab, var(--cobalt) 16%, transparent) 62%
+  );
   border-radius: 2px;
 }
 
-/* ---------- The cutting mat (dark) ---------- */
+/* ---------- The cutting mat (the palette's band) ---------- */
 
+/* The band may be a gradient, so it is painted on its own and the mat grid
+   sits on a layer above it, under the content. */
 .mat {
-  background-color: var(--mat);
+  isolation: isolate;
+  background: var(--band);
+  color: var(--mat-ink);
+}
+.mat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
-    var(--noise), linear-gradient(rgba(236, 230, 213, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 230, 213, 0.14) 1px, transparent 1px),
-    linear-gradient(rgba(236, 230, 213, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 230, 213, 0.055) 1px, transparent 1px);
+    var(--noise),
+    linear-gradient(color-mix(in oklab, var(--mat-ink) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--mat-ink) 14%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(color-mix(in oklab, var(--mat-ink) 5.5%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--mat-ink) 5.5%, transparent) 1px,
+      transparent 1px
+    );
   background-size:
     180px 180px,
     120px 120px,
     120px 120px,
     24px 24px,
     24px 24px;
-  color: var(--mat-ink);
+}
+/* A button drawn in the band's own ink. */
+.bandBtn {
+  border-color: transparent;
+  background-color: var(--mat-ink);
+  color: var(--mat);
+}
+.bandBtn:hover {
+  background-color: color-mix(in oklab, var(--mat-ink) 86%, var(--mat));
+}
+.bandBtn:active {
+  background-color: color-mix(in oklab, var(--mat-ink) 76%, var(--mat));
+}
+/* The shared primary button is ink with white text; on a dark palette ink is
+   near-white, so the label takes the page colour instead. */
+.primary {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+.primary:hover {
+  background-color: color-mix(in oklab, var(--ink) 84%, var(--bg));
+}
+.primary:active {
+  background-color: color-mix(in oklab, var(--ink) 74%, var(--bg));
 }
 /* 45-degree guide line every cutting mat has. */
 .matDiagonal {
@@ -258,8 +311,8 @@
   background: linear-gradient(
     to top right,
     transparent calc(50% - 0.5px),
-    rgba(236, 230, 213, 0.12) calc(50% - 0.5px),
-    rgba(236, 230, 213, 0.12) calc(50% + 0.5px),
+    color-mix(in oklab, var(--mat-ink) 12%, transparent) calc(50% - 0.5px),
+    color-mix(in oklab, var(--mat-ink) 12%, transparent) calc(50% + 0.5px),
     transparent calc(50% + 0.5px)
   );
 }
@@ -297,9 +350,13 @@
 
 .strip {
   position: relative;
-  background-color: #fffefa;
+  background-color: var(--scrap);
   background-image:
-    var(--noise), repeating-linear-gradient(transparent 0 33px, rgba(23, 22, 15, 0.05) 33px 34px);
+    var(--noise),
+    repeating-linear-gradient(
+      transparent 0 33px,
+      color-mix(in oklab, var(--ink) 7%, transparent) 33px 34px
+    );
   box-shadow: var(--lift);
 }
 .strip::before,
@@ -351,7 +408,7 @@
 .hole {
   border-radius: 999px;
   background-color: var(--desk);
-  box-shadow: inset 1px 2px 3px rgba(23, 22, 15, 0.35);
+  box-shadow: inset 1px 2px 3px rgb(var(--shadow-c) / 0.4);
 }
 
 /* ---------- Folded note ---------- */
@@ -374,9 +431,130 @@
 /* ---------- Ruler (desktop gutter) ---------- */
 
 .ruler {
-  background-color: #f3eee2;
+  background-color: var(--paper);
   background-image: var(--noise);
-  border-right: 1px solid rgba(23, 22, 15, 0.16);
+  border-right: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+}
+
+/* ---------- Small pieces moved out of inline styles ---------- */
+
+/* Index card rules: one accent line under the heading, pale cobalt below. */
+.cardRule {
+  background-color: color-mix(in oklab, var(--accent) 50%, transparent);
+}
+.cardLines {
+  background-image: repeating-linear-gradient(
+    transparent 0 27px,
+    color-mix(in oklab, var(--cobalt) 12%, transparent) 27px 28px
+  );
+}
+/* Graph paper for the pencil specimen. */
+.graph {
+  background-color: var(--scrap);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--cobalt) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--cobalt) 15%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  box-shadow: var(--lift);
+}
+/* A punched-out disc of ticket card. */
+.disc {
+  background-color: var(--card);
+  box-shadow: 0 1px 2px rgb(var(--shadow-c) / 0.35);
+}
+/* The kraft sleeve the signed-in card slides out of. */
+.sleeve {
+  background-color: color-mix(in oklab, var(--line-strong) 68%, var(--hl));
+  background-image: var(--noise);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--surface) 35%, transparent) inset,
+    0 8px 16px -10px rgb(var(--shadow-c) / 0.45);
+}
+/* The eraser: rubber body with an accent paper sleeve. */
+.eraser {
+  border: 1px solid color-mix(in oklab, var(--ink) 25%, transparent);
+  box-shadow: 2px 6px 10px rgb(var(--shadow-c) / 0.28);
+  background: linear-gradient(
+    var(--line-strong) 0 58%,
+    var(--accent) 58% 82%,
+    var(--line-strong) 82%
+  );
+}
+.crumb {
+  background-color: var(--muted);
+}
+/* The crease shadow on the folded note. */
+.creaseUp {
+  background: linear-gradient(to top, rgb(var(--shadow-c) / 0.35), transparent);
+}
+.creaseDown {
+  background: linear-gradient(to bottom, rgb(var(--shadow-c) / 0.25), transparent);
+}
+/* Faint dashed outline where a clipping will land. */
+.slot {
+  border: 1px dashed color-mix(in oklab, var(--ink) 28%, transparent);
+}
+
+/* ---------- Hero opening ---------- */
+
+/* Gradient display type for the hero line. Same paint as .grad-type at rest;
+   the gradient starts zoomed so only its first colour shows, then opens out. */
+.heroGrad {
+  color: var(--ink);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .heroGrad {
+    background-image: var(--grad);
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Rises out of a slot: the clip opens from the top as the line lifts. */
+  .heroLine {
+    animation:
+      hero-rise 1.05s cubic-bezier(0.2, 0.75, 0.1, 1) 0.08s both,
+      hero-flow 1.7s cubic-bezier(0.45, 0, 0.2, 1) 0.25s both;
+  }
+  .heroSub {
+    animation: hero-sub 0.9s cubic-bezier(0.2, 0.75, 0.1, 1) 0.6s both;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(0.42em);
+    clip-path: inset(0 -0.2em 100% -0.2em);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.3em -0.2em -0.3em -0.2em);
+  }
+}
+@keyframes hero-flow {
+  from {
+    background-size: 280% 280%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes hero-sub {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* The giant wordmark under the hero: the desk's own stencil. */
+.heroMark {
+  margin-top: -0.5rem;
 }
 
 /* Pinned scroll stages. With reduced motion they are plain, complete sections. */

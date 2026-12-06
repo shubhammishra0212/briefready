@@ -1,6 +1,6 @@
 "use client";
 /* Three promises, set huge. Words light up one by one as each line passes the reading point,
-   ending at full bone-on-black contrast. */
+   ending at the full gradient (the line is gradient type; unlit words are veiled in the page colour). */
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { seg, useLive } from "./useLive";
@@ -32,7 +32,7 @@ export function Promises() {
   return (
     <section className={s.section} aria-labelledby="v5-promises">
       <div className={s.wrap}>
-        <h2 id="v5-promises" className={s.h2}>
+        <h2 id="v5-promises" className={`${s.h2} grad-type`}>
           Three <em>promises</em>.
         </h2>
         <ol className={t.promises}>
@@ -62,7 +62,7 @@ function PromiseItem({ n, line, hi: keyWords, body }: (typeof PROMISES)[number])
         {n}
       </span>
       <div>
-        <p className={t.promiseLine}>
+        <p className={`${t.promiseLine} grad-type`}>
           {live ? (
             <>
               <span className="sr-only">{line}</span>
@@ -104,14 +104,14 @@ function Word({
   em: boolean;
   children: string;
 }) {
-  const color = useTransform(
-    p,
-    [at, at + 0.12],
-    ["rgba(237, 230, 214, 0.16)", "rgba(237, 230, 214, 1)"],
-  );
+  // 0 = unlit, 1 = lit. The line's gradient shows through; unlit words are veiled in --bg.
+  const lit = useTransform(p, [at, at + 0.12], [0, 1]);
   return (
     <>
-      <motion.span className={em ? t.em : undefined} style={{ color }}>
+      <motion.span
+        className={`${t.word} ${em ? t.em : ""}`}
+        style={{ ["--lit" as string]: lit }}
+      >
         {children}
       </motion.span>{" "}
     </>

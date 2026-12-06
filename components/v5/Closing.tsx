@@ -63,7 +63,7 @@ export function Closing({ data, actions }: { data: DemoData; actions: ReactNode 
     <section className={`${s.section} ${t.closing}`} aria-labelledby="v5-close">
       <div className={`${s.wrap} ${t.closeGrid}`}>
         <div>
-          <h2 id="v5-close" className={`${s.display} ${t.closeTitle}`}>
+          <h2 id="v5-close" className={`${s.display} ${t.closeTitle} grad-type`}>
             Paste your next client message <em>before</em> you reply to it.
           </h2>
           <div className={t.closeActions}>{actions}</div>

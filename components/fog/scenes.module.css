@@ -928,29 +928,58 @@
 .golden {
   position: relative;
   display: flex;
-  min-height: clamp(560px, 78vh, 800px);
+  min-height: max(92vh, 640px);
   align-items: flex-end;
+  padding: 140px 0 28px;
   overflow: clip;
   isolation: isolate;
 }
-/* Darkens toward the bottom, under the footer bar. */
+/* Darkens toward the bottom, under the name. */
 .golden::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(rgb(20 16 10 / 0), rgb(20 16 10 / 0.45));
+  inset: 0;
+  background: linear-gradient(rgb(21 26 22 / 0) 35%, rgb(21 26 22 / 0.5) 100%);
+}
+.footInner {
+  position: relative;
+  display: flex;
+  width: min(1200px, calc(100% - 32px));
+  flex-direction: column;
+  gap: 20px;
+  margin: 0 auto;
+}
+/* The name across the whole field, in the display serif. */
+.footWord {
+  margin: 0;
+  font-size: clamp(72px, 17vw, 272px);
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: rgb(255 255 255 / 0.92);
+  text-shadow: 0 10px 40px rgb(21 26 22 / 0.18);
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .footWord {
+    font-size: 22vw;
+  }
+}
+.footCredit {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+  color: rgb(255 255 255 / 0.85);
 }
 .footBar {
   position: relative;
   display: flex;
-  width: min(1200px, calc(100% - 32px));
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  margin: 0 auto 24px;
   padding: 10px 24px 10px 20px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;

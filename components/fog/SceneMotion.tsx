@@ -14,8 +14,9 @@
  * written. The styles live in globals.css; once played, the attributes go and
  * the element is left exactly as it was.
  *
- * Scrubbed travel. The hero's layers, the section photos (data-drift) and the
- * drifting phrases (data-depth) follow the scroll, but trail it slightly
+ * Scrubbed travel. The hero's layers, the section photos (data-drift), the
+ * drifting phrases (data-depth) and the footer's name (data-footword) follow
+ * the scroll, but trail it slightly
  * (TRAIL), so the motion glides instead of being bolted to the scrollbar.
  */
 import { useEffect } from "react";
@@ -201,6 +202,27 @@ function scrub() {
       apply: (p) => {
         const k = isPhone() ? 0.5 : 1;
         img.style.transform = `translate3d(0, ${lerp(from, to, p) * k}%, 0) scale(${scale})`;
+      },
+    });
+  }
+
+  // The footer's name rises out of the field as the page ends: from when the
+  // footer's top passes 80% of the screen until its bottom reaches the bottom.
+  const word = document.querySelector<HTMLElement>("[data-footword]");
+  const foot = word?.closest("footer");
+  if (word && foot) {
+    tracks.push({
+      el: foot,
+      on: false,
+      p: 0,
+      t: 0,
+      measure: () => {
+        const r = foot.getBoundingClientRect();
+        return clamp((vh() * 0.8 - r.top) / Math.max(1, r.height - vh() * 0.2));
+      },
+      apply: (p) => {
+        word.style.translate = `0 ${lerp(40, 0, p)}%`;
+        word.style.opacity = String(p);
       },
     });
   }

@@ -432,17 +432,22 @@ export function GoldenFooter() {
       <div className={s.goldenArt} aria-hidden="true" data-drift="-14 0 1.2" data-drift-to="end">
         <Photo src={PHOTOS.golden} position="50% 45%" />
       </div>
-      <div className={s.footBar} data-reveal="">
-        <Wordmark />
-        <nav aria-label="Footer" className={s.footNav}>
-          <Link href="/how-it-works">How it works</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/login">Sign in</Link>
-          <Link href="/app">Open the app</Link>
-        </nav>
-        <p className={s.footNote}>
-          Built by Team Parakh for CodeCrafters India 2026. Photography: Magnific.
+      <div className={s.footInner}>
+        <div className={s.footBar} data-reveal="">
+          <Wordmark />
+          <nav aria-label="Footer" className={s.footNav}>
+            <Link href="/how-it-works">How it works</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/login">Sign in</Link>
+            <Link href="/app">Open the app</Link>
+          </nav>
+          <p className={s.footNote}>Built by Team Parakh for CodeCrafters India 2026.</p>
+        </div>
+        {/* The name, as big as the field: decoration, so screen readers skip it. */}
+        <p className={`display ${s.footWord}`} aria-hidden="true" data-footword="">
+          BriefReady
         </p>
+        <p className={s.footCredit}>Photography: Magnific.</p>
       </div>
     </footer>
   );

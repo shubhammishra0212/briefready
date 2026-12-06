@@ -167,7 +167,7 @@ function InfoContent({ children }: { children: React.ReactNode }) {
         align="end"
         sideOffset={4}
         collisionPadding={16}
-        className="fade-in z-50 max-w-72 rounded-md border border-line bg-white px-3 py-2 text-[15px] text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+        className="fade-in z-50 max-w-72 rounded-md border border-line bg-surface px-3 py-2 text-[15px] text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
       >
         {children}
       </Popover.Content>
@@ -200,7 +200,7 @@ function SeeWhatsSent({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
-        <Dialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg bg-white p-5">
+        <Dialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg bg-surface p-5">
           <div className="flex items-start justify-between gap-2">
             <Dialog.Title className="text-[19px] font-semibold">
               What is sent to the AI

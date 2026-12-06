@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Instrument_Sans, Kalam, Newsreader } from "next/font/google";
+import { displayFace } from "@/components/v2/fonts";
 import "./globals.css";
 
 /*
  * Fonts are downloaded at build time and served from this site (no runtime Google requests).
  * Newsreader: editorial serif with optical sizes and a true italic (headlines, quotes).
  * Instrument Sans: the interface. Kalam: the user's own handwriting mark.
+ * Inter Tight (components/v2/fonts.ts): display capitals.
  */
 const sans = Instrument_Sans({
   subsets: ["latin", "latin-ext"],
@@ -37,14 +39,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f4ef",
+  themeColor: "#f7f2ea",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading request headers makes every page render per request, which the CSP nonce needs.
   await headers();
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${kalam.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${serif.variable} ${kalam.variable} ${displayFace.variable}`}
+    >
       <body className="min-h-dvh bg-bg text-ink">{children}</body>
     </html>
   );

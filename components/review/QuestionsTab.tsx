@@ -94,7 +94,7 @@ function QuestionRow({
 
   return (
     <li
-      className="rounded-md border border-line bg-white px-3 py-2"
+      className="rounded-md border border-line bg-surface px-3 py-2"
       onKeyDown={(e) => {
         if (editing || !e.altKey) return;
         if (e.key === "ArrowUp" && !first) list.move(q.id, -1);

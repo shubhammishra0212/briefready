@@ -32,7 +32,7 @@ export function SourceSheet({
     <Dialog.Root open={Boolean(line)} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
-        <Dialog.Content className="fade-in fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-auto rounded-t-xl bg-white px-5 pt-3 pb-8">
+        <Dialog.Content className="fade-in fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-auto rounded-t-xl bg-surface px-5 pt-3 pb-8">
           <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
           <div className="flex items-center justify-between gap-2">
             <Dialog.Title className="text-[18px] font-semibold">{title}</Dialog.Title>

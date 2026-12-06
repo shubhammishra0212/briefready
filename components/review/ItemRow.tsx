@@ -113,7 +113,7 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
               placeholder={isMissing ? "Your proposal" : undefined}
-              className="hand min-h-11 min-w-0 flex-1 rounded-md border border-cobalt bg-white px-3 focus:outline-none"
+              className="hand min-h-11 min-w-0 flex-1 rounded-md border border-cobalt bg-surface px-3 focus:outline-none"
             />
             <Button variant="primary" type="submit">
               Save

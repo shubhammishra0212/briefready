@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
 /*
- * BriefReady design tokens. Warm paper, white sheets, black ink and one
- * accent. Cobalt is reserved for the user's own ink (handwriting), links in
- * running text and the focus ring.
+ * BriefReady design tokens: Ember Ivory, the home page palette. Warm ivory
+ * paper, near-black ink and one ember accent. "Cobalt" is the name the code
+ * uses for the user's own ink (handwriting), links in running text and the
+ * focus ring; here it is a deep rust. Every pair is checked: body text at
+ * least 4.5:1, large type and status colours at least 3:1.
  */
 :root {
-  --bg: #f6f4ef;
-  --surface: #ffffff;
-  --paper: #efece5;
-  --ink: #17160f;
-  --muted: #5d5a52;
-  --line: #e2ded4;
-  --line-strong: #cbc5b7;
-  --cobalt: #2440c6;
+  --bg: #f7f2ea;
+  --surface: #fffdf9;
+  --paper: #efe7db;
+  --ink: #1b1410;
+  --muted: #6b5e52;
+  --line: #e6dccd;
+  --line-strong: #cdbea9;
+  --cobalt: #a3360a;
+  --accent: #c2410c;
+  --on-accent: #ffffff;
+  /* The accent pulled toward ink: readable as text and as thin rules. */
+  --accd: color-mix(in oklab, var(--accent) 72%, var(--ink));
+  --hair: color-mix(in oklab, var(--ink) 8.5%, transparent);
   /* Width of the panel sidebar, so fixed bars start beside it. */
   --panel-offset: 0px;
-  --ok: #0e6b3a;
+  --ok: #17663a;
   --warn: #8a4b00;
   --danger: #b3261e;
 }
@@ -33,10 +40,19 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-accd: var(--accd);
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
   --font-hand: var(--font-kalam), "Comic Sans MS", cursive;
-  --radius-DEFAULT: 6px;
+  --font-display: var(--font-display-v2), var(--font-sans-face), ui-sans-serif, sans-serif;
+  /* Square corners everywhere, like the home page's Swiss grid. */
+  --radius-DEFAULT: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
 }
 
 html {
@@ -65,24 +81,29 @@ p {
   text-wrap: pretty;
 }
 
-/* Editorial display type: the serif at its display optical size. */
+/*
+ * Display type: Inter Tight capitals, set tight, as on the home page. An <em>
+ * inside a heading is the one serif-italic accent word, in lower case.
+ */
 .display {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
-  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+  text-transform: uppercase;
 }
 .display em {
+  font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 450;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--accd);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 3px solid var(--cobalt);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -217,5 +238,17 @@ textarea.paste-box:focus-visible {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* A sheet settling into place (the client's message on the review screen). */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-in {
+    animation: sheet-in 800ms cubic-bezier(0.2, 0.85, 0.1, 1) both;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(28px) rotate(-0.6deg);
   }
 }

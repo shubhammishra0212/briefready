@@ -19,7 +19,7 @@ export function Why({ text, label = "Why?" }: { text: string; label?: string }) 
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="fade-in z-50 max-w-72 rounded-md border border-line bg-white px-3 py-2 text-[15px] text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+          className="fade-in z-50 max-w-72 rounded-md border border-line bg-surface px-3 py-2 text-[15px] text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
         >
           {text}
           <Popover.Arrow className="fill-white" />

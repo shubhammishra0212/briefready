@@ -22,7 +22,7 @@ export function Section({
   return (
     <section id={id} className="scroll-mt-6 border-t border-line">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,340px)_minmax(0,680px)] lg:gap-16">
-        <h2 className="font-serif text-[26px] leading-snug font-medium sm:text-[30px]">{title}</h2>
+        <h2 className="display text-[26px] sm:text-[32px]">{title}</h2>
         <div className="space-y-4 text-[17px] leading-[1.7] text-ink/85">{children}</div>
       </div>
     </section>

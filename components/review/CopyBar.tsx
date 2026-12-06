@@ -28,7 +28,7 @@ export function CopyBar({
           </AlertDialog.Trigger>
           <AlertDialog.Portal>
             <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
-            <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-md bg-white p-5">
+            <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-md bg-surface p-5">
               <AlertDialog.Title className="text-[19px] font-semibold">
                 Start over?
               </AlertDialog.Title>
@@ -69,7 +69,7 @@ export function CopyBar({
                 align="end"
                 side="top"
                 sideOffset={6}
-                className="fade-in z-50 w-72 rounded-md border border-line bg-white p-1 shadow-[0_4px_16px_rgba(0,0,0,0.1)]"
+                className="fade-in z-50 w-72 rounded-md border border-line bg-surface p-1 shadow-[0_4px_16px_rgba(0,0,0,0.1)]"
               >
                 <DropdownMenu.Label className="px-3 py-2 text-[14px] font-semibold text-muted">
                   Copy as

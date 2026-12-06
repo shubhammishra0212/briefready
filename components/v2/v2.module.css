@@ -628,7 +628,8 @@
   font-size: clamp(104px, 17vw, 300px);
   font-weight: 700;
   line-height: 0.74;
-  letter-spacing: -0.075em;
+  /* Tight, but no pair of digits may touch (the 3 ran into the 0 at -0.075em; the 4 nearly did at -0.03em). */
+  letter-spacing: -0.015em;
 }
 .headText {
   padding-bottom: 4px;

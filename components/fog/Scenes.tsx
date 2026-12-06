@@ -1,7 +1,7 @@
 /*
  * Scenes 3 (phones), 4 and 6–9 of the home page (design.md §4). Server
- * rendered; all their motion is CSS (scenes.module.css), so without it every
- * element simply sits in its final, readable state.
+ * rendered. data-reveal / data-drift mark what SceneMotion moves; without it
+ * every element simply sits in its final, readable state.
  */
 import { ArrowRight, Check, ClipboardCopy, Scissors, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -30,12 +30,18 @@ export function SceneHead({
   center?: boolean;
 }) {
   return (
-    <div className={`${s.head} ${center ? s.center : ""}`}>
-      <p className={s.eyebrow}>{eyebrow}</p>
-      <h2 id={id} className={`display ${s.h2}`}>
+    <div className={`${s.head} ${center ? s.center : ""}`} data-reveal-group data-stagger="100">
+      <p className={s.eyebrow} data-reveal="">
+        {eyebrow}
+      </p>
+      <h2 id={id} className={`display ${s.h2}`} data-reveal="lg">
         {children}
       </h2>
-      {lede ? <p className={s.lede}>{lede}</p> : null}
+      {lede ? (
+        <p className={s.lede} data-reveal="">
+          {lede}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -117,7 +123,7 @@ export function StepCards({ data }: { data: DemoData }) {
       {STEPS.map((st, i) => {
         const Icon = st.icon;
         return (
-          <li key={st.verb} className={s.stepCard}>
+          <li key={st.verb} className={s.stepCard} data-reveal="lg">
             <p className={s.stepTop}>
               <span className={s.stepIcon} aria-hidden="true">
                 <Icon size={18} />
@@ -148,10 +154,10 @@ export function MarkBento() {
         >
           Four marks. No legend <em>needed</em>.
         </SceneHead>
-        <ul className={s.bento}>
-          <li className={s.tile}>
+        <ul className={s.bento} data-reveal-group data-stagger="90">
+          <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
-              <span className={s.specClip}>
+              <span className={s.specClip} data-reveal="snap">
                 <Scissors size={26} strokeWidth={2} />5 pages
               </span>
             </div>
@@ -159,10 +165,10 @@ export function MarkBento() {
             <p>The client said it. Code found the exact words in the message and checked them.</p>
             <Mark label="confirmed" />
           </li>
-          <li className={s.tile}>
+          <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
               <span className={s.specKey}>Budget</span>
-              <span className={s.specBar}>not stated by client</span>
+              <span className={s.specBar} data-reveal="wipe">not stated by client</span>
             </div>
             <h3 className={s.h3}>The black bar</h3>
             <p>
@@ -170,9 +176,9 @@ export function MarkBento() {
             </p>
             <Mark label="missing" />
           </li>
-          <li className={s.tile}>
+          <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
-              <span className={s.specBlur}>modern</span>
+              <span className={s.specBlur} data-reveal="unfog">modern</span>
             </div>
             <h3 className={s.h3}>The blurred word</h3>
             <p>
@@ -181,9 +187,9 @@ export function MarkBento() {
             </p>
             <Mark label="unclear" />
           </li>
-          <li className={s.tile}>
+          <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
-              <span className={s.specHand}>₹20,000</span>
+              <span className={s.specHand} data-reveal="write">₹20,000</span>
               <span className={s.specHandTag}>Your proposal · not from the client</span>
             </div>
             <h3 className={s.h3}>The handwriting</h3>
@@ -222,7 +228,7 @@ export function PromiseTrail() {
   return (
     <section className={s.trail} aria-labelledby="promises-h">
       <div className={`${s.wrap} ${s.trailGrid}`}>
-        <div className={s.cairnPhoto} aria-hidden="true">
+        <div className={s.cairnPhoto} aria-hidden="true" data-reveal="frame" data-drift="-8 8 1.2">
           <Photo src={PHOTOS.cairn} sizes="(min-width: 1024px) 420px, 100vw" position="30% 50%" />
         </div>
         <div>
@@ -231,7 +237,7 @@ export function PromiseTrail() {
           </SceneHead>
           <ol className={s.promises}>
             {PROMISES.map(([big, small], i) => (
-              <li key={big} className={s.promise}>
+              <li key={big} className={s.promise} data-reveal="">
                 <span className={s.promiseNum} aria-hidden="true">
                   {i + 1}
                 </span>
@@ -266,27 +272,27 @@ export function PrivacyEvaporate({ message }: { message: string }) {
   return (
     <section id="privacy" className={s.privacy} aria-labelledby="privacy-h">
       <div className={`${s.wrap} ${s.privGrid}`}>
-        <div className={s.privText}>
+        <div className={s.privText} data-reveal-group data-stagger="80">
           <SceneHead eyebrow="05 · Privacy" id="privacy-h">
             Your client&rsquo;s message stays <em>yours</em>.
           </SceneHead>
-          <p className={s.privLead}>Nothing you paste is saved, signed in or not.</p>
-          <p className={s.body}>
+          <p className={s.privLead} data-reveal="">Nothing you paste is saved, signed in or not.</p>
+          <p className={s.body} data-reveal="">
             BriefReady reviews the message and shows you the result. It doesn&rsquo;t keep a copy.
           </p>
-          <p className={s.urlLine} aria-hidden="true">
+          <p className={s.urlLine} aria-hidden="true" data-reveal="">
             <span className={s.urlBad}>/app?message=Hi bhai, need a&hellip;</span>
             <span className={s.urlGood}>/app</span>
           </p>
-          <p className={s.body}>
+          <p className={s.body} data-reveal="">
             No message ever goes in a link, so it can&rsquo;t end up in your browser history.
           </p>
-          <Link href="/privacy" className={s.textLink}>
+          <Link href="/privacy" className={s.textLink} data-reveal="">
             Read the privacy page
             <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
           </Link>
         </div>
-        <figure className={s.evap}>
+        <figure className={s.evap} data-reveal="lg">
           <figcaption className={s.cap}>Example written by us</figcaption>
           <p className="sr-only">{message} This message is not saved.</p>
           <p className={s.evapMsg} aria-hidden="true">
@@ -322,7 +328,7 @@ export function PrivacyEvaporate({ message }: { message: string }) {
 export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeReviews: number }) {
   return (
     <section id="pricing" className={s.pricing} aria-labelledby="pricing-h">
-      <div className={s.pricingPhoto} aria-hidden="true">
+      <div className={s.pricingPhoto} aria-hidden="true" data-drift="-10 6 1.2">
         <Photo src={PHOTOS.teaHill} position="50% 60%" />
       </div>
       <div className={s.wrap}>
@@ -334,8 +340,8 @@ export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
         >
           Free to try. Free to <em>keep</em> using.
         </SceneHead>
-        <div className={s.plans}>
-          <div className={s.plan}>
+        <div className={s.plans} data-reveal-group data-stagger="140">
+          <div className={s.plan} data-reveal="lg">
             <h3 className={s.h3}>Without an account</h3>
             <p className={s.planBig}>
               <span className={`display ${s.planFig}`}>{freeReviews}</span>
@@ -351,7 +357,7 @@ export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
               <ArrowRight size={19} strokeWidth={2.5} aria-hidden="true" />
             </Link>
           </div>
-          <div className={`${s.plan} ${s.planPick}`}>
+          <div className={`${s.plan} ${s.planPick}`} data-reveal="lg">
             <p className={s.pick}>Recommended</p>
             <h3 className={s.h3}>Signed in with Google, free</h3>
             <p className={s.planBig}>
@@ -377,7 +383,7 @@ export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
             )}
           </div>
         </div>
-        <p className={s.planNote}>
+        <p className={s.planNote} data-reveal="">
           How the account works: your name and email in a signed cookie. No user database.
         </p>
       </div>
@@ -392,11 +398,11 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
     <section className={s.closing} aria-labelledby="close-h">
       <TornEdge className={s.tornTop} seed={6} />
       <div className={`${s.wrap} ${s.closeGrid}`}>
-        <div className={s.closeInner}>
-          <h2 id="close-h" className={`display ${s.closeH}`}>
+        <div className={s.closeInner} data-reveal-group data-stagger="100">
+          <h2 id="close-h" className={`display ${s.closeH}`} data-reveal="lg">
             New client message? Paste it <em>first</em>.
           </h2>
-          <div className={s.closeCtas}>
+          <div className={s.closeCtas} data-reveal="">
             <Link href={signedIn ? "/panel" : "/app"} className={s.btn}>
               {signedIn ? "Open your panel" : "Try it free"}
               <ArrowRight size={19} strokeWidth={2.5} aria-hidden="true" />
@@ -405,13 +411,13 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
               <GoogleButton size="lg" label="Sign in with Google" className={s.btnG2} />
             ) : null}
           </div>
-          <p className={s.closeNote}>
+          <p className={s.closeNote} data-reveal="">
             {signedIn
               ? "You’re signed in: unlimited reviews, and nothing you paste is saved."
               : `${freeReviews} free reviews without an account. Then sign in with Google for unlimited reviews, still free.`}
           </p>
         </div>
-        <div className={s.deskPhoto} aria-hidden="true">
+        <div className={s.deskPhoto} aria-hidden="true" data-reveal="frame" data-drift="-6 6 1.15">
           <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="35% 50%" />
         </div>
       </div>
@@ -423,10 +429,10 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
 export function GoldenFooter() {
   return (
     <footer className={s.golden}>
-      <div className={s.goldenArt} aria-hidden="true">
+      <div className={s.goldenArt} aria-hidden="true" data-drift="-14 0 1.2" data-drift-to="end">
         <Photo src={PHOTOS.golden} position="50% 45%" />
       </div>
-      <div className={s.footBar}>
+      <div className={s.footBar} data-reveal="">
         <Wordmark />
         <nav aria-label="Footer" className={s.footNav}>
           <Link href="/how-it-works">How it works</Link>

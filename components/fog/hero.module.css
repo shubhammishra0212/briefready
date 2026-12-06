@@ -3,8 +3,9 @@
  * first 70vh of scroll while the layers move (parallax.config.ts). Phones: one
  * screen, no pin, three layers moving half as far.
  *
- * The CSS below the motion block is the final, readable state. Start states
- * only exist inside @supports + prefers-reduced-motion: no-preference.
+ * The CSS outside the motion block is the final, readable state. The layers'
+ * scroll travel is written by SceneMotion.tsx; the entrance is CSS, and both
+ * only run with prefers-reduced-motion: no-preference.
  */
 
 .hero {
@@ -429,13 +430,49 @@
 
 /* ---------- Motion ---------- */
 
+/*
+ * The entrance, once, as the page loads: the hills settle, the headline rises
+ * line by line, the vague word comes into focus and its tag pops on, then the
+ * rest and the card come up. Pure CSS, so it plays before any script. The
+ * scroll travel is SceneMotion's.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  /* One deliberate reveal: the vague word comes into focus, then the tag lands. */
+  .stage [data-layer="photo"] img {
+    animation: settleIn 2.6s var(--ease-soft) both;
+  }
+  .badge {
+    --from: 16px;
+    animation: introUp 1s var(--ease-expo) 0.1s both;
+  }
+  .h1a {
+    --from: 48px;
+    animation: introUp 1.3s var(--ease-expo) 0.15s both;
+  }
+  .h1b {
+    --from: 48px;
+    animation: introUp 1.3s var(--ease-expo) 0.27s both;
+  }
   .vagueWord {
-    animation: sharpen 900ms var(--ease-out) 300ms both;
+    animation: unfog 1.6s var(--ease-soft) 0.5s both;
   }
   .tag {
-    animation: tagIn 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 1050ms both;
+    animation: tagIn 0.7s var(--ease-back) 1.5s both;
+  }
+  .lede {
+    --from: 22px;
+    animation: introUp 1s var(--ease-expo) 0.7s both;
+  }
+  .ctas {
+    --from: 22px;
+    animation: introUp 1s var(--ease-expo) 0.78s both;
+  }
+  .micro {
+    --from: 22px;
+    animation: introUp 1s var(--ease-expo) 0.86s both;
+  }
+  .card {
+    --from: 80px;
+    animation: introUp 1.4s var(--ease-expo) 0.9s both;
   }
   .cardWord {
     animation: sharpen 700ms var(--ease-out) both;
@@ -443,72 +480,23 @@
   .caret {
     animation: blink 0.9s steps(1) infinite;
   }
-
-  @supports (animation-timeline: scroll()) {
-    .stage [data-layer] {
-      animation: par linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 70vh;
-    }
-    .stage [data-layer="copy"] {
-      animation-name: parCopy;
-    }
-    .stage [data-layer="card"] {
-      animation-name: parCard;
-    }
-    @media (max-width: 767px) {
-      /* Phones: only the hills and the grass, half as far, over the first screen. */
-      .stage [data-layer] {
-        animation: none;
-      }
-      .stage [data-layer="photo"],
-      .stage [data-layer="foreground"] {
-        animation: parPhone linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100svh;
-      }
-    }
-  }
 }
 
-@keyframes par {
+@keyframes introUp {
   from {
-    translate: 0 var(--ty0, 0px);
-    scale: 1;
-    opacity: var(--o0, 1);
-  }
-  to {
-    translate: var(--tx, 0px) var(--ty, 0px);
-    scale: var(--s, 1);
-    opacity: var(--o, 1);
+    opacity: 0;
+    translate: 0 var(--from, 28px);
   }
 }
-@keyframes parCopy {
-  60% {
-    opacity: 1;
-  }
-  to {
-    translate: 0 var(--ty, 0px);
-    opacity: var(--o, 1);
-  }
-}
-@keyframes parCard {
+@keyframes settleIn {
   from {
-    translate: 0 var(--ty0, 0px);
-    opacity: var(--o0, 1);
-  }
-  50% {
-    opacity: 1;
-  }
-  to {
-    translate: 0 0;
-    opacity: 1;
+    scale: 1.12;
   }
 }
-@keyframes parPhone {
-  to {
-    translate: 0 var(--mty, 0px);
-    scale: var(--ms, 1);
+@keyframes unfog {
+  from {
+    opacity: 0.5;
+    filter: blur(14px);
   }
 }
 @keyframes sharpen {
@@ -518,8 +506,8 @@
 }
 @keyframes tagIn {
   from {
-    scale: 0.4;
-    translate: -6px 4px;
+    opacity: 0;
+    scale: 0.5;
   }
 }
 @keyframes blink {

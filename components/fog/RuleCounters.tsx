@@ -48,9 +48,9 @@ export function RuleCounters({ items }: { items: Item[] }) {
   }, []);
 
   return (
-    <dl ref={root} className={s.tiles}>
+    <dl ref={root} className={s.tiles} data-reveal-group data-stagger="120">
       {items.map((it) => (
-        <div key={it.label} className={s.tileGlass}>
+        <div key={it.label} className={s.tileGlass} data-reveal="lg">
           <dt>
             <Mark label={it.label} />
           </dt>

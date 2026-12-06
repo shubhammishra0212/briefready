@@ -1,8 +1,8 @@
 /*
  * Scene 1, "Fog" (design.md §4): tea hills at dawn, thick with mist. The
- * headline's vague word comes into focus once and then stays still. As you
- * scroll, the stage stays pinned while the mist drifts apart, the hills rise
- * and the glass card comes up out of the mist.
+ * headline rises in and its vague word comes into focus once, then stays
+ * still. As you scroll, the stage stays pinned while the mist drifts apart,
+ * the hills rise and the glass card comes up out of the mist (SceneMotion).
  *
  * The card's words and questions are real engine output on our example
  * messages (written by us, labelled on the card).
@@ -13,10 +13,9 @@ import { GoogleButton } from "@/components/site/GoogleButton";
 import { analyse } from "@/engine/analyse";
 import { EXAMPLES } from "@/lib/examples";
 import { HeroCard, type CardItem } from "./HeroCard";
-import { ParallaxFallback } from "./ParallaxFallback";
 import { Photo } from "./Photo";
 import { PHOTOS } from "./photos";
-import { HERO, HERO_MOBILE, travelVars } from "./parallax.config";
+import type { HERO } from "./parallax.config";
 import s from "./hero.module.css";
 
 /** Each vague word the engine flags, paired with the question it writes about that word. */
@@ -37,14 +36,11 @@ function cardItems(): CardItem[] {
   return items.sort((a, b) => Number(b.word === "modern") - Number(a.word === "modern"));
 }
 
-const layer = (name: keyof typeof HERO) => ({
-  "data-layer": name,
-  style: travelVars(HERO[name], HERO_MOBILE[name]),
-});
+const layer = (name: keyof typeof HERO) => ({ "data-layer": name });
 
 export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews: number }) {
   return (
-    <section className={s.hero} aria-labelledby="hero-h">
+    <section className={s.hero} aria-labelledby="hero-h" data-hero>
       <div className={s.stage}>
         <div className={s.sky} aria-hidden="true" />
         <div className={s.layer} aria-hidden="true" {...layer("photo")}>
@@ -105,7 +101,6 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
         </div>
         <div className={`${s.mist} ${s.mistNear}`} aria-hidden="true" {...layer("mist-near")} />
       </div>
-      <ParallaxFallback />
     </section>
   );
 }

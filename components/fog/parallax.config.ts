@@ -1,8 +1,6 @@
 /*
  * Every hero layer's travel, in one place (design.md §6.3, §9). Tune the
- * motion here, not in the components. The CSS keyframes read these as custom
- * properties; the fallback for browsers without scroll-driven animations
- * (ParallaxFallback) reads the same numbers.
+ * motion here, not in the components; SceneMotion.tsx plays it.
  *
  * ty / tx: travel at the end of the range, in vh / vw. s: scale. o: opacity.
  * from*: the starting value when it isn't the resting one.
@@ -34,17 +32,3 @@ export const HERO_MOBILE: Record<string, Travel> = {
   photo: { ty: -5 },
   foreground: { ty: -3, s: 1.06 },
 };
-
-/** Inline custom properties for one layer, for the CSS keyframes to read. */
-export function travelVars(t: Travel, m?: Travel): React.CSSProperties {
-  const v: Record<string, string | number> = {};
-  if (t.ty !== undefined) v["--ty"] = `${t.ty}vh`;
-  if (t.tx !== undefined) v["--tx"] = `${t.tx}vw`;
-  if (t.s !== undefined) v["--s"] = t.s;
-  if (t.o !== undefined) v["--o"] = t.o;
-  if (t.fromTy !== undefined) v["--ty0"] = `${t.fromTy}vh`;
-  if (t.fromO !== undefined) v["--o0"] = t.fromO;
-  if (m?.ty !== undefined) v["--mty"] = `${m.ty}vh`;
-  if (m?.s !== undefined) v["--ms"] = m.s;
-  return v as React.CSSProperties;
-}

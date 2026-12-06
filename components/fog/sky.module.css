@@ -1,6 +1,6 @@
 /*
  * Scene 2: phrases drifting as clouds (PhraseSky). Each depth moves at its own
- * speed as the scene scrolls by, and the whole sky drifts sideways slowly,
+ * speed as the scene scrolls by (SceneMotion.tsx), and the whole sky drifts sideways slowly,
  * three times, with a Pause button. Without motion they simply sit there.
  */
 
@@ -251,24 +251,6 @@ button.chip {
   .sky[data-paused] .chipWrap {
     animation-play-state: paused;
   }
-  @supports (animation-timeline: view()) {
-    @media (min-width: 768px) {
-      .pos {
-        animation: depth linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 100%;
-      }
-      .pos[data-depth="far"] {
-        --d: 5vh;
-      }
-      .pos[data-depth="mid"] {
-        --d: 10vh;
-      }
-      .pos[data-depth="near"] {
-        --d: 17vh;
-      }
-    }
-  }
 }
 @media (max-width: 767px) {
   .chipWrap {
@@ -278,14 +260,6 @@ button.chip {
 @keyframes drift {
   to {
     transform: translateX(var(--dx, 0px));
-  }
-}
-@keyframes depth {
-  from {
-    translate: 0 var(--d, 0px);
-  }
-  to {
-    translate: 0 calc(var(--d, 0px) * -1);
   }
 }
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {

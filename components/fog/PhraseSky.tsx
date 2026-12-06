@@ -45,21 +45,21 @@ function read(phrase: string) {
 export function PhraseSky() {
   return (
     <section className={s.sky} aria-labelledby="sky-h">
-      <div className={s.hills} aria-hidden="true">
+      <div className={s.hills} aria-hidden="true" data-drift="-12 12 1.3">
         <Photo src={PHOTOS.fogHills} position="50% 70%" />
       </div>
-      <div className={s.copy}>
-        <p className={s.eyebrow}>Phrases written by us · questions from BriefReady</p>
-        <h2 id="sky-h" className={`display ${s.h2}`}>
+      <div className={s.copy} data-reveal-group data-stagger="100">
+        <p className={s.eyebrow} data-reveal="">Phrases written by us · questions from BriefReady</p>
+        <h2 id="sky-h" className={`display ${s.h2}`} data-reveal="lg">
           Clients write in <em>fog</em>. You still have to quote.
         </h2>
-        <p className={s.lede}>
+        <p className={s.lede} data-reveal="">
           Tap or hover a phrase to see the question BriefReady would send back.
         </p>
         <p className="sr-only">For example: {PHRASES.map(([p]) => p).join("; ")}.</p>
         <DriftPause />
       </div>
-      <div className={s.field}>
+      <div className={s.field} data-reveal-group data-stagger="55">
         {PHRASES.map(([p, x, y, d]) => {
           const r = read(p);
           return (
@@ -67,6 +67,7 @@ export function PhraseSky() {
               key={p}
               className={s.pos}
               data-depth={d}
+              data-reveal="lg"
               data-edge={x > 66 ? "right" : x < 20 ? "left" : undefined}
               style={{ "--x": `${x}%`, "--y": `${y}%` } as React.CSSProperties}
             >

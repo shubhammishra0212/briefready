@@ -27,7 +27,7 @@ export function Rules({ data }: { data: DemoData }) {
 
   return (
     <section className={s.midday} aria-labelledby="rules-h">
-      <div className={s.middayArt} aria-hidden="true">
+      <div className={s.middayArt} aria-hidden="true" data-drift="-10 10 1.25">
         <Photo src={PHOTOS.midday} position="50% 55%" />
       </div>
       <div className={s.wrap}>
@@ -39,7 +39,7 @@ export function Rules({ data }: { data: DemoData }) {
         >
           Counted by rules, not by <em>AI</em>.
         </SceneHead>
-        <p className={s.aiOff}>
+        <p className={s.aiOff} data-reveal="">
           <Cog size={18} strokeWidth={2.25} aria-hidden="true" />
           Works with AI switched off
         </p>

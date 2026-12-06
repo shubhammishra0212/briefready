@@ -12,6 +12,7 @@ import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { PhraseSky } from "./PhraseSky";
 import { Rules } from "./Rules";
+import { SceneMotion } from "./SceneMotion";
 import {
   Closing,
   GoldenFooter,
@@ -58,6 +59,7 @@ export async function FogHome() {
         <Closing signedIn={signedIn} freeReviews={FREE_REVIEWS} />
       </main>
       <GoldenFooter />
+      <SceneMotion />
     </>
   );
 }

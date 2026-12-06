@@ -1,0 +1,188 @@
+/* The floating glass nav (GlassNav). */
+
+.bar {
+  position: fixed;
+  z-index: 50;
+  inset: 16px 0 auto;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.pill {
+  display: flex;
+  width: min(1080px, 100%);
+  min-height: 60px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.4);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 2px rgb(21 26 22 / 0.05);
+  pointer-events: auto;
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.bar[data-scrolled] .pill {
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: var(--shadow-soft);
+}
+.mark {
+  flex: none;
+}
+.links {
+  display: flex;
+  gap: 2px;
+  margin-inline: auto;
+}
+.links a,
+.signin {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-700);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.links a:hover,
+.signin:hover {
+  background: rgb(255 255 255 / 0.65);
+  color: var(--ink);
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.links + .end {
+  margin-left: 0;
+}
+.cta {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
+.cta svg {
+  transition: translate 180ms var(--ease-out);
+}
+.cta:hover {
+  background: var(--ink-700);
+}
+.cta:hover svg {
+  translate: 3px 0;
+}
+.menuBtn {
+  display: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.menuBtn:hover {
+  background: rgb(255 255 255 / 0.65);
+}
+
+@media (max-width: 879px) {
+  .links,
+  .signin {
+    display: none;
+  }
+  .menuBtn {
+    display: grid;
+  }
+  .pill {
+    padding-left: 14px;
+  }
+}
+@media (max-width: 379px) {
+  .cta {
+    padding: 0 14px;
+  }
+  .cta svg {
+    display: none;
+  }
+}
+
+/* The phone menu: a full-height glass sheet. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(247 245 240 / 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  color: var(--ink);
+}
+.sheet::backdrop {
+  background: transparent;
+}
+.sheetInner {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 22px 20px 32px 32px;
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheetTop .menuBtn {
+  display: grid;
+}
+.sheetLinks {
+  display: flex;
+  flex-direction: column;
+  margin-top: 36px;
+}
+.sheetLinks a {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+}
+.sheetCta {
+  align-self: flex-start;
+  min-height: 52px;
+  margin-top: 32px;
+  padding: 0 24px;
+  font-size: 17px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pill,
+  .bar[data-scrolled] .pill,
+  .sheet {
+    background: #fbfbf9;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

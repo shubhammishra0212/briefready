@@ -1,0 +1,554 @@
+/*
+ * Scene 1, "Fog". Desktop: a 170vh section whose stage stays pinned for the
+ * first 70vh of scroll while the layers move (parallax.config.ts). Phones: one
+ * screen, no pin, three layers moving half as far.
+ *
+ * The CSS below the motion block is the final, readable state. Start states
+ * only exist inside @supports + prefers-reduced-motion: no-preference.
+ */
+
+.hero {
+  position: relative;
+  background: var(--mist);
+}
+@media (min-width: 768px) {
+  .hero {
+    height: 170vh;
+  }
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: clip;
+}
+@media (min-width: 768px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 620px;
+  }
+}
+
+/* ---------- The painting ---------- */
+
+.sky,
+.dawn,
+.layer,
+.mist,
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky {
+  background: linear-gradient(
+    180deg,
+    #cbdbe5 0%,
+    #dfe5e5 34%,
+    #f1e2d3 58%,
+    #f7dcc6 70%,
+    #eef0ec 100%
+  );
+}
+.dawn {
+  opacity: 0.35;
+  background: linear-gradient(
+    180deg,
+    rgb(108 128 160 / 0.55) 0%,
+    rgb(214 160 140 / 0.35) 55%,
+    rgb(214 160 140 / 0) 80%
+  );
+}
+.sun {
+  position: absolute;
+  right: 14%;
+  top: 34%;
+  width: 46vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    #fff6e6 0 13%,
+    rgb(250 214 170 / 0.9) 21%,
+    rgb(247 205 160 / 0.35) 42%,
+    rgb(247 205 160 / 0) 68%
+  );
+}
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mist {
+  left: -50%;
+  right: auto;
+  width: 200%;
+}
+.mistFar {
+  top: 44%;
+  bottom: auto;
+  height: 30%;
+  background:
+    radial-gradient(48% 46% at 22% 55%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 70%),
+    radial-gradient(40% 40% at 52% 42%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 70%),
+    radial-gradient(44% 50% at 80% 58%, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0) 70%);
+}
+.mistNear {
+  z-index: 1;
+  top: 58%;
+  bottom: auto;
+  height: 46%;
+  background:
+    radial-gradient(42% 44% at 30% 50%, rgb(250 250 247 / 0.97), rgb(250 250 247 / 0) 72%),
+    radial-gradient(40% 50% at 62% 58%, rgb(250 250 247 / 0.95), rgb(250 250 247 / 0) 72%),
+    radial-gradient(30% 40% at 88% 44%, rgb(250 250 247 / 0.85), rgb(250 250 247 / 0) 70%);
+}
+.grain {
+  width: 100%;
+  height: 100%;
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+}
+/* The bottom of the stage dissolves into the mist of the next scene. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14vh;
+  background: linear-gradient(rgb(238 240 236 / 0), var(--mist));
+  pointer-events: none;
+}
+
+/* ---------- The words ---------- */
+
+.copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 88px clamp(20px, 4vw, 48px) 0;
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .copy {
+    padding-top: clamp(104px, 15vh, 150px);
+  }
+}
+/* Soft mist behind the words, so they read at every frame of the parallax. */
+.copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -8% -12%;
+  background: radial-gradient(
+    50% 52% at 50% 52%,
+    rgb(247 245 240 / 0.78),
+    rgb(247 245 240 / 0.5) 55%,
+    rgb(247 245 240 / 0) 100%
+  );
+}
+
+.badge {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-soft);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent);
+}
+
+.h1 {
+  margin: 22px 0 0;
+  font-size: clamp(2.5rem, 1.1rem + 4.9vw, 6rem);
+  line-height: 0.98;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.h1a {
+  display: block;
+}
+.h1b {
+  display: block;
+  margin-top: 0.16em;
+  font-size: 0.62em;
+  line-height: 1.08;
+}
+@media (max-width: 639px) {
+  .h1b {
+    font-size: 0.72em;
+  }
+}
+.vague {
+  white-space: nowrap;
+}
+.vagueWord {
+  display: inline-block;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 0.2em;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 650;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1;
+  vertical-align: 0.95em;
+}
+@media (max-width: 639px) {
+  .tag {
+    font-size: 14px;
+    vertical-align: 0.6em;
+  }
+}
+
+.lede {
+  max-width: 56ch;
+  margin: 20px 0 0;
+  font-size: clamp(17px, 0.95rem + 0.3vw, 20px);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+.primary {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  box-shadow: var(--shadow-soft);
+  transition: background-color 180ms ease;
+}
+.primary svg {
+  transition: translate 180ms var(--ease-out);
+}
+.primary:hover {
+  background: var(--ink-700);
+}
+.primary:hover svg {
+  translate: 3px 0;
+}
+.secondary {
+  border-radius: 999px !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-strong) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink) !important;
+  font-size: 17px !important;
+}
+.secondary:hover {
+  background: rgb(255 255 255 / 0.9) !important;
+}
+.micro {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+@media (max-width: 639px) {
+  .ctas {
+    width: 100%;
+    max-width: 360px;
+  }
+  .primary,
+  .secondary {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- The glass card ---------- */
+
+.cardWrap {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  width: min(560px, calc(100% - 40px));
+  margin: 36px auto 40px;
+}
+@media (max-width: 767px) {
+  /* No drifting on a phone, so the mist stays behind the card. */
+  .mistNear {
+    z-index: 0;
+  }
+}
+@media (min-width: 768px) {
+  .cardWrap {
+    position: absolute;
+    inset: auto 0 6vh;
+    margin: 0 auto;
+  }
+}
+.card {
+  margin: 0;
+  padding: 18px 22px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 1px 0 rgb(255 255 255 / 0.6);
+  text-align: left;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cardStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.pause {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  margin: -8px -10px -8px 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pause:hover {
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.6);
+}
+.cardWord {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.cardLabel {
+  margin: 12px 0 2px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cardQ {
+  display: grid;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.qGhost,
+.qLive {
+  grid-area: 1 / 1;
+}
+.qGhost {
+  visibility: hidden;
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+}
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgb(21 26 22 / 0.08);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(21 26 22 / 0.18);
+  transition: background-color 300ms ease;
+}
+.dots span[data-on] {
+  background: var(--ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card,
+  .badge {
+    background: #fbfbf9;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One deliberate reveal: the vague word comes into focus, then the tag lands. */
+  .vagueWord {
+    animation: sharpen 900ms var(--ease-out) 300ms both;
+  }
+  .tag {
+    animation: tagIn 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 1050ms both;
+  }
+  .cardWord {
+    animation: sharpen 700ms var(--ease-out) both;
+  }
+  .caret {
+    animation: blink 0.9s steps(1) infinite;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .stage [data-layer] {
+      animation: par linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .stage [data-layer="copy"] {
+      animation-name: parCopy;
+    }
+    .stage [data-layer="card"] {
+      animation-name: parCard;
+    }
+    @media (max-width: 767px) {
+      /* Phones: only the hills and the grass, half as far, over the first screen. */
+      .stage [data-layer] {
+        animation: none;
+      }
+      .stage [data-layer="far"],
+      .stage [data-layer="mid"],
+      .stage [data-layer="foreground"] {
+        animation: parPhone linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+    }
+  }
+}
+
+@keyframes par {
+  from {
+    translate: 0 var(--ty0, 0px);
+    scale: 1;
+    opacity: var(--o0, 1);
+  }
+  to {
+    translate: var(--tx, 0px) var(--ty, 0px);
+    scale: var(--s, 1);
+    opacity: var(--o, 1);
+  }
+}
+@keyframes parCopy {
+  60% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 var(--ty, 0px);
+    opacity: var(--o, 1);
+  }
+}
+@keyframes parCard {
+  from {
+    translate: 0 var(--ty0, 0px);
+    opacity: var(--o0, 1);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes parPhone {
+  to {
+    translate: 0 var(--mty, 0px);
+    scale: var(--ms, 1);
+  }
+}
+@keyframes sharpen {
+  from {
+    filter: blur(10px);
+  }
+}
+@keyframes tagIn {
+  from {
+    scale: 0.4;
+    translate: -6px 4px;
+  }
+}
+@keyframes blink {
+  50% {
+    background: transparent;
+  }
+}
+
+/* While the hero is pinned, its layers get their own compositor layers. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .layer,
+  .mist,
+  .sun,
+  .dawn,
+  .cardWrap {
+    will-change: translate, opacity;
+  }
+}

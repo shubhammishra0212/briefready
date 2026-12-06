@@ -11,7 +11,15 @@
   place-items: center;
   padding: 120px clamp(20px, 4vw, 48px);
   overflow: clip;
-  background: linear-gradient(180deg, var(--mist) 0%, #e6edf0 45%, #f3e7da 100%);
+  background: linear-gradient(180deg, var(--mist) 0%, #e6edf0 45%, #eef0ec 100%);
+}
+/* Hills coming out of the fog along the bottom, fading up into the sky. */
+.hills {
+  position: absolute;
+  inset: 38% 0 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 45%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 45%, #000 78%, transparent);
+  pointer-events: none;
 }
 .copy {
   position: relative;
@@ -25,6 +33,8 @@
   z-index: -1;
   inset: -30% -20%;
   background: radial-gradient(50% 50% at 50% 50%, rgb(242 244 241 / 0.85), rgb(242 244 241 / 0));
+  /* Only a glow: taps go through to the phrases under it. */
+  pointer-events: none;
 }
 .eyebrow {
   margin: 0 0 14px;

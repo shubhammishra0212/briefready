@@ -144,7 +144,7 @@
 
 .how {
   position: relative;
-  background: linear-gradient(180deg, #f3e7da 0%, #f3e7da 100%);
+  background: #eef0ec;
 }
 .howHead {
   padding-top: clamp(96px, 10vw, 140px);
@@ -488,53 +488,26 @@
   z-index: -1;
   inset: auto 0 0;
   height: 140px;
-  background: linear-gradient(rgb(219 229 213 / 0), #dbe5d5);
+  background: linear-gradient(rgb(238 240 234 / 0), #eef0ea);
 }
-.middaySky {
+/* Light mist behind the words at the top, so they read over the photo. */
+.midday::before {
+  content: "";
   position: absolute;
-  z-index: -2;
-  inset: 0;
-  background: linear-gradient(180deg, #a9c8dc 0%, #c3d8e5 40%, #dfe9ec 72%, #e8eee8 100%);
-}
-.cloud {
-  position: absolute;
-  opacity: 0.9;
-}
-.cloudA {
-  top: 7%;
-  left: 6%;
-  width: 260px;
-}
-.cloudB {
-  top: 16%;
-  right: 8%;
-  width: 200px;
-  opacity: 0.75;
-}
-.cloudC {
-  top: 44%;
-  left: 62%;
-  width: 150px;
-  opacity: 0.6;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 62%;
+  background: linear-gradient(
+    rgb(240 243 240 / 0.92),
+    rgb(240 243 240 / 0.6) 55%,
+    rgb(240 243 240 / 0)
+  );
 }
 .middayArt,
 .goldenArt {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.middayGrain,
-.goldenGrain {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.08;
-  mix-blend-mode: multiply;
-  pointer-events: none;
 }
 .aiOff {
   display: flex;
@@ -596,69 +569,61 @@
 .trail {
   position: relative;
   padding-block: clamp(96px, 10vw, 140px);
-  overflow: clip;
-  background: #dbe5d5;
-  isolation: isolate;
+  background: #eef0ea;
 }
-.trailArt {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.trailGrid {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .trailGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+.cairnPhoto {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+@media (min-width: 1024px) {
+  .cairnPhoto {
+    position: sticky;
+    top: 120px;
+    aspect-ratio: 4 / 5;
+  }
+}
+.trail .head {
+  margin-bottom: 20px;
 }
 .promises {
-  display: grid;
-  gap: clamp(28px, 4vw, 56px);
-  max-width: 1000px;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .promise {
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(12px, 3vw, 36px);
-}
-.promise[data-side="right"] {
-  flex-direction: row-reverse;
-}
-@media (min-width: 900px) {
-  .promise {
-    width: 82%;
-  }
-  .promise[data-side="right"] {
-    margin-left: auto;
-  }
-}
-.cairn {
-  width: clamp(64px, 9vw, 120px);
-  flex: none;
-}
-.promiseCard {
-  position: relative;
-  flex: 1;
-  padding: 24px 28px 26px;
-  border: 1px solid rgb(255 255 255 / 0.75);
-  border-radius: 24px;
-  background: rgb(253 252 249 / 0.88);
-  box-shadow: var(--shadow-soft);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line-strong);
 }
 .promiseNum {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  margin-bottom: 12px;
+  border: 1.5px solid var(--accent);
   border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-size: 15px;
+  color: var(--accent);
+  font-size: 16px;
   font-weight: 700;
 }
 .promiseBig {
   margin: 0;
-  font-size: clamp(28px, 1.4rem + 1.4vw, 40px);
+  font-size: clamp(28px, 1.3rem + 1.3vw, 38px);
   line-height: 1.08;
 }
 .promiseSmall {
@@ -669,22 +634,12 @@
   line-height: 1.55;
   color: var(--ink-700);
 }
-@media (max-width: 639px) {
-  .promise,
-  .promise[data-side="right"] {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .promise[data-side="right"] {
-    align-items: flex-end;
-  }
-}
 
 /* ---------- Scene 7: privacy, the message evaporates ---------- */
 
 .privacy {
   padding-block: clamp(96px, 10vw, 150px);
-  background: linear-gradient(180deg, #dbe5d5 0%, #eef2ef 28%, #f3f1eb 100%);
+  background: linear-gradient(180deg, #eef0ea 0%, #f3f1eb 100%);
 }
 .privGrid {
   display: grid;
@@ -694,6 +649,11 @@
 @media (min-width: 1024px) {
   .privGrid {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  /* Words first for reading order; the card sits on the left on wide screens. */
+  .evap {
+    grid-row: 1;
+    grid-column: 1;
   }
 }
 .evap {
@@ -782,8 +742,19 @@
 /* ---------- Scene 8: pricing ---------- */
 
 .pricing {
+  position: relative;
   padding-block: clamp(96px, 10vw, 150px);
-  background: linear-gradient(180deg, #f3f1eb 0%, #f6e9d8 55%, #f4dcc0 100%);
+  overflow: clip;
+  isolation: isolate;
+  background: #f3f1eb;
+}
+/* A tea hill behind the cards, fading up into the page. */
+.pricingPhoto {
+  position: absolute;
+  z-index: -1;
+  inset: 30% 0 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 40%);
+  mask-image: linear-gradient(transparent, #000 40%);
 }
 .plans {
   display: grid;
@@ -868,8 +839,12 @@
   rotate: -45deg;
 }
 .planNote {
+  width: fit-content;
   margin: 28px auto 0;
   max-width: 60ch;
+  padding: 8px 18px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.82);
   font-size: 16px;
   font-weight: 500;
   color: var(--ink-700);
@@ -885,15 +860,45 @@
   background: var(--paper);
   text-align: center;
 }
+.closeGrid {
+  display: grid;
+  gap: 44px;
+  align-items: center;
+}
 .closeInner {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+.deskPhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+@media (min-width: 900px) {
+  .closing {
+    text-align: left;
+  }
+  .closeGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 5vw, 80px);
+  }
+  .closeInner {
+    align-items: flex-start;
+  }
+  .closeCtas {
+    justify-content: flex-start;
+  }
+  .deskPhoto {
+    aspect-ratio: 4 / 5;
+  }
+}
 .closeH {
   max-width: 12em;
   margin: 0;
-  font-size: clamp(2.8rem, 1.3rem + 5vw, 6.5rem);
+  font-size: clamp(2.8rem, 1.3rem + 4vw, 5.5rem);
   line-height: 0.98;
 }
 .closeCtas {
@@ -928,26 +933,14 @@
   overflow: clip;
   isolation: isolate;
 }
-.goldenSky {
+/* Darkens toward the bottom, under the footer bar. */
+.golden::after {
+  content: "";
   position: absolute;
-  z-index: -2;
-  inset: 0;
-  background: linear-gradient(180deg, #edd3b4 0%, #f4c996 40%, #f2b779 62%, #e9a96c 100%);
-}
-.goldenSun {
-  position: absolute;
-  z-index: -2;
-  right: 20%;
-  top: 30%;
-  width: 34vmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #fff4dc 0 16%,
-    rgb(255 214 150 / 0.85) 26%,
-    rgb(255 200 130 / 0) 66%
-  );
+  z-index: -1;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(rgb(20 16 10 / 0), rgb(20 16 10 / 0.45));
 }
 .footBar {
   position: relative;
@@ -1025,7 +1018,7 @@
     .head,
     .tile,
     .tileGlass,
-    .promiseCard,
+    .promise,
     .plan,
     .stepCard,
     .evap {
@@ -1064,9 +1057,9 @@
       animation-range: entry 40% cover 48%;
     }
 
-    /* Clouds and cairns drift at their own depth. */
-    .cloud,
-    .cairn {
+    /* The photos drift a little against the page. */
+    .deskPhoto,
+    .cairnPhoto {
       animation: float linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
@@ -1126,10 +1119,10 @@
 }
 @keyframes float {
   from {
-    translate: 0 6vh;
+    translate: 0 4vh;
   }
   to {
-    translate: 0 -6vh;
+    translate: 0 -4vh;
   }
 }
 @keyframes evaporate {

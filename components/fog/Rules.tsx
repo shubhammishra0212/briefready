@@ -1,5 +1,5 @@
 /*
- * Scene 5: the example message's real counts, on a clear midday sky.
+ * Scene 5: the example message's real counts, over clear midday hills.
  */
 import { Cog } from "lucide-react";
 import type { DemoData } from "@/components/home/demoData";
@@ -8,7 +8,8 @@ import { DECISIONS } from "@/engine/label";
 import { EXAMPLES } from "@/lib/examples";
 import { RuleCounters } from "./RuleCounters";
 import { SceneHead } from "./Scenes";
-import { Cloud, Grain, MiddayHills } from "./Scenery";
+import { Photo } from "./Photo";
+import { PHOTOS } from "./photos";
 import s from "./scenes.module.css";
 
 export function Rules({ data }: { data: DemoData }) {
@@ -26,13 +27,9 @@ export function Rules({ data }: { data: DemoData }) {
 
   return (
     <section className={s.midday} aria-labelledby="rules-h">
-      <div className={s.middaySky} aria-hidden="true">
-        <Cloud className={`${s.cloud} ${s.cloudA}`} seed={1} />
-        <Cloud className={`${s.cloud} ${s.cloudB}`} seed={2} />
-        <Cloud className={`${s.cloud} ${s.cloudC}`} seed={3} />
+      <div className={s.middayArt} aria-hidden="true">
+        <Photo src={PHOTOS.midday} position="50% 55%" />
       </div>
-      <MiddayHills className={s.middayArt} />
-      <Grain className={s.middayGrain} id="midday-grain" />
       <div className={s.wrap}>
         <SceneHead
           eyebrow="03 · Rules, not AI"

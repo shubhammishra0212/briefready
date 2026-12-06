@@ -11,7 +11,9 @@ import type { DemoData } from "@/components/home/demoData";
 import { segments, splitReply } from "@/components/v2/text";
 import { Mark } from "./Mark";
 import { STEPS } from "./steps";
-import { Cairn, GoldenField, Grain, TornEdge, TrailHill } from "./Scenery";
+import { Photo } from "./Photo";
+import { PHOTOS } from "./photos";
+import { TornEdge } from "./TornEdge";
 import s from "./scenes.module.css";
 
 export function SceneHead({
@@ -219,25 +221,28 @@ const PROMISES: [string, string][] = [
 export function PromiseTrail() {
   return (
     <section className={s.trail} aria-labelledby="promises-h">
-      <TrailHill className={s.trailArt} />
-      <div className={s.wrap}>
-        <SceneHead eyebrow="04 · Why you can trust it" id="promises-h" center>
-          Three <em>promises</em>.
-        </SceneHead>
-        <ol className={s.promises}>
-          {PROMISES.map(([big, small], i) => (
-            <li key={big} className={s.promise} data-side={i % 2 ? "right" : "left"}>
-              <Cairn className={s.cairn} stones={3 + i} />
-              <div className={s.promiseCard}>
+      <div className={`${s.wrap} ${s.trailGrid}`}>
+        <div className={s.cairnPhoto} aria-hidden="true">
+          <Photo src={PHOTOS.cairn} sizes="(min-width: 1024px) 420px, 100vw" position="30% 50%" />
+        </div>
+        <div>
+          <SceneHead eyebrow="04 · Why you can trust it" id="promises-h">
+            Three <em>promises</em>.
+          </SceneHead>
+          <ol className={s.promises}>
+            {PROMISES.map(([big, small], i) => (
+              <li key={big} className={s.promise}>
                 <span className={s.promiseNum} aria-hidden="true">
                   {i + 1}
                 </span>
-                <p className={`display ${s.promiseBig}`}>{big}</p>
-                <p className={s.promiseSmall}>{small}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+                <div>
+                  <p className={`display ${s.promiseBig}`}>{big}</p>
+                  <p className={s.promiseSmall}>{small}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -261,6 +266,26 @@ export function PrivacyEvaporate({ message }: { message: string }) {
   return (
     <section id="privacy" className={s.privacy} aria-labelledby="privacy-h">
       <div className={`${s.wrap} ${s.privGrid}`}>
+        <div className={s.privText}>
+          <SceneHead eyebrow="05 · Privacy" id="privacy-h">
+            Your client&rsquo;s message stays <em>yours</em>.
+          </SceneHead>
+          <p className={s.privLead}>Nothing you paste is saved, signed in or not.</p>
+          <p className={s.body}>
+            BriefReady reviews the message and shows you the result. It doesn&rsquo;t keep a copy.
+          </p>
+          <p className={s.urlLine} aria-hidden="true">
+            <span className={s.urlBad}>/app?message=Hi bhai, need a&hellip;</span>
+            <span className={s.urlGood}>/app</span>
+          </p>
+          <p className={s.body}>
+            No message ever goes in a link, so it can&rsquo;t end up in your browser history.
+          </p>
+          <Link href="/privacy" className={s.textLink}>
+            Read the privacy page
+            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
+        </div>
         <figure className={s.evap}>
           <figcaption className={s.cap}>Example written by us</figcaption>
           <p className="sr-only">{message} This message is not saved.</p>
@@ -287,26 +312,6 @@ export function PrivacyEvaporate({ message }: { message: string }) {
             Not saved.
           </p>
         </figure>
-        <div className={s.privText}>
-          <SceneHead eyebrow="05 · Privacy" id="privacy-h">
-            Your client&rsquo;s message stays <em>yours</em>.
-          </SceneHead>
-          <p className={s.privLead}>Nothing you paste is saved, signed in or not.</p>
-          <p className={s.body}>
-            BriefReady reviews the message and shows you the result. It doesn&rsquo;t keep a copy.
-          </p>
-          <p className={s.urlLine} aria-hidden="true">
-            <span className={s.urlBad}>/app?message=Hi bhai, need a&hellip;</span>
-            <span className={s.urlGood}>/app</span>
-          </p>
-          <p className={s.body}>
-            No message ever goes in a link, so it can&rsquo;t end up in your browser history.
-          </p>
-          <Link href="/privacy" className={s.textLink}>
-            Read the privacy page
-            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
-          </Link>
-        </div>
       </div>
     </section>
   );
@@ -317,6 +322,9 @@ export function PrivacyEvaporate({ message }: { message: string }) {
 export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeReviews: number }) {
   return (
     <section id="pricing" className={s.pricing} aria-labelledby="pricing-h">
+      <div className={s.pricingPhoto} aria-hidden="true">
+        <Photo src={PHOTOS.teaHill} position="50% 60%" />
+      </div>
       <div className={s.wrap}>
         <SceneHead
           eyebrow="06 · Pricing"
@@ -382,24 +390,30 @@ export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
 export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeReviews: number }) {
   return (
     <section className={s.closing} aria-labelledby="close-h">
-      <div className={`${s.wrap} ${s.closeInner}`}>
-        <h2 id="close-h" className={`display ${s.closeH}`}>
-          New client message? Paste it <em>first</em>.
-        </h2>
-        <div className={s.closeCtas}>
-          <Link href={signedIn ? "/panel" : "/app"} className={s.btn}>
-            {signedIn ? "Open your panel" : "Try it free"}
-            <ArrowRight size={19} strokeWidth={2.5} aria-hidden="true" />
-          </Link>
-          {!signedIn ? (
-            <GoogleButton size="lg" label="Sign in with Google" className={s.btnG2} />
-          ) : null}
+      <TornEdge className={s.tornTop} seed={6} />
+      <div className={`${s.wrap} ${s.closeGrid}`}>
+        <div className={s.closeInner}>
+          <h2 id="close-h" className={`display ${s.closeH}`}>
+            New client message? Paste it <em>first</em>.
+          </h2>
+          <div className={s.closeCtas}>
+            <Link href={signedIn ? "/panel" : "/app"} className={s.btn}>
+              {signedIn ? "Open your panel" : "Try it free"}
+              <ArrowRight size={19} strokeWidth={2.5} aria-hidden="true" />
+            </Link>
+            {!signedIn ? (
+              <GoogleButton size="lg" label="Sign in with Google" className={s.btnG2} />
+            ) : null}
+          </div>
+          <p className={s.closeNote}>
+            {signedIn
+              ? "You’re signed in: unlimited reviews, and nothing you paste is saved."
+              : `${freeReviews} free reviews without an account. Then sign in with Google for unlimited reviews, still free.`}
+          </p>
         </div>
-        <p className={s.closeNote}>
-          {signedIn
-            ? "You’re signed in: unlimited reviews, and nothing you paste is saved."
-            : `${freeReviews} free reviews without an account. Then sign in with Google for unlimited reviews, still free.`}
-        </p>
+        <div className={s.deskPhoto} aria-hidden="true">
+          <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="35% 50%" />
+        </div>
       </div>
       <TornEdge className={s.tornBottom} seed={9} />
     </section>
@@ -409,10 +423,9 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
 export function GoldenFooter() {
   return (
     <footer className={s.golden}>
-      <div className={s.goldenSky} aria-hidden="true" />
-      <div className={s.goldenSun} aria-hidden="true" />
-      <GoldenField className={s.goldenArt} />
-      <Grain className={s.goldenGrain} id="golden-grain" />
+      <div className={s.goldenArt} aria-hidden="true">
+        <Photo src={PHOTOS.golden} position="50% 45%" />
+      </div>
       <div className={s.footBar}>
         <Wordmark />
         <nav aria-label="Footer" className={s.footNav}>
@@ -421,7 +434,9 @@ export function GoldenFooter() {
           <Link href="/login">Sign in</Link>
           <Link href="/app">Open the app</Link>
         </nav>
-        <p className={s.footNote}>Built by Team Parakh for CodeCrafters India 2026.</p>
+        <p className={s.footNote}>
+          Built by Team Parakh for CodeCrafters India 2026. Photography: Freepik.
+        </p>
       </div>
     </footer>
   );

@@ -34,28 +34,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, #f3e7da 0%, #f6dcc4 38%, #e9eee9 70%);
+  background: #e9e4da;
 }
-.sun {
+/* The photo fades in from the page above it, no hard edge. */
+.valley::before {
+  content: "";
   position: absolute;
-  left: 12%;
-  top: 30%;
-  width: 40vmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #fff7e8 0 14%,
-    rgb(250 210 160 / 0.8) 24%,
-    rgb(247 205 160 / 0) 66%
-  );
-  translate: 0 calc((1 - var(--p)) * 10vh);
-}
-.hills {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 22vh;
+  background: linear-gradient(#eef0ec, rgb(238 240 236 / 0));
 }
 .mist {
   position: absolute;

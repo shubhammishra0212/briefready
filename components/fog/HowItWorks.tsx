@@ -22,7 +22,8 @@ import type { DemoData } from "@/components/home/demoData";
 import { segments, splitReply } from "@/components/v2/text";
 import { StatusIcon } from "@/components/v2/Status";
 import { STEPS } from "./steps";
-import { SunriseHills } from "./Scenery";
+import { Photo } from "./Photo";
+import { PHOTOS } from "./photos";
 import s from "./how.module.css";
 
 type CSSVars = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -133,8 +134,7 @@ export function HowItWorks({ data }: { data: DemoData }) {
     <div ref={scroller} className={s.scroller} data-live={live ? "" : undefined}>
       <div ref={scene} className={s.scene}>
         <div className={s.valley} aria-hidden="true">
-          <div className={s.sun} />
-          <SunriseHills className={s.hills} id="how-hills" />
+          <Photo src={PHOTOS.sunrise} position="40% 60%" />
           <div className={s.mist} />
         </div>
 

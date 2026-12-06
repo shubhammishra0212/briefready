@@ -135,6 +135,8 @@
   padding: 0;
   border: 0;
   background: rgb(247 245 240 / 0.86);
+  /* The bar lets clicks through to the page; the open menu must not. */
+  pointer-events: auto;
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   backdrop-filter: blur(22px) saturate(140%);
   color: var(--ink);

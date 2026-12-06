@@ -1,5 +1,5 @@
 /*
- * Scene 1, "Fog" (design.md §4): the valley at dawn, thick with mist. The
+ * Scene 1, "Fog" (design.md §4): tea hills at dawn, thick with mist. The
  * headline's vague word comes into focus once and then stays still. As you
  * scroll, the stage stays pinned while the mist drifts apart, the hills rise
  * and the glass card comes up out of the mist.
@@ -14,7 +14,8 @@ import { analyse } from "@/engine/analyse";
 import { EXAMPLES } from "@/lib/examples";
 import { HeroCard, type CardItem } from "./HeroCard";
 import { ParallaxFallback } from "./ParallaxFallback";
-import { DawnFar, DawnMid, Grain, Meadow } from "./Scenery";
+import { Photo } from "./Photo";
+import { PHOTOS } from "./photos";
 import { HERO, HERO_MOBILE, travelVars } from "./parallax.config";
 import s from "./hero.module.css";
 
@@ -46,19 +47,14 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
     <section className={s.hero} aria-labelledby="hero-h">
       <div className={s.stage}>
         <div className={s.sky} aria-hidden="true" />
+        <div className={s.layer} aria-hidden="true" {...layer("photo")}>
+          <Photo src={PHOTOS.teaMist} priority position="50% 60%" />
+        </div>
         <div className={s.dawn} aria-hidden="true" {...layer("dawn")} />
-        <div className={s.sun} aria-hidden="true" {...layer("sun")} />
-        <div className={s.layer} {...layer("far")}>
-          <DawnFar className={s.art} />
-        </div>
         <div className={`${s.mist} ${s.mistFar}`} aria-hidden="true" {...layer("mist-far")} />
-        <div className={s.layer} {...layer("mid")}>
-          <DawnMid className={s.art} />
+        <div className={`${s.layer} ${s.grass}`} aria-hidden="true" {...layer("foreground")}>
+          <Photo src={PHOTOS.grass} position="50% 100%" />
         </div>
-        <div className={s.layer} {...layer("foreground")}>
-          <Meadow className={s.art} />
-        </div>
-        <Grain className={s.grain} id="hero-grain" />
         <div className={s.scrim} aria-hidden="true" />
 
         <div className={s.copy} {...layer("copy")}>

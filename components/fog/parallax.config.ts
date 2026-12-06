@@ -20,22 +20,19 @@ export type Travel = {
 export const HERO_RANGE_VH = 70;
 
 export const HERO: Record<string, Travel> = {
+  photo: { ty: -10, s: 1.06 },
   dawn: { o: 0, fromO: 0.6 },
-  sun: { ty: -6, o: 1, fromO: 0.7 },
-  far: { ty: -8 },
   "mist-far": { tx: -14, o: 0.15 },
-  mid: { ty: -16, s: 1.04 },
   "mist-near": { tx: 18, o: 0 },
   copy: { ty: -28, o: 0 },
   card: { ty: 0, fromTy: 22, o: 1, fromO: 0.55 },
-  foreground: { ty: -18, s: 1.06 },
+  foreground: { ty: -4, s: 1.06 },
 };
 
-/** Phones: no pin, three layers, half the travel, over the hero's own height. */
+/** Phones: no pin, the photo and the grass only, half the travel, over the first screen. */
 export const HERO_MOBILE: Record<string, Travel> = {
-  far: { ty: -4 },
-  mid: { ty: -8 },
-  foreground: { ty: -15, s: 1.04 },
+  photo: { ty: -5 },
+  foreground: { ty: -3, s: 1.06 },
 };
 
 /** Inline custom properties for one layer, for the CSS keyframes to read. */

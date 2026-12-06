@@ -7,6 +7,8 @@
 import { analyse } from "@/engine/analyse";
 import { DriftPause } from "./DriftPause";
 import { FogChip } from "./FogChip";
+import { Photo } from "./Photo";
+import { PHOTOS } from "./photos";
 import s from "./sky.module.css";
 
 type Depth = "far" | "mid" | "near";
@@ -43,6 +45,9 @@ function read(phrase: string) {
 export function PhraseSky() {
   return (
     <section className={s.sky} aria-labelledby="sky-h">
+      <div className={s.hills} aria-hidden="true">
+        <Photo src={PHOTOS.fogHills} position="50% 70%" />
+      </div>
       <div className={s.copy}>
         <p className={s.eyebrow}>Phrases written by us · questions from BriefReady</p>
         <h2 id="sky-h" className={`display ${s.h2}`}>

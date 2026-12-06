@@ -418,7 +418,7 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
           </p>
         </div>
         <div className={s.deskPhoto} aria-hidden="true" data-reveal="frame" data-drift="-6 6 1.15">
-          <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="62% 50%" />
+          <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="58% 40%" />
         </div>
       </div>
       <TornEdge className={s.tornBottom} seed={9} />

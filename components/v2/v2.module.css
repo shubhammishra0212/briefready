@@ -90,23 +90,27 @@
   font-optical-sizing: auto;
 }
 
+/* Headings: one grotesk, all caps, medium weight, tight; letters focus in (FocusText). */
 .h2 {
   margin: 0;
   font-family: var(--font-display-v2), var(--font-sans-face), sans-serif;
-  font-size: clamp(40px, 5.2vw, 88px);
-  font-weight: 650;
-  line-height: 0.96;
-  letter-spacing: -0.042em;
+  font-size: clamp(36px, 4.6vw, 80px);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
   text-wrap: balance;
+  color: var(--k);
 }
 
 .h3 {
   margin: 0;
   font-family: var(--font-display-v2), var(--font-sans-face), sans-serif;
-  font-size: clamp(28px, 2.5vw, 40px);
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 2.1vw, 34px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
 }
 
 .lede {
@@ -494,68 +498,12 @@
   margin-block: -0.09em;
 }
 
-/*
- * One gradient across split, transformed pieces ([data-g], measured by
- * GradText). A second layer on top holds each line's original solid colour
- * (--pre: ink, accent on the vague line) behind an accent edge; sliding it
- * right (--v2sw) wipes the solid type into the continuous gradient.
- */
-@property --v2sw {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.5;
-}
-.gradRoot {
-  position: relative;
-  display: block;
-  --pre: var(--k);
-}
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .gradRoot[data-grad-on] [data-g] {
-    background-image:
-      linear-gradient(
-        104deg,
-        transparent 0 29.3%,
-        var(--acc) 31.7%,
-        var(--acc) 32.7%,
-        var(--pre) 34.7%,
-        var(--pre) 100%
-      ),
-      var(--grad);
-    background-size:
-      calc(var(--gw) * 3) var(--gh),
-      var(--gw) var(--gh);
-    background-position:
-      calc(var(--gx) + var(--v2sw) * var(--gw)) var(--gy),
-      var(--gx) var(--gy);
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
-}
-.l2 {
-  --pre: var(--accd);
-}
 @media (prefers-reduced-motion: no-preference) {
-  /* Plays once, when the letters have landed; rests on the gradient. */
-  .h1vis[data-grad-on] {
-    animation: v2sweep 1.9s cubic-bezier(0.6, 0, 0.3, 1) 1.05s both;
-  }
   /* The 12 columns draw down first: the grid is built, then filled. */
   .gridlines span {
     transform-origin: top;
     animation: v2col 1.2s cubic-bezier(0.6, 0, 0.15, 1) both;
     animation-delay: calc(var(--i, 0) * 45ms);
-  }
-}
-@keyframes v2sweep {
-  from {
-    --v2sw: -1.6;
-  }
-  to {
-    --v2sw: 0.5;
   }
 }
 @keyframes v2col {
@@ -565,8 +513,7 @@
 }
 @media (forced-colors: active) {
   .gt,
-  .mqVague,
-  .gradRoot [data-g] {
+  .mqVague {
     background: none !important;
     -webkit-text-fill-color: CanvasText !important;
     color: CanvasText !important;
@@ -1353,11 +1300,14 @@
 }
 .closeH {
   margin: 0;
-  font-size: clamp(60px, 11.4vw, 200px);
-  font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.058em;
+  font-family: var(--font-display-v2), var(--font-sans-face), sans-serif;
+  font-size: clamp(52px, 10vw, 180px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
   text-wrap: unset;
+  color: var(--k);
 }
 .closeLn {
   display: block;
@@ -1368,7 +1318,7 @@
 /* The one accent word stays solid accent inside the gradient line. */
 .closeC .serifWord {
   color: var(--accd);
-  -webkit-text-fill-color: var(--accd);
+  text-transform: none;
 }
 .closeT {
   display: inline-block;

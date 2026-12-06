@@ -4,15 +4,16 @@
  * real vague word from one of our example messages, and the card beside it is
  * the question the engine writes for that word (both computed on the server).
  *
- * Each word: letters rise out of a mask while blurred, snap sharp, get a
- * dashed underline and an Unclear stamp, the gradient drifts through them,
- * the card types the question; then the letters drop away and the next word
- * comes. Pauses off screen, when the tab is hidden, and with the Pause button.
+ * Each word: its letters come into focus in a scattered order, the dashed
+ * underline draws and the Unclear stamp lands, the gradient drifts through
+ * the letters and the card types the question; then the letters blur away in
+ * scattered order and the next word comes. Pauses off screen, when the tab is hidden, and with the Pause button.
  * With reduced motion it shows the first word and its question, still.
  */
 import { Pause, Play, Waves } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { FocusLetters } from "./FocusText";
 import s from "./hero.module.css";
 
 export type CycleItem = { word: string; question: string; source: string };
@@ -23,6 +24,11 @@ const HOLD = 4200; // ms a word stays (from its arrival)
 const OUT = 520; // ms for the letters to drop away
 const TYPE_START = 1050; // ms after arrival the question starts typing
 const TYPE_STEP = 16; // ms per character
+
+/* A fixed scattered order for the quoted word's letters to come into focus. */
+const SCATTER = [
+  0.42, 0.05, 0.71, 0.28, 0.93, 0.15, 0.6, 0.36, 0.84, 0.21, 0.55, 0.02, 0.77, 0.47, 0.9, 0.11,
+];
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -117,10 +123,8 @@ export function HeroCycle({ items }: { items: CycleItem[] }) {
         <span className="sr-only">
           Your client said &ldquo;{items[0].word}&rdquo;. Know what they meant before you quote.
         </span>
-        <span aria-hidden="true" className={s.lead}>
-          <span className={s.mask}>
-            <span className={s.leadIn}>Your client said</span>
-          </span>
+        <span className={s.lead}>
+          <FocusLetters text="Your client said" mode="load" delay={0.1} spread={0.6} />
         </span>
         <span aria-hidden="true" className={s.wordLine}>
           <span
@@ -135,7 +139,7 @@ export function HeroCycle({ items }: { items: CycleItem[] }) {
                     key={n}
                     data-ch=""
                     className={s.ch}
-                    style={{ "--n": n, "--ln": letters.length } as CSSVars}
+                    style={{ "--n": n, "--r": SCATTER[n % SCATTER.length] } as CSSVars}
                   >
                     {c === " " ? " " : c}
                   </span>
@@ -151,15 +155,14 @@ export function HeroCycle({ items }: { items: CycleItem[] }) {
         </span>
       </h1>
       <p aria-hidden="true" className={s.tail}>
-        <span className={s.mask}>
-          <span className={s.tailIn}>
-            Know what they <em className={s.meant}>meant</em>
-          </span>
+        <span className={s.tail1}>
+          <FocusLetters text="Know what they" mode="load" delay={1.2} spread={0.6} />{" "}
+          <em className={s.meant}>
+            <FocusLetters text="meant" mode="load" delay={1.5} spread={0.4} />
+          </em>
         </span>
-        <span className={s.mask}>
-          <span className={s.tailIn} style={{ "--d": "0.08s" } as CSSVars}>
-            before you quote.
-          </span>
+        <span className={s.tail2}>
+          <FocusLetters text="before you quote." mode="load" delay={1.4} spread={0.6} />
         </span>
       </p>
 

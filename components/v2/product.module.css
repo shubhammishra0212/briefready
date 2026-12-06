@@ -86,10 +86,11 @@
 .title {
   margin: 0;
   font-family: var(--font-display-v2), var(--font-sans-face), sans-serif;
-  font-size: clamp(26px, 2.5vw, 40px);
-  font-weight: 700;
-  line-height: 1.05;
+  font-size: clamp(26px, 2.4vw, 38px);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: -0.03em;
+  text-transform: uppercase;
   color: var(--ink);
 }
 .line {

@@ -1,0 +1,44 @@
+/*
+ * Letters coming into focus (FocusText). Blur, a touch of paleness and a small
+ * lift; the letter is always there, so the text reads even if motion stalls.
+ */
+
+.text {
+  display: inline;
+}
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load .ch {
+    animation: focusIn 900ms cubic-bezier(0.2, 0.7, 0.15, 1) both;
+    animation-delay: calc(var(--base, 0s) + var(--r, 0) * var(--spread, 0.7s));
+  }
+  @supports (animation-timeline: view()) {
+    .scroll .ch {
+      animation: focusIn linear both;
+      animation-timeline: view();
+      /* Each letter finds focus at its own point while the heading scrolls in. */
+      animation-range: entry calc(var(--r, 0) * 60%) cover calc(22% + var(--r, 0) * 20%);
+    }
+  }
+}
+
+@keyframes focusIn {
+  from {
+    filter: blur(0.3em);
+    color: color-mix(in oklab, currentColor 28%, transparent);
+    transform: translateY(0.08em) scale(1.06);
+  }
+}
+
+@media (forced-colors: active) {
+  .ch {
+    animation: none !important;
+  }
+}

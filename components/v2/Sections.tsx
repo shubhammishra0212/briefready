@@ -9,8 +9,8 @@ import Link from "next/link";
 import { GoogleButton } from "@/components/site/GoogleButton";
 import { Wordmark } from "@/components/site/Wordmark";
 import { FadeWordmark } from "@/components/v/FadeWordmark";
-import { GradText } from "./GradText";
 import { Status } from "./Status";
+import { FocusHeading, FocusLetters } from "./FocusText";
 import s from "./v2.module.css";
 
 export function Header({ signedIn }: { signedIn: boolean }) {
@@ -46,8 +46,8 @@ export function SectionHead({
         {n}
       </span>
       <div className={`${s.headText} col-span-full lg:col-start-6 lg:col-end-13`}>
-        <h2 id={id} className={`${s.h2} grad-type`}>
-          {title}
+        <h2 id={id} className={s.h2}>
+          <FocusHeading text={title} />
         </h2>
         {children ? <p className={s.lede}>{children}</p> : null}
       </div>
@@ -113,7 +113,9 @@ export function Marks() {
     <ol className={s.wrap}>
       <li className={`${s.g} ${s.markRow}`}>
         <div className={`${s.markText} col-span-full lg:col-start-1 lg:col-end-6`}>
-          <h3 className={s.h3}>The clipping</h3>
+          <h3 className={s.h3}>
+            <FocusHeading text="The clipping" />
+          </h3>
           <p>The client said it. Code found the exact words in the message and checked them.</p>
           <Status label="confirmed" />
         </div>
@@ -130,7 +132,9 @@ export function Marks() {
       </li>
       <li className={`${s.g} ${s.markRow}`}>
         <div className={`${s.markText} col-span-full lg:col-start-1 lg:col-end-6`}>
-          <h3 className={s.h3}>The black bar</h3>
+          <h3 className={s.h3}>
+            <FocusHeading text="The black bar" />
+          </h3>
           <p>Nobody said it. There is nothing to quote, so nothing is made up to fill the space.</p>
           <Status label="missing" />
         </div>
@@ -144,7 +148,9 @@ export function Marks() {
       </li>
       <li className={`${s.g} ${s.markRow}`}>
         <div className={`${s.markText} col-span-full lg:col-start-1 lg:col-end-6`}>
-          <h3 className={s.h3}>The blurred word</h3>
+          <h3 className={s.h3}>
+            <FocusHeading text="The blurred word" />
+          </h3>
           <p>
             The client wrote something vague. It blurs, sharpens when you hover or focus it, and
             becomes a question.
@@ -160,7 +166,9 @@ export function Marks() {
       </li>
       <li className={`${s.g} ${s.markRow}`}>
         <div className={`${s.markText} col-span-full lg:col-start-1 lg:col-end-6`}>
-          <h3 className={s.h3}>The handwriting</h3>
+          <h3 className={s.h3}>
+            <FocusHeading text="The handwriting" />
+          </h3>
           <p>
             Your own proposal, in blue ink. It can never pass as the client&rsquo;s words, and it is
             copied as &ldquo;proposed, please confirm&rdquo;.
@@ -219,7 +227,9 @@ export function Plans({ signedIn, freeReviews }: { signedIn: boolean; freeReview
   return (
     <div className={`${s.wrap} ${s.g} ${s.plans}`}>
       <div className={`${s.plan} col-span-full lg:col-start-1 lg:col-end-7`}>
-        <h3 className={s.h3}>Without an account</h3>
+        <h3 className={s.h3}>
+          <FocusHeading text="Without an account" />
+        </h3>
         <p className={s.planBig}>
           <span className={`${s.planFig} ${s.gt}`}>{freeReviews}</span>
           <span className={s.planUnit}>free reviews</span>
@@ -235,7 +245,9 @@ export function Plans({ signedIn, freeReviews }: { signedIn: boolean; freeReview
         </Link>
       </div>
       <div className={`${s.plan} ${s.planRight} col-span-full lg:col-start-7 lg:col-end-13`}>
-        <h3 className={s.h3}>Signed in with Google, free</h3>
+        <h3 className={s.h3}>
+          <FocusHeading text="Signed in with Google, free" />
+        </h3>
         <p className={s.planBig}>
           <span className={`${s.planFig} ${s.gt}`}>Unlimited</span>
           <span className={s.planUnit}>reviews</span>
@@ -299,23 +311,19 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
   return (
     <section className={`${s.wrap} ${s.closing}`} aria-labelledby="v2-close">
       <h2 id="v2-close" className={s.closeH}>
-        <GradText className={s.gradRoot}>
-          <span className={`${s.closeLn} ${s.closeA}`}>
-            <span data-g="" className={s.closeT}>
-              New client
-            </span>
+        <span className="sr-only">New client message? Paste it first.</span>
+        <span className={`${s.closeLn} ${s.closeA}`}>
+          <FocusLetters text="New client" />
+        </span>
+        <span className={`${s.closeLn} ${s.closeB}`}>
+          <FocusLetters text="message?" />
+        </span>
+        <span className={`${s.closeLn} ${s.closeC}`}>
+          <FocusLetters text="Paste it" />{" "}
+          <span className={s.serifWord}>
+            <FocusLetters text="first." />
           </span>
-          <span className={`${s.closeLn} ${s.closeB}`}>
-            <span data-g="" className={s.closeT}>
-              message?
-            </span>
-          </span>
-          <span className={`${s.closeLn} ${s.closeC}`}>
-            <span data-g="" className={s.closeT}>
-              Paste it <span className={s.serifWord}>first.</span>
-            </span>
-          </span>
-        </GradText>
+        </span>
       </h2>
       <div className={`${s.g} ${s.closeFoot}`}>
         <div className={`${s.ctaRow} col-span-full lg:col-start-1 lg:col-end-8`}>

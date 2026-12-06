@@ -22,7 +22,7 @@ export function Photo({
       sizes={sizes}
       priority={priority}
       placeholder={src.blurDataURL ? "blur" : "empty"}
-      quality={70}
+      quality={82}
       className={className}
       style={{ objectFit: "cover", objectPosition: position }}
     />

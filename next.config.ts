@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Home page photos: AVIF first, WebP fallback, served from this site.
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [75, 82] },
   turbopack: {
     rules: {
       "*.css": {

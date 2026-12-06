@@ -229,7 +229,7 @@ export function PromiseTrail() {
     <section className={s.trail} aria-labelledby="promises-h">
       <div className={`${s.wrap} ${s.trailGrid}`}>
         <div className={s.cairnPhoto} aria-hidden="true" data-reveal="frame" data-drift="-8 8 1.2">
-          <Photo src={PHOTOS.cairn} sizes="(min-width: 1024px) 420px, 100vw" position="30% 50%" />
+          <Photo src={PHOTOS.cairn} sizes="(min-width: 1024px) 420px, 100vw" position="28% 55%" />
         </div>
         <div>
           <SceneHead eyebrow="04 · Why you can trust it" id="promises-h">
@@ -418,7 +418,7 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
           </p>
         </div>
         <div className={s.deskPhoto} aria-hidden="true" data-reveal="frame" data-drift="-6 6 1.15">
-          <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="35% 50%" />
+          <Photo src={PHOTOS.desk} sizes="(min-width: 900px) 460px, 100vw" position="62% 50%" />
         </div>
       </div>
       <TornEdge className={s.tornBottom} seed={9} />
@@ -441,7 +441,7 @@ export function GoldenFooter() {
           <Link href="/app">Open the app</Link>
         </nav>
         <p className={s.footNote}>
-          Built by Team Parakh for CodeCrafters India 2026. Photography: Freepik.
+          Built by Team Parakh for CodeCrafters India 2026. Photography: Magnific.
         </p>
       </div>
     </footer>

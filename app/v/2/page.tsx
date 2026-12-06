@@ -12,7 +12,7 @@ import { getSession } from "@/lib/server/session";
 import { FREE_REVIEWS } from "@/lib/trial";
 import { Hero } from "@/components/v2/Hero";
 import { Readout } from "@/components/v2/Readout";
-import { Steps } from "@/components/v2/Steps";
+import { ProductScroll } from "@/components/v2/ProductScroll";
 import {
   Closing,
   Footer,
@@ -25,6 +25,7 @@ import {
   SectionHead,
 } from "@/components/v2/Sections";
 import s from "@/components/v2/v2.module.css";
+import { displayFace } from "@/components/v2/fonts";
 
 export const metadata: Metadata = {
   title: "BriefReady — know what your client actually asked for",
@@ -48,7 +49,7 @@ export default async function SwissKinetic() {
     .map((i) => i.evidence!.quote);
 
   return (
-    <div className={s.root}>
+    <div className={`${s.root} ${displayFace.variable}`}>
       <div className={s.gridlines} aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
           <span key={i} style={{ "--i": i } as React.CSSProperties} />
@@ -57,15 +58,15 @@ export default async function SwissKinetic() {
       <Header signedIn={signedIn} />
       <main>
         <Hero signedIn={signedIn} freeReviews={FREE_REVIEWS} />
-        <Marquee />
-
         <section id="how-it-works" className={s.section} aria-labelledby="v2-how">
-          <SectionHead n="01" id="v2-how" title="Four steps. About a minute.">
-            Nothing to install, nothing to learn first. Scroll through the example, written by us,
-            exactly as BriefReady reads it.
+          <SectionHead n="01" id="v2-how" title="Five steps. About a minute.">
+            Nothing to install, nothing to learn first. Keep scrolling and watch BriefReady read the
+            example message, written by us, exactly as it reads yours.
           </SectionHead>
-          <Steps data={data} />
+          <ProductScroll data={data} />
         </section>
+
+        <Marquee />
 
         <section className={s.section} aria-labelledby="v2-marks">
           <SectionHead n="02" id="v2-marks" title="Four marks. No legend needed.">

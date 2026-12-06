@@ -1,8 +1,8 @@
 "use client";
 /*
  * Step 1 of 3: paste the client's message. One sheet, one action.
- * The steps rail says where you are; the examples (written by us) type
- * themselves into the sheet so it's clear where they went.
+ * The examples (written by us) type themselves into the sheet so it's clear
+ * where they went.
  */
 import { ArrowRight, CalendarPlus, LockKeyhole, MessageSquareText } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -11,7 +11,6 @@ import { EXAMPLES } from "@/lib/examples";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { FocusLetters } from "../v2/FocusText";
 import s from "./paste.module.css";
-import { Steps } from "./Steps";
 
 type Props = {
   text: string;
@@ -94,8 +93,6 @@ export function PasteScreen({
 
   return (
     <main className={s.main}>
-      <Steps current={0} layout="rail" className={s.rail} />
-
       <div className={s.body}>
         <h1 className={`display ${s.h1}`}>
           <span className="sr-only">Paste your client&rsquo;s message</span>

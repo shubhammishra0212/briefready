@@ -7,38 +7,15 @@
 
 .main {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1000px;
   margin-inline: auto;
   padding: clamp(28px, 5vw, 64px) clamp(16px, 3vw, 40px) 72px;
-}
-@media (min-width: 1024px) {
-  .main {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(16px, 1.6vw, 28px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .rail {
-    grid-column: 1 / 4;
-    align-self: start;
-    position: sticky;
-    top: 24px;
-    margin-top: 10px;
-  }
 }
 
 /* ---------- Heading ---------- */
 
 .body {
   min-width: 0;
-}
-@media (min-width: 1024px) {
-  .body {
-    grid-column: 4 / -1;
-    padding-left: clamp(0px, 2vw, 32px);
-  }
 }
 .h1 {
   margin: 0;

@@ -1,9 +1,17 @@
 "use client";
-import { CalendarPlus } from "lucide-react";
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+/*
+ * Step 1 of 3: paste the client's message. One sheet, one action.
+ * The steps rail says where you are; the examples (written by us) type
+ * themselves into the sheet so it's clear where they went.
+ */
+import { ArrowRight, CalendarPlus, LockKeyhole, MessageSquareText } from "lucide-react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { MAX_CHARS } from "@/engine/analyse";
 import { EXAMPLES } from "@/lib/examples";
-import { Button } from "../ui/Button";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { FocusLetters } from "../v2/FocusText";
+import s from "./paste.module.css";
+import { Steps } from "./Steps";
 
 type Props = {
   text: string;
@@ -23,6 +31,8 @@ const useIsMac = () => useSyncExternalStore(noSubscribe, onMac, () => false);
 
 const wordCount = (s: string) => (s.trim().match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
+const TYPE_MS = 700; // an example takes this long to type itself in
+
 export function PasteScreen({
   text,
   receivedOn,
@@ -33,137 +43,192 @@ export function PasteScreen({
   aiNote,
 }: Props) {
   const [showDate, setShowDate] = useState(Boolean(receivedOn));
+  const [filling, setFilling] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
-  const ids = { help: useId(), count: useId(), date: useId(), err: useId() };
+  const raf = useRef(0);
+  const t0 = useRef(-1);
+  const ids = { help: useId(), count: useId(), date: useId(), err: useId(), ex: useId() };
   const words = wordCount(text);
   const over = text.length > MAX_CHARS;
-  const ready = words >= 3 && !over;
+  const ready = words >= 3 && !over && !filling;
   const isMac = useIsMac();
+  const motionOk = useMediaQuery("(prefers-reduced-motion: no-preference)", false);
+
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  const focusEnd = () => {
+    const el = area.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  };
+
+  /** Put an example in the sheet: typed in word by word, or at once with reduced motion. */
+  const putExample = (full: string) => {
+    cancelAnimationFrame(raf.current);
+    if (!motionOk) {
+      onText(full);
+      requestAnimationFrame(focusEnd);
+      return;
+    }
+    setFilling(true);
+    t0.current = -1;
+    const step = (now: number) => {
+      if (t0.current < 0) t0.current = now;
+      const k = Math.min(1, (now - t0.current) / TYPE_MS);
+      // Whole words only, so a half word never flashes up.
+      let n = Math.round(k * full.length);
+      if (k < 1) {
+        const space = full.indexOf(" ", n);
+        n = space === -1 ? full.length : space;
+      }
+      onText(full.slice(0, n));
+      if (k < 1) raf.current = requestAnimationFrame(step);
+      else {
+        setFilling(false);
+        requestAnimationFrame(focusEnd);
+      }
+    };
+    raf.current = requestAnimationFrame(step);
+  };
 
   return (
-    <main className="mx-auto max-w-[760px] px-4 pt-10 pb-16 sm:px-6 sm:pt-16">
-      <h1 className="display text-[34px] sm:text-[44px]">Paste your client&rsquo;s message</h1>
-      <p id={ids.help} className="mt-3 text-[17px] leading-relaxed text-muted">
-        We&rsquo;ll show what they actually said, what&rsquo;s unclear and what to ask. Nothing is
-        saved.
-      </p>
+    <main className={s.main}>
+      <Steps current={0} layout="rail" className={s.rail} />
 
-      <form
-        className="mt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (ready) onReview();
-        }}
-      >
-        <label htmlFor="message" className="sr-only">
-          Your client&rsquo;s message
-        </label>
-        <textarea
-          id="message"
-          ref={area}
-          value={text}
-          onChange={(e) => onText(e.target.value)}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && ready) {
-              e.preventDefault();
-              onReview();
-            }
+      <div className={s.body}>
+        <h1 className={`display ${s.h1}`}>
+          <span className="sr-only">Paste your client&rsquo;s message</span>
+          <FocusLetters text="Paste your client’s message" mode="load" delay={0.05} spread={0.5} />
+        </h1>
+        <p id={ids.help} className={s.lede}>
+          We&rsquo;ll show what they actually said, what&rsquo;s unclear and what to ask. Nothing is
+          saved.
+        </p>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ready) onReview();
           }}
-          rows={9}
-          spellCheck={false}
-          autoFocus
-          aria-describedby={`${ids.help} ${over ? ids.err : ""} ${ids.count}`}
-          aria-invalid={over || undefined}
-          placeholder={"e.g. hi bro need website for my shop, modern type, need it jaldi"}
-          className="paste-box block w-full resize-y rounded-xl border border-line-strong bg-surface px-5 py-4 font-serif text-[18px] leading-relaxed shadow-[0_1px_0_rgba(23,22,15,0.04)] placeholder:font-sans placeholder:text-[16px] placeholder:text-muted focus:border-ink focus:outline-none"
-        />
-        <div className="mt-1 flex min-h-6 justify-end text-[14px] text-muted" id={ids.count}>
-          {text.length > MAX_CHARS * 0.8 ? (
-            <span className={over ? "font-semibold text-danger" : ""}>
-              {text.length.toLocaleString("en-IN")} / {MAX_CHARS.toLocaleString("en-IN")} characters
-            </span>
-          ) : null}
-        </div>
-        {over ? (
-          <p id={ids.err} className="text-[15px] font-semibold text-danger">
-            That&rsquo;s longer than one request. Paste just the client&rsquo;s message (up to 8,000
-            characters).
-          </p>
-        ) : null}
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[15px] text-muted">Try an example:</span>
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              onClick={() => {
-                onText(ex.text);
-                area.current?.focus();
-              }}
-              className="min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-[15px] hover:bg-paper"
-            >
-              {ex.label}
-            </button>
-          ))}
-          <span className="text-[14px] text-muted">(examples written by us)</span>
-        </div>
-
-        <div className="mt-4">
-          {showDate ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor={ids.date} className="text-[15px]">
-                Date you got the message
+        >
+          <div className={`${s.sheet} ${filling ? s.filling : ""}`}>
+            <div className={s.sheetHead}>
+              <label htmlFor="message" className={s.sheetLabel}>
+                <MessageSquareText size={18} strokeWidth={2.25} aria-hidden="true" />
+                Client&rsquo;s message
               </label>
-              <input
-                id={ids.date}
-                type="date"
-                value={receivedOn}
-                onChange={(e) => onReceivedOn(e.target.value)}
-                className="min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-[15px]"
-              />
-              <span className="text-[14px] text-muted">
-                Helps with &ldquo;next Friday&rdquo; or &ldquo;kal&rdquo;.
+              <span id={ids.count} className={`${s.count} ${over ? s.over : ""}`}>
+                {text.length > MAX_CHARS * 0.8
+                  ? `${text.length.toLocaleString("en-IN")} / ${MAX_CHARS.toLocaleString("en-IN")} characters`
+                  : `${words} ${words === 1 ? "word" : "words"}`}
               </span>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowDate(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-[15px] text-ink underline-offset-4 hover:underline"
-            >
-              <CalendarPlus size={17} aria-hidden="true" />
-              Add the date you got it
-              <span className="hidden text-muted sm:inline">
-                (helps with &ldquo;next Friday&rdquo;)
-              </span>
-            </button>
-          )}
-        </div>
-
-        <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-[14px] text-muted">{aiNote}</div>
-          <div className="flex items-center gap-3 self-end">
-            <span className="hidden text-[14px] text-muted sm:inline" aria-hidden="true">
-              {isMac ? "⌘" : "Ctrl"} + Enter
-            </span>
-            <Button
-              variant="primary"
-              type="submit"
-              disabled={!ready || busy}
-              aria-busy={busy}
-              className="px-6"
-            >
-              {busy ? "Reading the message…" : "Review message"}
-            </Button>
+            <textarea
+              id="message"
+              ref={area}
+              value={text}
+              onChange={(e) => {
+                cancelAnimationFrame(raf.current);
+                setFilling(false);
+                onText(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && ready) {
+                  e.preventDefault();
+                  onReview();
+                }
+              }}
+              rows={6}
+              spellCheck={false}
+              autoFocus
+              aria-describedby={`${ids.help} ${over ? ids.err : ""} ${ids.count}`}
+              aria-invalid={over || undefined}
+              placeholder="e.g. hi bro need website for my shop, modern type, need it jaldi"
+              className={s.area}
+            />
+            <div className={s.sheetFoot}>
+              {showDate ? (
+                <div className={s.dateRow}>
+                  <label htmlFor={ids.date}>Date you got the message</label>
+                  <input
+                    id={ids.date}
+                    type="date"
+                    value={receivedOn}
+                    onChange={(e) => onReceivedOn(e.target.value)}
+                    className={s.dateInput}
+                  />
+                  <span className={s.dateHint}>
+                    Helps with &ldquo;next Friday&rdquo; or &ldquo;kal&rdquo;.
+                  </span>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setShowDate(true)} className={s.dateBtn}>
+                  <CalendarPlus size={18} strokeWidth={2.25} aria-hidden="true" />
+                  Add the date you got it
+                  <span className={`${s.dateHint} hidden sm:inline`}>
+                    (helps with &ldquo;next Friday&rdquo;)
+                  </span>
+                </button>
+              )}
+              <div className={s.go}>
+                <span className={s.kbd} aria-hidden="true">
+                  {isMac ? "⌘" : "Ctrl"} + Enter
+                </span>
+                <button
+                  type="submit"
+                  className={s.review}
+                  disabled={!ready || busy}
+                  aria-busy={busy}
+                >
+                  {busy ? "Reading the message…" : "Review message"}
+                  <ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-        {!ready && !over && text.trim().length > 0 ? (
-          <p className="mt-2 text-right text-[14px] text-muted">
-            Paste a few more words to review.
+          {over ? (
+            <p id={ids.err} className={s.error}>
+              That&rsquo;s longer than one request. Paste just the client&rsquo;s message (up to
+              8,000 characters).
+            </p>
+          ) : null}
+
+          {!ready && !over && !filling && text.trim().length > 0 ? (
+            <p className={s.hint}>Paste a few more words to review.</p>
+          ) : null}
+          <p className={s.note}>
+            <LockKeyhole size={17} strokeWidth={2.25} aria-hidden="true" />
+            <span>{aiNote}</span>
           </p>
-        ) : null}
-      </form>
+          <section className={s.examples} aria-labelledby={ids.ex}>
+            <p className={s.exHead}>
+              <strong id={ids.ex}>No message to hand? Try an example.</strong>
+              <span>Examples written by us</span>
+            </p>
+            <ul className={s.exList}>
+              {EXAMPLES.map((ex, i) => (
+                <li key={ex.label}>
+                  <button
+                    type="button"
+                    className={s.ex}
+                    aria-pressed={text === ex.text}
+                    onClick={() => putExample(ex.text)}
+                  >
+                    <span className={s.exKey} aria-hidden="true">
+                      {"ABC"[i]}
+                    </span>
+                    <span className={s.exLabel}>{ex.label}</span>
+                    <span className={s.exPreview} aria-hidden="true">
+                      {ex.text}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </form>
+      </div>
     </main>
   );
 }

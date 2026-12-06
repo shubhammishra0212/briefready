@@ -1,0 +1,377 @@
+/*
+ * The paste screen, in the home page's Swiss language: a 12-column grid,
+ * capitals for the heading, one sheet with a hard ink edge, square corners.
+ * Motion only where it explains something: the heading comes into focus, the
+ * sheet settles, an example message types itself in.
+ */
+
+.main {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 64px) clamp(16px, 3vw, 40px) 72px;
+}
+@media (min-width: 1024px) {
+  .main {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(16px, 1.6vw, 28px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    grid-column: 1 / 4;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    margin-top: 10px;
+  }
+}
+
+/* ---------- Heading ---------- */
+
+.body {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .body {
+    grid-column: 4 / -1;
+    padding-left: clamp(0px, 2vw, 32px);
+  }
+}
+.h1 {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 76px);
+}
+.lede {
+  max-width: 620px;
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- The sheet ---------- */
+
+.sheet {
+  margin-top: 24px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 10px 10px 0 color-mix(in oklab, var(--accent) 26%, transparent);
+  transition: box-shadow 220ms ease;
+}
+.sheet:focus-within {
+  box-shadow: 10px 10px 0 color-mix(in oklab, var(--accent) 48%, transparent);
+}
+@media (max-width: 1023px) {
+  .sheet {
+    margin-right: 10px;
+  }
+}
+.sheetHead,
+.sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.sheetHead {
+  border-bottom: 1px solid var(--line);
+}
+.sheetFoot {
+  border-top: 1px solid var(--line);
+  min-height: 56px;
+  padding: 10px 10px 10px 18px;
+}
+.sheetLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.count {
+  font-variant-numeric: tabular-nums;
+}
+.over {
+  font-weight: 700;
+  color: var(--danger);
+}
+.area {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 18px 18px 20px;
+  border: 0;
+  resize: vertical;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.area::placeholder {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  color: var(--muted);
+}
+.area:focus,
+.area:focus-visible {
+  outline: none;
+}
+@media (max-width: 639px) {
+  .area {
+    min-height: 150px;
+    font-size: 18px;
+  }
+}
+
+/* Date of the message, inside the sheet's foot. */
+.dateBtn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-left: -6px;
+  padding: 0 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.dateBtn:hover {
+  text-decoration: underline;
+}
+.dateHint {
+  font-weight: 500;
+  color: var(--muted);
+}
+.dateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--ink);
+}
+.dateInput {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* ---------- Examples ---------- */
+
+.examples {
+  margin-top: 28px;
+}
+.exHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.exHead strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+.exList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .exList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ex {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ex:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  translate: 0 -2px;
+}
+.ex[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.exKey {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accd);
+}
+.exLabel {
+  font-weight: 650;
+  color: var(--ink);
+}
+.exPreview {
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Action (in the sheet's foot) ---------- */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+.go {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+@media (min-width: 640px) {
+  .go {
+    flex: none;
+    margin-left: auto;
+    padding-bottom: 0;
+  }
+}
+.kbd {
+  display: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .kbd {
+    display: inline;
+  }
+}
+.review {
+  display: inline-flex;
+  flex: 1;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 24px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+@media (min-width: 640px) {
+  .review {
+    flex: none;
+  }
+}
+.review svg {
+  transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.review:hover:not(:disabled) {
+  background: var(--accd);
+  border-color: var(--accd);
+}
+.review:hover:not(:disabled) svg {
+  translate: 4px 0;
+}
+.review:disabled {
+  cursor: not-allowed;
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.hint {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+  text-align: right;
+}
+.error {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--danger);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: sheetIn 800ms cubic-bezier(0.2, 0.85, 0.1, 1) 250ms both;
+  }
+  .note,
+  .examples {
+    animation: rise 700ms cubic-bezier(0.2, 0.85, 0.1, 1) both;
+    animation-delay: 420ms;
+  }
+  .examples {
+    animation-delay: 500ms;
+  }
+  /* The new text lands with a short flash of the accent edge. */
+  .filling {
+    box-shadow: 10px 10px 0 var(--accent);
+  }
+}
+/* Present from the first frame, never invisible: only position moves. */
+@keyframes sheetIn {
+  from {
+    transform: translateY(28px) rotate(0.6deg);
+    box-shadow: 0 0 0 color-mix(in oklab, var(--accent) 26%, transparent);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}
+
+@media (forced-colors: active) {
+  .sheet {
+    box-shadow: none;
+  }
+}

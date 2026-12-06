@@ -16,7 +16,7 @@ export default async function TryIt() {
   if (await getSession()) redirect("/panel");
   return (
     <AiSettingProvider available={isAiAvailable()}>
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-bg">
         <div className="mx-auto flex h-[64px] max-w-[1240px] items-center gap-3 px-4 sm:px-6">
           <Wordmark />
           <div className="ml-auto flex items-center gap-1 sm:gap-3">

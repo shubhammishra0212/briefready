@@ -21,10 +21,7 @@ export function TrialMeter() {
     >
       <span className="flex gap-1" aria-hidden="true">
         {Array.from({ length: FREE_REVIEWS }, (_, i) => (
-          <span
-            key={i}
-            className={`h-2 w-4 rounded-full ${i < left ? "bg-ink" : "bg-line-strong"}`}
-          />
+          <span key={i} className={`h-1 w-[18px] ${i < left ? "bg-ink" : "bg-line-strong"}`} />
         ))}
       </span>
       <span>

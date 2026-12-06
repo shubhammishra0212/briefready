@@ -1,0 +1,79 @@
+/*
+ * Paste → Review → Copy. "rail": a vertical column beside the paste sheet on
+ * wide screens. "bar": always one row (the review screen).
+ */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  border-top: 2px solid var(--line-strong);
+  padding-top: 10px;
+  color: var(--muted);
+}
+.step[aria-current="step"] {
+  border-top-color: var(--ink);
+  color: var(--ink);
+}
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.stepNum {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.step[aria-current="step"] .stepNum {
+  color: var(--accd);
+}
+.stepText {
+  display: none;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+@media (min-width: 1024px) {
+  .rail {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin: 0;
+  }
+  .rail .step {
+    padding-top: 12px;
+  }
+  .rail .stepHead {
+    font-size: 22px;
+  }
+  .rail .stepText {
+    display: block;
+  }
+}
+
+.done .stepNum {
+  color: var(--ok);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step {
+    animation: stepIn 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  }
+}
+/* Present from the first frame: only the rule and position move. */
+@keyframes stepIn {
+  from {
+    border-top-color: transparent;
+    transform: translateY(8px);
+  }
+}

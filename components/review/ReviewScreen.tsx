@@ -1,5 +1,5 @@
 "use client";
-import { Check, CircleHelp, Waves, X } from "lucide-react";
+import { Check, CircleHelp, MessageSquareText, Waves, X } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useMemo, useState } from "react";
 import {
@@ -23,6 +23,7 @@ import { OriginalPane } from "./OriginalPane";
 import { QuestionsTab } from "./QuestionsTab";
 import { SourceSheet } from "./SourceSheet";
 import { useQuestionList } from "./useQuestionList";
+import { Steps } from "../paste/Steps";
 
 type Props = {
   review: Review;
@@ -134,7 +135,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
 
   const summaryLine = (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
-      <h1 className="display text-[30px] sm:text-[36px]">Review</h1>
+      <h1 className="display text-[38px] sm:text-[52px]">Review</h1>
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold" aria-live="polite">
         <span className="sr-only">Readiness: </span>
         <span className="inline-flex items-center gap-1.5 text-ok">
@@ -231,16 +232,22 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
     <main
       className={`mx-auto max-w-[1240px] px-4 pt-6 pb-32 sm:px-6 lg:pt-8 ${plain ? "plain" : ""}`}
     >
+      <Steps current={1} className="mb-6 lg:mb-8" />
       {desktop ? (
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
           <section aria-labelledby="orig-h" className="sticky top-4 self-start">
-            <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-xl border border-line bg-surface p-5">
-              <h2 id="orig-h" className="mb-3 text-[15px] font-semibold text-muted">
-                Client&rsquo;s message <span className="font-medium">(read-only)</span>
+            <div className="sheet-in mr-2.5 max-h-[calc(100dvh-220px)] overflow-auto border-2 border-ink bg-surface shadow-[10px_10px_0_color-mix(in_oklab,var(--accent)_26%,transparent)]">
+              <h2
+                id="orig-h"
+                className="flex items-center gap-2 border-b border-line px-5 py-2.5 text-[15px] font-semibold text-ink"
+              >
+                <MessageSquareText size={18} strokeWidth={2.25} aria-hidden="true" />
+                Client&rsquo;s message
+                <span className="font-medium text-muted">(read-only)</span>
               </h2>
-              {original}
+              <div className="p-5">{original}</div>
             </div>
-            <div className="mt-3 flex gap-2">{plainToggle}</div>
+            <div className="mt-5 flex gap-2">{plainToggle}</div>
           </section>
           <section aria-label="Brief" className="min-w-0 space-y-4">
             {bannerEls}

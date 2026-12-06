@@ -236,7 +236,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
       {desktop ? (
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
           <section aria-labelledby="orig-h" className="sticky top-4 self-start">
-            <div className="sheet-in mr-2.5 max-h-[calc(100dvh-220px)] overflow-auto border-2 border-ink bg-surface shadow-[10px_10px_0_color-mix(in_oklab,var(--accent)_26%,transparent)]">
+            <div className="sheet-in max-h-[calc(100dvh-220px)] overflow-auto rounded-[28px] border border-line bg-surface shadow-[var(--shadow-float)]">
               <h2
                 id="orig-h"
                 className="flex items-center gap-2 border-b border-line px-5 py-2.5 text-[15px] font-semibold text-ink"

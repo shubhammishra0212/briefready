@@ -4,7 +4,7 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
 
 const SIZES: Record<Size, string> = {
   md: "min-h-11 px-4 text-[15px]",
@@ -48,7 +48,7 @@ export const IconButton = forwardRef<
       type={type}
       aria-label={label}
       title={label}
-      className={`inline-flex size-11 items-center justify-center rounded-lg text-muted hover:bg-paper hover:text-ink disabled:opacity-40 ${className}`}
+      className={`inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-paper hover:text-ink disabled:opacity-40 ${className}`}
       {...rest}
     />
   );

@@ -1,8 +1,8 @@
 /*
- * The paste screen, in the home page's Swiss language: a 12-column grid,
- * capitals for the heading, one sheet with a hard ink edge, square corners.
- * Motion only where it explains something: the heading comes into focus, the
- * sheet settles, an example message types itself in.
+ * The paste screen, in the home page's "fog lifts" language: a serif heading,
+ * one rounded sheet floating on the mist, pill buttons. Motion only where it
+ * explains something: the heading comes into focus, the sheet settles, an
+ * example message types itself in.
  */
 
 .main {
@@ -33,18 +33,20 @@
 
 .sheet {
   margin-top: 24px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 28px;
   background: var(--surface);
-  box-shadow: 10px 10px 0 color-mix(in oklab, var(--accent) 26%, transparent);
-  transition: box-shadow 220ms ease;
+  box-shadow: var(--shadow-float);
+  overflow: clip;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 .sheet:focus-within {
-  box-shadow: 10px 10px 0 color-mix(in oklab, var(--accent) 48%, transparent);
-}
-@media (max-width: 1023px) {
-  .sheet {
-    margin-right: 10px;
-  }
+  border-color: color-mix(in oklab, var(--ink) 45%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--ink) 8%, transparent),
+    var(--shadow-float);
 }
 .sheetHead,
 .sheetFoot {
@@ -53,7 +55,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-  padding: 10px 18px;
+  padding: 12px 22px;
   font-size: 15px;
   color: var(--muted);
 }
@@ -62,8 +64,9 @@
 }
 .sheetFoot {
   border-top: 1px solid var(--line);
-  min-height: 56px;
-  padding: 10px 10px 10px 18px;
+  min-height: 64px;
+  padding: 10px 10px 10px 20px;
+  background: color-mix(in oklab, var(--bg) 55%, var(--surface));
 }
 .sheetLabel {
   display: inline-flex;
@@ -83,13 +86,13 @@
   display: block;
   width: 100%;
   min-height: 168px;
-  padding: 18px 18px 20px;
+  padding: 18px 22px 20px;
   border: 0;
   resize: vertical;
   background: transparent;
   font-family: var(--font-serif);
-  font-size: 20px;
-  line-height: 1.6;
+  font-size: 22px;
+  line-height: 1.5;
   color: var(--ink);
 }
 .area::placeholder {
@@ -136,7 +139,8 @@
 }
 .dateInput {
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
+  border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: var(--bg);
   font-size: 15px;
@@ -180,9 +184,10 @@
   min-height: 44px;
   grid-template-columns: auto 1fr;
   gap: 2px 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.55);
   text-align: left;
   transition:
     border-color 160ms ease,
@@ -197,15 +202,15 @@
 .ex[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--surface);
-  box-shadow: inset 0 -3px 0 var(--accent);
+  box-shadow: var(--shadow-soft);
 }
 .exKey {
   grid-row: span 2;
   font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 26px;
+  font-style: italic;
   line-height: 1;
-  color: var(--accd);
+  color: var(--accent);
 }
 .exLabel {
   font-weight: 650;
@@ -214,8 +219,7 @@
 .exPreview {
   overflow: hidden;
   font-family: var(--font-serif);
-  font-size: 16px;
-  font-style: italic;
+  font-size: 17px;
   color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -269,10 +273,11 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 0 24px;
-  border: 2px solid var(--ink);
+  padding: 0 26px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
   background: var(--ink);
-  color: var(--bg);
+  color: #fff;
   font-size: 17px;
   font-weight: 650;
   white-space: nowrap;
@@ -290,11 +295,11 @@
   transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .review:hover:not(:disabled) {
-  background: var(--accd);
-  border-color: var(--accd);
+  background: var(--ink-700);
+  border-color: var(--ink-700);
 }
 .review:hover:not(:disabled) svg {
-  translate: 4px 0;
+  translate: 3px 0;
 }
 .review:disabled {
   cursor: not-allowed;
@@ -329,16 +334,18 @@
   .examples {
     animation-delay: 500ms;
   }
-  /* The new text lands with a short flash of the accent edge. */
+  /* The new text lands with a short glow of the accent. */
   .filling {
-    box-shadow: 10px 10px 0 var(--accent);
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 4px var(--accent-soft),
+      var(--shadow-float);
   }
 }
 /* Present from the first frame, never invisible: only position moves. */
 @keyframes sheetIn {
   from {
-    transform: translateY(28px) rotate(0.6deg);
-    box-shadow: 0 0 0 color-mix(in oklab, var(--accent) 26%, transparent);
+    transform: translateY(24px);
   }
 }
 @keyframes rise {

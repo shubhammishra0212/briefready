@@ -98,7 +98,7 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
       {/* Desktop: sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface px-4 py-4 lg:flex">
         <div className="px-2">
-          <Wordmark href="/panel" />
+          <Wordmark href="/" />
         </div>
         <nav aria-label="Panel" className="mt-8 space-y-1">
           {ITEMS.map(({ href, label, icon: Icon }) => {
@@ -140,7 +140,7 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
       {/* Phone and tablet: top bar + tabs */}
       <header className="border-b border-line bg-surface lg:hidden">
         <div className="flex h-16 items-center justify-between px-4">
-          <Wordmark href="/panel" />
+          <Wordmark href="/" />
           <Link
             href="/panel/account"
             aria-label={`Account: ${name}`}

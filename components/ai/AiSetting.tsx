@@ -126,7 +126,7 @@ export function AiSwitch() {
           <Info size={16} aria-hidden="true" />
         </Popover.Trigger>
         <InfoContent>
-          Sends a version with phones, emails, links and IDs removed.{" "}
+          Sends a version with phones, emails, links, handles and ID numbers removed.{" "}
           <button
             type="button"
             onClick={showSent}
@@ -180,7 +180,8 @@ const KIND_WORDS: Record<RedactKind, [string, string]> = {
   EMAIL: ["email address", "email addresses"],
   URL: ["link", "links"],
   UPI: ["UPI ID", "UPI IDs"],
-  ID: ["PAN or GST number", "PAN or GST numbers"],
+  ID: ["ID or account number", "ID or account numbers"],
+  HANDLE: ["social handle", "social handles"],
 };
 
 function SeeWhatsSent({

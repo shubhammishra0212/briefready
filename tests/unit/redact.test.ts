@@ -44,3 +44,35 @@ describe("redact", () => {
     expect(unredact("[PHONE_9] stays", r.redactions)).toBe("[PHONE_9] stays");
   });
 });
+
+describe("redact: gaps found in the Dec 2026 security pass (synthetic values)", () => {
+  const sent = (t: string) => redact(t).text;
+  it.each([
+    ["16-digit card", "card 4111111111111111 ok", "4111"],
+    ["grouped card, every group", "card 4111 1111 1111 1234 ok", "4111"],
+    ["grouped card before a comma", "card 4111 1111 1111 1234, ok", "4111"],
+    ["18-digit account", "a/c 123456789012345678 ok", "5678"],
+    ["double-spaced phone", "call 98765  43210 ok", "43210"],
+    ["en-dash phone", "call 98765–43210 ok", "43210"],
+    ["bracketed phone", "call +91 (987) 654-3210 ok", "3210"],
+    ["Devanagari digits", "फ़ोन ९८७६५४३२१० ok", "३२१०"],
+    ["lowercase PAN", "pan abcde1234f ok", "abcde1234f"],
+    ["bare domain with path", "see example.com/abc ok", "example.com"],
+    ["bare .in domain", "site mybrand.in ok", "mybrand.in"],
+    ["@handle", "insta @priya.designs ok", "priya.designs"],
+  ])("%s", (_, text, secret) => {
+    expect(sent(text)).not.toContain(secret);
+    expect(sent(text)).not.toMatch(/\d{3}/); // no digits of it left over
+    expect(sent(text)).toMatch(/ok$/);
+  });
+
+  it("still leaves prices, dates, counts and versions alone", () => {
+    const text = "Budget Rs 50,000 or ₹1.5 lakh, 5 pages, by 20/01/2026, v2.0, 3.5 days, 10 logos";
+    expect(sent(text)).toBe(text);
+  });
+
+  it("puts handles back into AI quotes", () => {
+    const r = redact("follow @priya.designs");
+    expect(unredact("@x [HANDLE_1]".replace("@x ", ""), r.redactions)).toBe("@priya.designs");
+  });
+});

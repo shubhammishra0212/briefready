@@ -29,10 +29,10 @@ export default function Privacy() {
               <p>
                 If you switch on &ldquo;Use AI to find more&rdquo;, one copy of the message is sent
                 to our server and on to Anthropic&rsquo;s Claude, with phone numbers, emails, links,
-                UPI IDs and PAN/GST numbers removed first. &ldquo;See what&rsquo;s sent&rdquo; shows
-                that exact copy before you send it. Our server doesn&rsquo;t store or log it; it
-                logs only whether the request worked, how long it took and how many suggestions came
-                back.
+                social handles, UPI IDs, PAN/GST numbers and card or account numbers removed first.
+                &ldquo;See what&rsquo;s sent&rdquo; shows that exact copy before you send it. Our
+                server doesn&rsquo;t store or log it; it logs only whether the request worked, how
+                long it took and how many suggestions came back.
               </p>
               <p>
                 The AI can only suggest the client&rsquo;s exact words. Your browser checks each one

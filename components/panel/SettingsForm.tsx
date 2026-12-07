@@ -32,7 +32,7 @@ export function SettingsForm() {
         title="Use AI to find more"
         text={
           ai.available
-            ? "Sends a copy of the message with phone numbers, emails, links and IDs removed. Code still decides every label, and every quote is checked."
+            ? "Sends a copy of the message with phone numbers, emails, links, handles and ID or account numbers removed. Code still decides every label, and every quote is checked."
             : "AI isn’t set up on this site, so everything runs on fixed rules in your browser and nothing is sent anywhere."
         }
         checked={ai.on}

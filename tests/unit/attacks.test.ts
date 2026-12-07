@@ -56,6 +56,25 @@ describe("/api/extract", () => {
     expect(sameOrigin(req("https://briefready.example"))).toBe(true);
   });
 
+  it("accepts our own pages' 'Origin: null' (no-referrer policy) only with Sec-Fetch-Site same-origin", () => {
+    vi.stubEnv("AUTH_URL", "https://briefready.example");
+    const req = (headers: Record<string, string>) =>
+      new Request(`${SITE}/x`, {
+        method: "POST",
+        headers: { host: "briefready.example", ...headers },
+      });
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "same-origin" }))).toBe(true);
+    expect(sameOrigin(req({ "sec-fetch-site": "same-origin" }))).toBe(true);
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "cross-site" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "same-site" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "none" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "null" }))).toBe(false);
+    // a real foreign Origin is refused even next to a same-origin marker
+    expect(sameOrigin(req({ origin: "https://evil.test", "sec-fetch-site": "same-origin" }))).toBe(
+      false,
+    );
+  });
+
   it("accepts only application/json, not look-alikes", async () => {
     for (const type of ["application/jsonx", "application/json-patch+json", "text/json"])
       expect(

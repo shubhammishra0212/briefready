@@ -18,20 +18,31 @@ function siteHost(request: Request): string | null {
 }
 
 /**
- * Was this state-changing request made by our own pages? Browsers send Origin
- * (and Sec-Fetch-Site) on every POST; a request without Origin is refused.
+ * Was this state-changing request made by our own pages?
+ *
+ * Browsers mark every request with Sec-Fetch-Site, which page scripts can't
+ * set. Our pages send no referrer (privacy), and with that policy Chrome sends
+ * `Origin: null` on our own form posts and fetches, so "null" can't be read
+ * as foreign. The rules:
+ *  - a real Origin that isn't our host: refused, whatever else is sent;
+ *  - Sec-Fetch-Site present: only "same-origin" passes;
+ *  - neither marker (older browsers): a matching real Origin is required.
  */
 export function sameOrigin(request: Request): boolean {
-  const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return false;
-  const origin = request.headers.get("origin");
   const host = siteHost(request);
-  if (!origin || !host) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
+  if (!host) return false;
+  const origin = request.headers.get("origin");
+  const realOrigin = origin && origin !== "null" ? origin : null;
+  if (realOrigin) {
+    try {
+      if (new URL(realOrigin).host !== host) return false;
+    } catch {
+      return false;
+    }
   }
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  return realOrigin !== null;
 }
 
 /** Content-Type is exactly application/json (parameters such as charset allowed). */

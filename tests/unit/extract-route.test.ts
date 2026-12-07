@@ -49,7 +49,13 @@ describe("POST /api/extract — refusals", () => {
         ),
       ),
     ).toEqual({ status: 403, body: { fallback: true, reason: "invalid" } });
-    expect((await POST(req({ text: "hi" }, { origin: "" }))).status).toBe(403);
+    // neither a real Origin nor a same-origin marker: refused
+    expect((await POST(req({ text: "hi" }, { origin: "", "sec-fetch-site": "" }))).status).toBe(
+      403,
+    );
+    expect(
+      (await POST(req({ text: "hi" }, { origin: "null", "sec-fetch-site": "cross-site" }))).status,
+    ).toBe(403);
   });
 
   it("refuses anything that isn't JSON", async () => {

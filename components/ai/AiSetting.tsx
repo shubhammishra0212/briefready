@@ -80,24 +80,12 @@ export function AiSettingProvider({
   );
 }
 
-/** Header control. */
+/** Header control: the AI switch, only when AI is set up on this site. */
 export function AiSwitch() {
   const { available, on, setOn, showSent } = useAi();
   const id = useId();
-  if (!available) {
-    return (
-      <Popover.Root>
-        <Popover.Trigger className="flex min-h-11 items-center gap-1.5 rounded-md px-3 text-[15px] text-muted hover:bg-paper hover:text-ink">
-          AI off
-          <Info size={16} aria-hidden="true" />
-        </Popover.Trigger>
-        <InfoContent>
-          AI isn&rsquo;t set up on this site, so everything runs on fixed rules in your browser.
-          Nothing is sent anywhere.
-        </InfoContent>
-      </Popover.Root>
-    );
-  }
+  // Without AI set up there is nothing to switch, so the header shows nothing.
+  if (!available) return null;
   return (
     <div className="flex min-h-11 items-center gap-2 pl-2">
       <label htmlFor={id} className="text-[15px] whitespace-nowrap">

@@ -1,7 +1,9 @@
 "use client";
 /*
  * The whole paste → review → copy flow, in memory. The pasted text never goes
- * into the URL and is never stored; refreshing returns to an empty paste box.
+ * into the URL and is never stored by us; refreshing returns to an empty paste
+ * box. Signed in, the user can choose to save it to a client in their own
+ * Google Drive (components/clients).
  */
 import { Component, useEffect, useState } from "react";
 import { analyse } from "@/engine/analyse";
@@ -11,6 +13,7 @@ import { FREE_REVIEWS, freeUsed, countFreeReview } from "@/lib/trial";
 import { AiNote, useAi } from "./ai/AiSetting";
 import { PasteScreen } from "./paste/PasteScreen";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { PENDING_KEY, SaveToClient } from "./clients/SaveToClient";
 import { SignInGate } from "./trial/Trial";
 import { ToastProvider } from "./ui/Toast";
 import { Button } from "./ui/Button";
@@ -32,8 +35,25 @@ function writeSetting(key: string, v: boolean) {
   }
 }
 
-/** `trial`: a visitor without an account gets FREE_REVIEWS reviews, then a sign-in prompt. */
-export function BriefApp({ trial = false }: { trial?: boolean }) {
+/** Rules only, or rules + AI suggestions when the AI step is on and answers. */
+export async function buildReview(
+  text: string,
+  receivedOn: string,
+  aiOn: boolean,
+): Promise<Review> {
+  const opts = { receivedOn: receivedOn || undefined };
+  if (!aiOn) return analyse(text, opts);
+  const answer = await askAi(text);
+  return "candidates" in answer
+    ? analyse(text, { ...opts, aiCandidates: answer.candidates })
+    : analyse(text, { ...opts, fallbackReason: answer.fallback });
+}
+
+/**
+ * `trial`: a visitor without an account gets FREE_REVIEWS reviews, then a sign-in prompt.
+ * `panel`: signed in; a review can be saved to a client.
+ */
+export function BriefApp({ trial = false, panel = false }: { trial?: boolean; panel?: boolean }) {
   const [text, setText] = useState("");
   const [receivedOn, setReceivedOn] = useState("");
   const [review, setReview] = useState<Review | null>(null);
@@ -41,6 +61,7 @@ export function BriefApp({ trial = false }: { trial?: boolean }) {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [gate, setGate] = useState(false);
+  const [resumeSave, setResumeSave] = useState(false);
   const ai = useAi();
 
   useEffect(() => {
@@ -54,7 +75,7 @@ export function BriefApp({ trial = false }: { trial?: boolean }) {
     ai.setDraft(t);
   };
 
-  const run = async () => {
+  const run = async (t = text, on = receivedOn) => {
     if (busy) return;
     if (trial && freeUsed() >= FREE_REVIEWS) {
       setGate(true);
@@ -63,17 +84,7 @@ export function BriefApp({ trial = false }: { trial?: boolean }) {
     setError(false);
     setBusy(true);
     try {
-      const opts = { receivedOn: receivedOn || undefined };
-      let result: Review;
-      if (ai.on) {
-        const answer = await askAi(text);
-        result =
-          "candidates" in answer
-            ? analyse(text, { ...opts, aiCandidates: answer.candidates })
-            : analyse(text, { ...opts, fallbackReason: answer.fallback });
-      } else {
-        result = analyse(text, opts);
-      }
+      const result = await buildReview(t, on, ai.on);
       setReview(result);
       if (trial) countFreeReview();
       window.scrollTo({ top: 0 });
@@ -84,11 +95,36 @@ export function BriefApp({ trial = false }: { trial?: boolean }) {
     }
   };
 
+  // Back from connecting Google Drive mid-save: put the message back, review
+  // it again and reopen "Save to client". The copy in this tab is deleted now.
+  useEffect(() => {
+    if (!panel) return;
+    let pending: { text?: unknown; receivedOn?: unknown } | null = null;
+    try {
+      pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
+      sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      pending = null;
+    }
+    if (!pending || typeof pending.text !== "string" || !pending.text.trim()) return;
+    const t = pending.text;
+    const d = typeof pending.receivedOn === "string" ? pending.receivedOn : "";
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setText(t);
+    setReceivedOn(d);
+    setResumeSave(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    void run(t, d);
+    // run once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panel]);
+
   const startOver = () => {
     setReview(null);
     setText("");
     ai.setDraft("");
     setReceivedOn("");
+    setResumeSave(false);
     window.scrollTo({ top: 0 });
   };
 
@@ -105,17 +141,26 @@ export function BriefApp({ trial = false }: { trial?: boolean }) {
               writeSetting(PLAIN_KEY, v);
             }}
             onStartOver={startOver}
+            top={
+              panel ? (
+                <SaveToClient
+                  text={review.original}
+                  receivedOn={review.meta.receivedOn ?? receivedOn}
+                  defaultOpen={resumeSave}
+                />
+              ) : undefined
+            }
           />
         </ReviewBoundary>
       ) : (
         <>
-          {error ? <BuildError onRetry={run} /> : null}
+          {error ? <BuildError onRetry={() => void run()} /> : null}
           <PasteScreen
             text={text}
             receivedOn={receivedOn}
             onText={onText}
             onReceivedOn={setReceivedOn}
-            onReview={run}
+            onReview={() => void run()}
             busy={busy}
             aiNote={<AiNote />}
           />

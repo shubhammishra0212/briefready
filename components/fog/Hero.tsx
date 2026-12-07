@@ -56,7 +56,7 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
         <div className={s.copy} {...layer("copy")}>
           <p className={s.badge}>
             <span className={s.dot} aria-hidden="true" />
-            Free · Nothing you paste is saved
+            Free · We never keep what you paste
           </p>
           <h1 id="hero-h" className={`display ${s.h1}`}>
             <span className="sr-only">
@@ -91,7 +91,7 @@ export function Hero({ signedIn, freeReviews }: { signedIn: boolean; freeReviews
           </div>
           <p className={s.micro}>
             {signedIn
-              ? "Unlimited reviews · nothing saved"
+              ? "Unlimited reviews · we keep nothing"
               : `${freeReviews} free reviews · no account · nothing saved`}
           </p>
         </div>

@@ -1,13 +1,15 @@
 "use client";
-import { FilePlus2, LogOut, SlidersHorizontal, UserRound } from "lucide-react";
+import { FilePlus2, LogOut, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useClients } from "../clients/ClientsProvider";
 import { Wordmark } from "../site/Wordmark";
 
 const ITEMS = [
-  { href: "/panel", label: "New review", icon: FilePlus2 },
-  { href: "/panel/settings", label: "Settings", icon: SlidersHorizontal },
-  { href: "/panel/account", label: "Account", icon: UserRound },
+  { href: "/panel", label: "New review", short: "New", icon: FilePlus2 },
+  { href: "/panel/clients", label: "Clients", short: "Clients", icon: UsersRound },
+  { href: "/panel/settings", label: "Settings", short: "Settings", icon: SlidersHorizontal },
+  { href: "/panel/account", label: "Account", short: "Account", icon: UserRound },
 ];
 
 export function initials(name: string) {
@@ -44,6 +46,51 @@ export function SignOutButton({ className = "" }: { className?: string }) {
   );
 }
 
+const isActive = (path: string, href: string) =>
+  path === href || (href === "/panel/clients" && path.startsWith("/panel/c/"));
+
+/** The newest clients under "Clients" in the sidebar, so switching is one click. */
+function RecentClients({ path }: { path: string }) {
+  const { status, clients } = useClients();
+  if (status !== "on" || clients.length === 0) return null;
+  return (
+    <ul
+      aria-label="Recent clients"
+      className="mt-1 mb-2 ml-[22px] space-y-0.5 border-l border-line pl-3"
+    >
+      {clients.slice(0, 8).map((c) => {
+        const href = `/panel/c/${c.id}`;
+        const active = path === href;
+        return (
+          <li key={c.id}>
+            <Link
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-10 items-center rounded-md px-2 text-[14px] ${
+                active
+                  ? "bg-paper font-semibold text-ink"
+                  : "text-muted hover:bg-paper hover:text-ink"
+              }`}
+            >
+              <span className="truncate">{c.name}</span>
+            </Link>
+          </li>
+        );
+      })}
+      {clients.length > 8 ? (
+        <li>
+          <Link
+            href="/panel/clients"
+            className="flex min-h-10 items-center px-2 text-[14px] text-muted underline underline-offset-4 hover:text-ink"
+          >
+            All {clients.length} clients
+          </Link>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
 export function PanelNav({ name, email }: { name: string; email: string }) {
   const path = usePathname();
   return (
@@ -55,21 +102,23 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
         </div>
         <nav aria-label="Panel" className="mt-8 space-y-1">
           {ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = path === href;
+            const active = isActive(path, href);
             return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] ${
-                  active
-                    ? "bg-paper font-semibold text-ink"
-                    : "text-muted hover:bg-paper hover:text-ink"
-                }`}
-              >
-                <Icon size={18} aria-hidden="true" />
-                {label}
-              </Link>
+              <div key={href}>
+                <Link
+                  href={href}
+                  aria-current={path === href ? "page" : undefined}
+                  className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] ${
+                    active
+                      ? "bg-paper font-semibold text-ink"
+                      : "text-muted hover:bg-paper hover:text-ink"
+                  }`}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
+                </Link>
+                {href === "/panel/clients" ? <RecentClients path={path} /> : null}
+              </div>
             );
           })}
         </nav>
@@ -100,20 +149,21 @@ export function PanelNav({ name, email }: { name: string; email: string }) {
             <Avatar name={name} size={34} />
           </Link>
         </div>
-        <nav aria-label="Panel" className="grid grid-cols-3 gap-1 px-2 pb-2">
-          {ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = path === href;
+        <nav aria-label="Panel" className="grid grid-cols-4 gap-1 px-2 pb-2">
+          {ITEMS.map(({ href, label, short, icon: Icon }) => {
+            const active = isActive(path, href);
             return (
               <Link
                 key={href}
                 href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center justify-center gap-2 rounded-lg text-[15px] whitespace-nowrap ${
+                aria-label={label}
+                aria-current={path === href ? "page" : undefined}
+                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[13px] whitespace-nowrap ${
                   active ? "bg-paper font-semibold text-ink" : "text-muted"
                 }`}
               >
-                <Icon size={17} aria-hidden="true" />
-                {label}
+                <Icon size={18} aria-hidden="true" />
+                {short}
               </Link>
             );
           })}

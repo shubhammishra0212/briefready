@@ -3,15 +3,21 @@
  * One toast at a time, bottom of the screen, above the copy bar.
  * Undo toasts stay 6 seconds. Announced politely to screen readers.
  */
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 type ToastMsg = { id: number; text: string; undo?: () => void };
-type Ctx = { show: (text: string, undo?: () => void) => void };
+type Ctx = { show: (text: string, undo?: () => void) => void; root: boolean };
 
-const ToastContext = createContext<Ctx>({ show: () => {} });
+const ToastContext = createContext<Ctx>({ show: () => {}, root: false });
 export const useToast = () => useContext(ToastContext);
 
+/** Nested providers defer to the outer one, so only one toast shows at a time. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ToastContext);
+  return outer.root ? <>{children}</> : <ToastRoot>{children}</ToastRoot>;
+}
+
+function ToastRoot({ children }: { children: React.ReactNode }) {
   const [msg, setMsg] = useState<ToastMsg | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -22,9 +28,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const value = useMemo(() => ({ show, root: true }), [show]);
 
   return (
-    <ToastContext.Provider value={{ show }}>
+    <ToastContext.Provider value={value}>
       {children}
       <div
         aria-live="polite"

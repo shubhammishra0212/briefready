@@ -17,37 +17,41 @@ export function CopyBar({
   onStartOver,
 }: {
   onCopy: (f: CopyFormat) => void;
-  onStartOver: () => void;
+  onStartOver?: () => void;
 }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface lg:left-(--panel-offset)">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <AlertDialog.Root>
-          <AlertDialog.Trigger asChild>
-            <Button variant="secondary">Start over</Button>
-          </AlertDialog.Trigger>
-          <AlertDialog.Portal>
-            <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
-            <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-md bg-surface p-5">
-              <AlertDialog.Title className="text-[19px] font-semibold">
-                Start over?
-              </AlertDialog.Title>
-              <AlertDialog.Description className="mt-2 text-[15px] text-muted">
-                This clears the message, the brief and your edits. Nothing was saved anywhere.
-              </AlertDialog.Description>
-              <div className="mt-5 flex justify-end gap-2">
-                <AlertDialog.Cancel asChild>
-                  <Button variant="secondary">Keep working</Button>
-                </AlertDialog.Cancel>
-                <AlertDialog.Action asChild>
-                  <Button variant="primary" onClick={onStartOver}>
-                    Start over
-                  </Button>
-                </AlertDialog.Action>
-              </div>
-            </AlertDialog.Content>
-          </AlertDialog.Portal>
-        </AlertDialog.Root>
+        {onStartOver ? (
+          <AlertDialog.Root>
+            <AlertDialog.Trigger asChild>
+              <Button variant="secondary">Start over</Button>
+            </AlertDialog.Trigger>
+            <AlertDialog.Portal>
+              <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
+              <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-md bg-surface p-5">
+                <AlertDialog.Title className="text-[19px] font-semibold">
+                  Start over?
+                </AlertDialog.Title>
+                <AlertDialog.Description className="mt-2 text-[15px] text-muted">
+                  This clears the message, the brief and your edits from this screen. We never kept a copy.
+                </AlertDialog.Description>
+                <div className="mt-5 flex justify-end gap-2">
+                  <AlertDialog.Cancel asChild>
+                    <Button variant="secondary">Keep working</Button>
+                  </AlertDialog.Cancel>
+                  <AlertDialog.Action asChild>
+                    <Button variant="primary" onClick={onStartOver}>
+                      Start over
+                    </Button>
+                  </AlertDialog.Action>
+                </div>
+              </AlertDialog.Content>
+            </AlertDialog.Portal>
+          </AlertDialog.Root>
+        ) : (
+          <span />
+        )}
 
         <div className="flex items-stretch">
           <Button variant="primary" className="rounded-r-none px-5" onClick={() => onCopy("reply")}>

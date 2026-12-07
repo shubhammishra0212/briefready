@@ -168,7 +168,9 @@ export function MarkBento() {
           <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
               <span className={s.specKey}>Budget</span>
-              <span className={s.specBar} data-reveal="wipe">not stated by client</span>
+              <span className={s.specBar} data-reveal="wipe">
+                not stated by client
+              </span>
             </div>
             <h3 className={s.h3}>The black bar</h3>
             <p>
@@ -178,7 +180,9 @@ export function MarkBento() {
           </li>
           <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
-              <span className={s.specBlur} data-reveal="unfog">modern</span>
+              <span className={s.specBlur} data-reveal="unfog">
+                modern
+              </span>
             </div>
             <h3 className={s.h3}>The blurred word</h3>
             <p>
@@ -189,7 +193,9 @@ export function MarkBento() {
           </li>
           <li className={s.tile} data-reveal="lg" data-reveal-group data-delay="380">
             <div className={s.spec} aria-hidden="true">
-              <span className={s.specHand} data-reveal="write">₹20,000</span>
+              <span className={s.specHand} data-reveal="write">
+                ₹20,000
+              </span>
               <span className={s.specHandTag}>Your proposal · not from the client</span>
             </div>
             <h3 className={s.h3}>The handwriting</h3>
@@ -220,7 +226,7 @@ const PROMISES: [string, string][] = [
   ],
   [
     "Never keeps your client’s message.",
-    "Nothing you paste is saved, signed in or not. No message ever goes in a link.",
+    "We never keep what you paste, signed in or not. No message ever goes in a link.",
   ],
 ];
 
@@ -276,9 +282,12 @@ export function PrivacyEvaporate({ message }: { message: string }) {
           <SceneHead eyebrow="05 · Privacy" id="privacy-h">
             Your client&rsquo;s message stays <em>yours</em>.
           </SceneHead>
-          <p className={s.privLead} data-reveal="">Nothing you paste is saved, signed in or not.</p>
+          <p className={s.privLead} data-reveal="">
+            We never keep what you paste, signed in or not.
+          </p>
           <p className={s.body} data-reveal="">
             BriefReady reviews the message and shows you the result. It doesn&rsquo;t keep a copy.
+            Signed in, you can choose to save a client&rsquo;s chat in your own Google Drive.
           </p>
           <p className={s.urlLine} aria-hidden="true" data-reveal="">
             <span className={s.urlBad}>/app?message=Hi bhai, need a&hellip;</span>
@@ -366,7 +375,7 @@ export function Pricing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
             </p>
             <ul className={s.planList}>
               <li>Your own panel and settings.</li>
-              <li>Messages are still never saved.</li>
+              <li>Save each client&rsquo;s chat in your own Google Drive. We never keep it.</li>
             </ul>
             {signedIn ? (
               <Link href="/panel" className={s.btn}>
@@ -413,7 +422,7 @@ export function Closing({ signedIn, freeReviews }: { signedIn: boolean; freeRevi
           </div>
           <p className={s.closeNote} data-reveal="">
             {signedIn
-              ? "You’re signed in: unlimited reviews, and nothing you paste is saved."
+              ? "You’re signed in: unlimited reviews, and you can save each client’s chat to your own Google Drive."
               : `${freeReviews} free reviews without an account. Then sign in with Google for unlimited reviews, still free.`}
           </p>
         </div>

@@ -20,6 +20,11 @@ type Props = {
   onReview: () => void;
   busy?: boolean;
   aiNote?: React.ReactNode;
+  /** A client's reply: own heading and help line, no examples, a way back. */
+  title?: string;
+  lede?: React.ReactNode;
+  label?: string;
+  onCancel?: () => void;
 };
 
 // The server can't know the reader's keyboard, so it says "Ctrl"; the browser
@@ -40,6 +45,10 @@ export function PasteScreen({
   onReview,
   busy = false,
   aiNote,
+  title = "Paste your client’s message",
+  lede,
+  label = "Client’s message",
+  onCancel,
 }: Props) {
   const [showDate, setShowDate] = useState(Boolean(receivedOn));
   const [filling, setFilling] = useState(false);
@@ -95,12 +104,16 @@ export function PasteScreen({
     <main className={s.main}>
       <div className={s.body}>
         <h1 className={`display ${s.h1}`}>
-          <span className="sr-only">Paste your client&rsquo;s message</span>
-          <FocusLetters text="Paste your client’s message" mode="load" delay={0.05} spread={0.5} />
+          <span className="sr-only">{title}</span>
+          <FocusLetters text={title} mode="load" delay={0.05} spread={0.5} />
         </h1>
         <p id={ids.help} className={s.lede}>
-          We&rsquo;ll show what they actually said, what&rsquo;s unclear and what to ask. Nothing is
-          saved.
+          {lede ?? (
+            <>
+              We&rsquo;ll show what they actually said, what&rsquo;s unclear and what to ask. We
+              never keep what you paste.
+            </>
+          )}
         </p>
 
         <form
@@ -113,7 +126,7 @@ export function PasteScreen({
             <div className={s.sheetHead}>
               <label htmlFor="message" className={s.sheetLabel}>
                 <MessageSquareText size={18} strokeWidth={2.25} aria-hidden="true" />
-                Client&rsquo;s message
+                {label}
               </label>
               <span id={ids.count} className={`${s.count} ${over ? s.over : ""}`}>
                 {text.length > MAX_CHARS * 0.8
@@ -169,6 +182,11 @@ export function PasteScreen({
                 </button>
               )}
               <div className={s.go}>
+                {onCancel ? (
+                  <button type="button" onClick={onCancel} className={s.cancel}>
+                    Cancel
+                  </button>
+                ) : null}
                 <span className={s.kbd} aria-hidden="true">
                   {isMac ? "⌘" : "Ctrl"} + Enter
                 </span>
@@ -178,7 +196,7 @@ export function PasteScreen({
                   disabled={!ready || busy}
                   aria-busy={busy}
                 >
-                  {busy ? "Reading the message…" : "Review message"}
+                  {busy ? "Reading the message…" : onCancel ? "Add and review" : "Review message"}
                   <ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
                 </button>
               </div>
@@ -198,32 +216,34 @@ export function PasteScreen({
             <LockKeyhole size={17} strokeWidth={2.25} aria-hidden="true" />
             <span>{aiNote}</span>
           </p>
-          <section className={s.examples} aria-labelledby={ids.ex}>
-            <p className={s.exHead}>
-              <strong id={ids.ex}>No message to hand? Try an example.</strong>
-              <span>Examples written by us</span>
-            </p>
-            <ul className={s.exList}>
-              {EXAMPLES.map((ex, i) => (
-                <li key={ex.label}>
-                  <button
-                    type="button"
-                    className={s.ex}
-                    aria-pressed={text === ex.text}
-                    onClick={() => putExample(ex.text)}
-                  >
-                    <span className={s.exKey} aria-hidden="true">
-                      {"ABC"[i]}
-                    </span>
-                    <span className={s.exLabel}>{ex.label}</span>
-                    <span className={s.exPreview} aria-hidden="true">
-                      {ex.text}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {onCancel ? null : (
+            <section className={s.examples} aria-labelledby={ids.ex}>
+              <p className={s.exHead}>
+                <strong id={ids.ex}>No message to hand? Try an example.</strong>
+                <span>Examples written by us</span>
+              </p>
+              <ul className={s.exList}>
+                {EXAMPLES.map((ex, i) => (
+                  <li key={ex.label}>
+                    <button
+                      type="button"
+                      className={s.ex}
+                      aria-pressed={text === ex.text}
+                      onClick={() => putExample(ex.text)}
+                    >
+                      <span className={s.exKey} aria-hidden="true">
+                        {"ABC"[i]}
+                      </span>
+                      <span className={s.exLabel}>{ex.label}</span>
+                      <span className={s.exPreview} aria-hidden="true">
+                        {ex.text}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </form>
       </div>
     </main>

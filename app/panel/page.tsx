@@ -8,7 +8,7 @@ export default function PanelHome() {
       <PanelTop title="New review">
         <AiSwitch />
       </PanelTop>
-      <BriefApp />
+      <BriefApp panel />
     </>
   );
 }

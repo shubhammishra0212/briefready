@@ -359,3 +359,17 @@
     box-shadow: none;
   }
 }
+
+/* Reply mode: a quiet way back to the client's review. */
+.cancel {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cancel:hover {
+  color: var(--ink);
+  background: rgba(17, 17, 17, 0.05);
+}

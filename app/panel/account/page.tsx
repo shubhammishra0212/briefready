@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { DriveAccount } from "@/components/clients/DriveAccount";
 import { Avatar } from "@/components/panel/PanelNav";
 import { buttonClass } from "@/components/ui/Button";
 import { GoogleG } from "@/components/site/GoogleButton";
@@ -31,6 +32,11 @@ export default async function Account() {
           </div>
         </div>
 
+        <h2 className="mt-12 font-serif text-[24px] font-medium">Saved clients</h2>
+        <div className="mt-4">
+          <DriveAccount />
+        </div>
+
         <h2 className="mt-12 font-serif text-[24px] font-medium">What we keep about you</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-[17px] leading-relaxed text-ink/85 marker:text-muted">
           <li>
@@ -39,9 +45,14 @@ export default async function Account() {
           </li>
           <li>Nothing on our server: there is no user database.</li>
           <li>None of the messages you review, ever.</li>
+          <li>
+            If you connect Google Drive: a key to BriefReady&rsquo;s own folder in your Drive,
+            encrypted in a cookie in this browser. Your saved clients are in your Drive, not with
+            us.
+          </li>
         </ul>
         <p className="mt-4 text-[15px] text-muted">
-          Signing out deletes the cookie. Details on the{" "}
+          Signing out deletes both cookies. Details on the{" "}
           <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4">
             privacy page
           </Link>

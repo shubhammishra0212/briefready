@@ -29,11 +29,14 @@ type Props = {
   review: Review;
   plain: boolean;
   onPlain: (v: boolean) => void;
-  onStartOver: () => void;
+  /** Hidden when absent (a saved client's review has nothing to start over). */
+  onStartOver?: () => void;
   banner?: React.ReactNode;
+  /** A row above the review: saving it to a client, or the client's own controls. */
+  top?: React.ReactNode;
 };
 
-export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Props) {
+export function ReviewScreen({ review, plain, onPlain, onStartOver, banner, top }: Props) {
   const desktop = useMediaQuery("(min-width: 1024px)");
   const toast = useToast();
   const [edits, setEdits] = useState<UserEdit[]>([]);
@@ -233,6 +236,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner }: Pr
       className={`mx-auto max-w-[1240px] px-4 pt-6 pb-32 sm:px-6 lg:pt-8 ${plain ? "plain" : ""}`}
     >
       <Steps current={1} className="mb-6 lg:mb-8" />
+      {top ? <div className="mb-6">{top}</div> : null}
       {desktop ? (
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
           <section aria-labelledby="orig-h" className="sticky top-4 self-start">

@@ -121,13 +121,15 @@ describe("extractCandidates — model output is untrusted (SDK stubbed)", () => 
     });
   });
 
-  it("retries once on unusable JSON, then falls back", async () => {
-    const spy = vi
-      .spyOn(Anthropic.Messages.prototype, "parse")
-      .mockReturnValueOnce(answer(null))
-      .mockReturnValueOnce(answer(null, "max_tokens"));
-    expect(await extractCandidates("x")).toEqual({ fallback: true, reason: "invalid" });
-    expect(spy).toHaveBeenCalledTimes(2);
+  it("makes one model call per request: unusable JSON falls back, no retry", async () => {
+    for (const stop of [undefined, "max_tokens"] as const) {
+      const spy = vi
+        .spyOn(Anthropic.Messages.prototype, "parse")
+        .mockReturnValueOnce(answer(null, stop));
+      expect(await extractCandidates("x")).toEqual({ fallback: true, reason: "invalid" });
+      expect(spy).toHaveBeenCalledTimes(1);
+      spy.mockRestore();
+    }
   });
 
   it("treats a refusal as an error, with no retry", async () => {

@@ -6,8 +6,8 @@
  * It never labels anything; the browser verifies every quote and code sets
  * every label. Settings are deliberately small and bounded: low effort,
  * no extended thinking, a capped answer, a 7-second timeout, no SDK retries
- * (the browser gives up at 8 seconds), and one retry only when the JSON is
- * unusable.
+ * and no retry of our own (the browser gives up at 8 seconds, and each
+ * rate-limit unit pays for exactly one call).
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -63,37 +63,34 @@ export type ExtractResult =
   { candidates: Candidate[] } | { fallback: true; reason: FallbackReason };
 
 export async function extractCandidates(redactedText: string): Promise<ExtractResult> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let parsed: z.infer<typeof ModelOutput> | null;
-    try {
-      const response = await getClient().messages.parse({
-        model: MODEL,
-        max_tokens: MAX_TOKENS,
-        thinking: { type: "disabled" },
-        output_config: { effort: "low", format: zodOutputFormat(ModelOutput) },
-        system: SYSTEM,
-        messages: [{ role: "user", content: `<message>\n${redactedText}\n</message>` }],
-      });
-      if (response.stop_reason === "refusal") return { fallback: true, reason: "error" };
-      parsed = response.stop_reason === "max_tokens" ? null : response.parsed_output;
-    } catch (error) {
-      if (error instanceof Anthropic.APIConnectionTimeoutError)
-        return { fallback: true, reason: "timeout" };
-      if (error instanceof Anthropic.RateLimitError)
-        return { fallback: true, reason: "rate_limited" };
-      // anything else (bad key, overloaded, unparseable body): retry once only for bad JSON
-      if (error instanceof Anthropic.APIError) return { fallback: true, reason: "error" };
-      parsed = null;
-    }
-    if (parsed) {
-      // the model's output is untrusted: keep only candidates that pass the strict schema
-      const candidates = parsed.candidates
-        .map((c) => Candidate.safeParse(c))
-        .filter((r) => r.success)
-        .map((r) => r.data)
-        .slice(0, MAX_CANDIDATES);
-      return { candidates };
-    }
+  // One call per rate-limit unit: no retry (structured output keeps the JSON
+  // well formed, and a second call could outlast the browser's 8 seconds).
+  let parsed: z.infer<typeof ModelOutput> | null;
+  try {
+    const response = await getClient().messages.parse({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      thinking: { type: "disabled" },
+      output_config: { effort: "low", format: zodOutputFormat(ModelOutput) },
+      system: SYSTEM,
+      messages: [{ role: "user", content: `<message>\n${redactedText}\n</message>` }],
+    });
+    if (response.stop_reason === "refusal") return { fallback: true, reason: "error" };
+    parsed = response.stop_reason === "max_tokens" ? null : response.parsed_output;
+  } catch (error) {
+    if (error instanceof Anthropic.APIConnectionTimeoutError)
+      return { fallback: true, reason: "timeout" };
+    if (error instanceof Anthropic.RateLimitError)
+      return { fallback: true, reason: "rate_limited" };
+    if (error instanceof Anthropic.APIError) return { fallback: true, reason: "error" };
+    parsed = null; // the answer couldn't be parsed
   }
-  return { fallback: true, reason: "invalid" };
+  if (!parsed) return { fallback: true, reason: "invalid" };
+  // the model's output is untrusted: keep only candidates that pass the strict schema
+  const candidates = parsed.candidates
+    .map((c) => Candidate.safeParse(c))
+    .filter((r) => r.success)
+    .map((r) => r.data)
+    .slice(0, MAX_CANDIDATES);
+  return { candidates };
 }

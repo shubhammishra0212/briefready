@@ -19,6 +19,11 @@ describe("budget", () => {
     expect(item("ek poster bana do, 5k dunga", "budget")?.label).toBe("confirmed");
   });
 
+  it("does not read a 4k budget as a 4K file format", () => {
+    expect(item("reel edit karna hai, 4k dunga", "done")).toBeUndefined();
+    expect(item("Need the final video in 4k", "done")?.label).toBe("confirmed");
+  });
+
   it("does not read other numbers as money", () => {
     expect(item("Need a website, we have 15k followers", "budget")).toBeUndefined();
     expect(item("Need 300 product photos edited", "budget")).toBeUndefined();

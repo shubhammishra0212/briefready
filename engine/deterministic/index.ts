@@ -39,7 +39,10 @@ export function runRules(
   const features = findFeatures(original, c);
   const { names: pageNames, listHit } = findPageNames(original, c, cl);
   const links = findLinks(original, c, cl);
-  const roles = findRoles(original, c);
+  // "4k dunga" is money, not a 4K file format
+  const roles = findRoles(original, c).filter(
+    (r) => !(r.rule === "done:files" && money.some((m) => overlaps(m.span, r.span))),
+  );
   const labelled = findLabelled(original, cl);
   const terms = findTerms(original, c);
   const { flags, hits: vagueHits } = findVague(original, c);

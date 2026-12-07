@@ -21,6 +21,8 @@ export function GET(request: Request) {
   res.cookies.set(OAUTH_COOKIES.state, state, oauthCookieOptions);
   res.cookies.set(OAUTH_COOKIES.verifier, verifier, oauthCookieOptions);
   res.cookies.set(OAUTH_COOKIES.next, next, oauthCookieOptions);
+  // A plain sign-in, even if an abandoned "connect Drive" left its marker behind.
+  res.cookies.set(OAUTH_COOKIES.purpose, "signin", oauthCookieOptions);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }

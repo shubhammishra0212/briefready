@@ -1,7 +1,9 @@
 /*
  * Google sign-in (OpenID Connect, authorization code + PKCE) via arctic.
- * We ask only for "openid email profile": a stable ID, the email address and
- * the display name. No Gmail, Drive or contacts access.
+ * Signing in asks only for "openid email profile": a stable ID, the email
+ * address and the display name. No Gmail or contacts access. Drive access
+ * (BriefReady's own hidden folder only) is asked for separately, the first
+ * time the user saves a client: see lib/server/drive.ts.
  */
 import { Google } from "arctic";
 import { authConfigured } from "./session";
@@ -10,6 +12,7 @@ export const OAUTH_COOKIES = {
   state: "br_oauth_state",
   verifier: "br_oauth_verifier",
   next: "br_oauth_next",
+  purpose: "br_oauth_purpose",
 } as const;
 
 export const oauthCookieOptions = {

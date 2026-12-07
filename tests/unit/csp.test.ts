@@ -14,7 +14,7 @@ describe("Content-Security-Policy", () => {
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'none'",
-      "connect-src 'self'",
+      "connect-src 'self' https://www.googleapis.com",
       "default-src 'self'",
       "upgrade-insecure-requests",
     ]) {

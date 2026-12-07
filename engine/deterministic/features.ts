@@ -254,9 +254,17 @@ export function findPageNames(
   }
   const names: Hit[] = [];
   let listHit: Hit | undefined;
-  for (const [clause, hs] of byClause) {
+  for (const [clause, found] of byClause) {
     const talksPages = /(?<![\p{L}])(?:pages?|sections?|pg)(?![\p{L}])/iu.test(clause.text);
-    if (!(talksPages || hs.length >= 2)) continue;
+    if (!(talksPages || found.length >= 2)) continue;
+    // "Pages: home, menu, about, order, contact": the list also holds names
+    // we don't know ("order"). Count them too, but only as short plain items
+    // next to known ones, in a clause that is about pages.
+    const hs =
+      talksPages && found.length >= 2
+        ? [...found, ...listNeighbours(original, clause, found)]
+        : found;
+    hs.sort((x, y) => x.span.start - y.span.start);
     names.push(...hs);
     if (hs.length >= 2 && !listHit) {
       const start = hs[0].span.start;
@@ -279,6 +287,84 @@ export function findPageNames(
     }
   }
   return { names: names.sort((a, b) => a.span.start - b.span.start), listHit };
+}
+
+/** Words that start a description, not a page name ("and a clean look"). */
+const NOT_A_PAGE =
+  /^(?:a|an|the|some|any|my|our|your|nice|good|clean|modern|simple|fast|quick|cheap|also|etc|more|other|others|all|pages?|sections?|website|site|app|need|want|with|by|for|in|on|to|is|are|be|should|must|will|can)$/iu;
+
+/**
+ * Items in the same comma / "and" list as the known page names, that are not
+ * known names themselves: one or two plain words, no digits, not a
+ * description. Stops at the first item that isn't like that.
+ */
+function listNeighbours(original: string, clause: Clause, known: Hit[]): Hit[] {
+  const SEP = /\s*(?:,|&|\+|\/|\band\b)\s*/giu;
+  const segs: { start: number; end: number }[] = [];
+  let at = clause.start;
+  const text = original.slice(clause.start, clause.end);
+  SEP.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = SEP.exec(text)) !== null) {
+    segs.push({ start: at, end: clause.start + m.index });
+    at = clause.start + m.index + m[0].length;
+  }
+  segs.push({ start: at, end: clause.end });
+  const holds = (seg: { start: number; end: number }) =>
+    known.some((h) => h.span.start >= seg.start && h.span.end <= seg.end);
+  const first = segs.findIndex(holds);
+  let last = -1;
+  segs.forEach((seg, i) => {
+    if (holds(seg)) last = i;
+  });
+  if (first < 0) return [];
+  const plain = (i: number): Hit | null => {
+    const seg = segs[i];
+    // trim trailing "pages" / punctuation, and a leading label ("Pages:")
+    let raw = original.slice(seg.start, seg.end);
+    let start = seg.start;
+    const label = /^.*:\s*/u.exec(raw);
+    if (label) {
+      start += label[0].length;
+      raw = raw.slice(label[0].length);
+    }
+    const word =
+      /^([\p{L}][\p{L}'’-]*(?:\s+[\p{L}][\p{L}'’-]*)?)(?:\s+(?:pages?|sections?))?\s*[.!?]?\s*$/iu.exec(
+        raw,
+      );
+    if (!word) return null;
+    const first = word[1].split(/\s+/)[0];
+    if (NOT_A_PAGE.test(first) || NOT_A_PAGE.test(word[1])) return null;
+    const span = { start, end: start + word[1].length };
+    return {
+      decisionId: "page_name",
+      group: "items",
+      span,
+      strength: "definite",
+      rule: "page-name:in-list",
+      why: `The client listed "${word[1]}" among the pages.`,
+      value: word[1],
+    };
+  };
+  const out: Hit[] = [];
+  // inside the run (between known names) and outward until something isn't a plain item
+  for (let i = first + 1; i < last; i++)
+    if (!holds(segs[i])) {
+      const h = plain(i);
+      if (!h) return out; // a description in the middle: not a simple list
+      out.push(h);
+    }
+  for (let i = last + 1; i < segs.length; i++) {
+    const h = plain(i);
+    if (!h) break;
+    out.push(h);
+  }
+  for (let i = first - 1; i >= 0; i--) {
+    const h = plain(i);
+    if (!h) break;
+    out.push(h);
+  }
+  return out;
 }
 
 export const FEATURE_NAMES = Object.keys(FEATURES);

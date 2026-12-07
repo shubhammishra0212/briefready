@@ -111,3 +111,20 @@ describe("dates", () => {
     expect(r.items.some((i) => i.decisionId === "date")).toBe(false);
   });
 });
+
+describe("a listed set of pages (synthetic)", () => {
+  const named = (t: string) =>
+    JSON.stringify(analyse(t)).match(/(\d+) pages, named/)?.[1] ?? null;
+
+  it("counts pages we don't know by name when the client is listing pages", () => {
+    expect(named("Pages: home, menu, about, order, contact.")).toBe("5");
+    expect(named("home, gallery, contact and booking calendar pages")).toBe("4");
+  });
+
+  it("doesn't count a description as a page", () => {
+    expect(named("We need home, about and contact pages, and a clean modern look.")).toBe("3");
+    expect(named("Need a website with home, about, contact. Budget 40k and quick delivery.")).toBe(
+      "3",
+    );
+  });
+});

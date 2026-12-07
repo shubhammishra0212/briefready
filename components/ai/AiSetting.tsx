@@ -223,7 +223,7 @@ function SeeWhatsSent({
                   ? `Removed first: ${removed.join(", ")}.`
                   : "Nothing needed removing."}
               </p>
-              <pre className="mt-2 rounded-md bg-paper p-3 font-serif text-[16px] leading-relaxed whitespace-pre-wrap">
+              <pre className="mt-2 rounded-md bg-paper p-3 font-chat text-[15px] leading-relaxed whitespace-pre-wrap">
                 {r.text}
               </pre>
             </>

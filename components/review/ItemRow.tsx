@@ -47,7 +47,7 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
         tag={
           <>
             You wrote this · was:{" "}
-            <span className="font-serif font-medium text-ink">✂ {line.was?.quote}</span>
+            <span className="font-chat font-medium text-ink">✂ {line.was?.quote}</span>
           </>
         }
       />

@@ -72,7 +72,7 @@ export function OriginalPane({ text, lines, vague, selected, pulseKey, onSelect 
   return (
     <div
       ref={ref}
-      className="font-serif text-[17px] leading-[1.75] whitespace-pre-wrap break-words text-ink"
+      className="font-chat text-[16px] leading-[1.65] whitespace-pre-wrap break-words text-ink"
       lang="en"
     >
       {segments.map((s) => {

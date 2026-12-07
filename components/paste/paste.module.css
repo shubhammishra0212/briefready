@@ -90,9 +90,9 @@
   border: 0;
   resize: vertical;
   background: transparent;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  line-height: 1.5;
+  font-family: var(--font-chat);
+  font-size: 17px;
+  line-height: 1.6;
   color: var(--ink);
 }
 .area::placeholder {
@@ -218,8 +218,8 @@
 }
 .exPreview {
   overflow: hidden;
-  font-family: var(--font-serif);
-  font-size: 17px;
+  font-family: var(--font-chat);
+  font-size: 15px;
   color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;

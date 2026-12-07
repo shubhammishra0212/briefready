@@ -48,7 +48,7 @@ export function SourceSheet({
               {s ? (
                 <>
                   <p className="text-[14px] font-semibold text-muted">Where the client said it</p>
-                  <p className="rounded-md bg-paper px-3 py-3 font-serif text-[17px] leading-relaxed">
+                  <p className="rounded-md bg-paper px-3 py-3 font-chat text-[16px] leading-relaxed">
                     {s.pre}
                     <mark className="rounded bg-[rgba(17,17,17,0.12)] px-0.5 text-ink">
                       {s.hit}

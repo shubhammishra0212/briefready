@@ -8,6 +8,8 @@
  */
 import { canon } from "./canon";
 import { runRules } from "./deterministic";
+import { clauses } from "./deterministic/clauses";
+import { aiSettled } from "./deterministic/settled";
 import { ASK, DECISIONS, labelItems } from "./label";
 import { buildChecklist, buildSummary } from "./render/brief";
 import { buildQuestions } from "./render/questions";
@@ -36,10 +38,13 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
   const hits: Hit[] = [...rules.hits];
 
   // AI candidates are only ever extra quotes. Each one must pass verify.ts;
-  // the label is still decided below by code.
+  // the label is still decided below by code. The group comes from our own
+  // decision list, never from the model, and a quote only counts as stated
+  // when its words settle it (settled.ts); otherwise it is Unclear.
   let aiBlocked = 0;
   let aiAccepted = 0;
-  const known = new Set(DECISIONS.map((d) => d.id));
+  const byId = new Map(DECISIONS.map((d) => [d.id, d]));
+  const cl = opts.aiCandidates?.length ? clauses(original) : [];
   for (const cand of opts.aiCandidates ?? []) {
     const r = verifyQuote(original, cand.quote, {
       value: cand.value,
@@ -55,14 +60,18 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
     );
     if (overlapsRule) continue; // rules already cover these words
     aiAccepted++;
-    const decisionId = known.has(cand.decisionId) ? cand.decisionId : "other";
+    const decision = byId.get(cand.decisionId);
+    const decisionId = decision ? decision.id : "other";
+    const check = aiSettled(original, cl, r.evidence.span, decisionId);
     hits.push({
       decisionId,
-      group: cand.group,
+      group: (decision?.group ?? "other") as Group,
       span: r.evidence.span,
-      strength: "definite",
+      strength: check.settled ? "definite" : "vague",
       rule: `ai:${decisionId}`,
-      why: `Found with AI help, then checked by code: the client wrote "${r.evidence.quote}".`,
+      why: check.settled
+        ? `Found with AI help, then checked by code: the client wrote "${r.evidence.quote}".`
+        : check.why,
       value: cand.value ?? r.evidence.quote,
       title: decisionId === "other" ? "Also mentioned" : undefined,
     });

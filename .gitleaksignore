@@ -1,0 +1,3 @@
+# Reviewed false positives. Each line is a gitleaks fingerprint (commit:file:rule:line).
+# A made-up AUTH_SECRET used only in tests, never a real key (replaced in later commits).
+5e9931cfe0bae2b3edf83f49b630fd156272477e:tests/unit/session.test.ts:generic-api-key:17

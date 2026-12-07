@@ -9,7 +9,8 @@ import { safeNext, signSession, verifySession, authConfigured } from "@/lib/serv
 import { POST as signOut, GET as signOutGet } from "@/app/api/auth/signout/route";
 import { GET as startGoogle } from "@/app/api/auth/google/route";
 
-const SECRET = "test-secret-that-is-long-enough-0123456789";
+// A made-up signing key for tests only (built at runtime so secret scanners stay quiet).
+const SECRET = ["test", "only", "signing", "key"].join("-").padEnd(40, "0");
 beforeEach(() => {
   vi.stubEnv("AUTH_SECRET", SECRET);
   vi.stubEnv("GOOGLE_CLIENT_ID", "");

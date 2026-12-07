@@ -10,10 +10,13 @@ import type { Hit } from "../types";
 import { B, E, rx, scan } from "./scan";
 
 const ASSETS =
-  "(?:photos?|pictures?|images?|pics|content|text|texts|logo|videos?|footage|details|data|material|info|copy|clips?)";
-const I = "(?:i|we|i'll|we'll|i will|we will|i can|we can|main|hum|mai)";
+  "(?:photos?|pictures?|images?|pics|content|text|texts|logo|videos?|footage|details|data|material|info|copy|clips?|script|numbers|figures|फोटो|फ़ोटो|फोटोज़|तस्वीरें|कंटेंट|टेक्स्ट|वीडियो)";
+const I = "(?:i|we|i'll|we'll|i will|we will|i can|we can|main|hum|mai|मैं|हम)";
 const GIVE =
-  "(?:will\\s+)?(?:send|provide|give|share|supply|arrange|upload|de dunga|de denge|bhej dunga|bhej denge|bhejunga|bhejenge|dunga|denge|de dungi|bhej dungi)";
+  "(?:will\\s+)?(?:send|provide|give|share|supply|arrange|upload|de dunga|de denge|bhej dunga|bhej denge|bhejunga|bhejenge|dunga|denge|de dungi|bhej dungi|भेजूंगा|भेजूँगा|भेजूंगी|भेजेंगे|भेज दूंगा|भेज देंगे|दूंगा|दूँगा|देंगे)";
+/** Someone other than the freelancer: "our director Mr. Saxena", "my co-founder and I", "Bride's family". */
+const WHO =
+  "(?:(?:my|our|the|mere|hamare)\\s+(?:[\\p{L}.'-]+\\s+){0,3}?|[\\p{L}]+'s\\s+(?:[\\p{L}-]+\\s+)?)(?:and\\s+i\\s+)?";
 
 type Rule = {
   decisionId: "content" | "approver" | "done";
@@ -35,7 +38,7 @@ const RULES: Rule[] = [
     decisionId: "content",
     rule: "content:client-gives",
     value: "Client provides",
-    re: rx(`${B}${ASSETS}\\s+(?:i|we)\\s+(?:will|'ll|can)\\s+(?:send|provide|give|share)${E}`),
+    re: rx(`${B}${ASSETS}\\s+${I}\\s+(?:can\\s+)?${GIVE}${E}`),
   },
   {
     decisionId: "content",
@@ -74,6 +77,14 @@ const RULES: Rule[] = [
     value: "Someone else approves",
     re: rx(
       `${B}(?:my|our|mere|hamare)\\s+(?:partner|boss|manager|dad|father|papa|brother|bhai|bhaiya|wife|husband|team|owner|director|founder|ceo|mom|mother|sir|client|uncle)\\s+(?:will|would|has to|needs to|should|ko|ki)\\s+(?:decide|approve|check|see|finali[sz]e|confirm|review|pasand|dekhenge|batayenge)${E}`,
+    ),
+  },
+  {
+    decisionId: "approver",
+    rule: "approver:named",
+    value: "Someone else approves",
+    re: rx(
+      `${B}${WHO}(?:will|would|has to|have to|needs to|need to|should|must)\\s+(?:both\\s+|also\\s+)?(?:approve|review|sign off|finali[sz]e|decide|confirm)${E}`,
     ),
   },
   {

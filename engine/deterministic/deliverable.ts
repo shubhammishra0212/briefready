@@ -9,9 +9,10 @@ import type { Canon } from "../canon";
 import type { DeliverableKind, Hit } from "../types";
 import { B, E, rx, scan } from "./scan";
 
-const NOUNS: Record<Exclude<DeliverableKind, "other">, string[]> = {
+const NOUNS: Record<DeliverableKind, string[]> = {
   website: [
     "website",
+    "वेबसाइट",
     "websites",
     "web site",
     "site",
@@ -35,9 +36,20 @@ const NOUNS: Record<Exclude<DeliverableKind, "other">, string[]> = {
     "vebsite",
     "websit",
   ],
-  app: ["app", "mobile app", "android app", "ios app", "iphone app", "application", "apps"],
+  app: [
+    "app",
+    "ऐप",
+    "एप",
+    "mobile app",
+    "android app",
+    "ios app",
+    "iphone app",
+    "application",
+    "apps",
+  ],
   logo: [
     "logo",
+    "लोगो",
     "logos",
     "logo design",
     "brand identity",
@@ -50,6 +62,9 @@ const NOUNS: Record<Exclude<DeliverableKind, "other">, string[]> = {
   ],
   video: [
     "video",
+    "वीडियो",
+    "रील",
+    "रील्स",
     "videos",
     "reel",
     "reels",
@@ -76,6 +91,7 @@ const NOUNS: Record<Exclude<DeliverableKind, "other">, string[]> = {
     "posts",
     "carousel",
     "carousels",
+    "पोस्ट",
   ],
   print: [
     "poster",
@@ -94,6 +110,17 @@ const NOUNS: Record<Exclude<DeliverableKind, "other">, string[]> = {
     "label design",
     "pamphlet",
     "standee",
+    "पोस्टर",
+    "ब्रोशर",
+  ],
+  other: [
+    "pitch deck",
+    "pitch decks",
+    "investor deck",
+    "slide deck",
+    "presentation",
+    "presentations",
+    "ppt",
   ],
 };
 
@@ -131,7 +158,7 @@ export function findDeliverables(original: string, c: Canon): Hit[] {
     end = start + cut.length;
     // a bare "site" or "posts" needs some help to count (avoid "on site", "blog posts")
     if (
-      (noun === "site" || noun === "posts" || noun === "application") &&
+      (noun === "site" || noun === "posts" || noun === "पोस्ट" || noun === "application") &&
       cut.split(/\s+/).length < 2
     ) {
       continue;

@@ -33,8 +33,8 @@ function score(set: Labelled[]) {
 
 describe("rules on hand-labelled synthetic sets", () => {
   for (const [name, set, floor] of [
-    ["dev", DEV, 0],
-    ["held-out", HELDOUT, 0],
+    ["dev", DEV, 42],
+    ["held-out", HELDOUT, 36],
   ] as const) {
     it(`${name}: finds what the client touched`, () => {
       const s = score(set);

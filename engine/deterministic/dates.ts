@@ -41,6 +41,11 @@ const HINGLISH: { re: RegExp; days?: number; label: string }[] = [
   },
 ];
 
+/** "on the 18th", "by the 3rd": a day of the month with no month named. */
+const ORDINAL_DAY = rx(
+  `(?<=${B}(?:on|by|before|till|until)\\s+)the\\s+(?:[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)${E}`,
+);
+
 const FESTIVALS = rx(
   `${B}(?:diwali|deepawali|holi|eid|christmas|xmas|new year|navratri|durga puja|dussehra|raksha bandhan|rakhi|pongal|onam|lohri|karva chauth|ganesh chaturthi|valentine'?s day|black friday)(?:\\s+(?:se\\s+pehle|se\\s+pahle|tak|before|ke\\s+pehle))?${E}`,
 );
@@ -104,7 +109,11 @@ export function findDates(original: string, c: Canon, cl: Clause[], opts: DateOp
     const text = original.slice(span.start, span.end);
     if (/^\d{1,2}$/.test(text.trim())) continue; // a lone number is not a date
     // a length ("30 sec", "2 minutes") or a clock time alone is not a deadline
-    if (/^\s*\d+\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|h|hrs?|hours?)\s*$/i.test(text))
+    if (
+      /^\s*(?:about|around|approx\.?|roughly|~)?\s*\d+\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|h|hrs?|hours?)\s*$/i.test(
+        text,
+      )
+    )
       continue;
     const known =
       r.start.isCertain("day") || r.start.isCertain("weekday") || r.start.isCertain("month");
@@ -132,6 +141,7 @@ export function findDates(original: string, c: Canon, cl: Clause[], opts: DateOp
     }
   }
 
+  for (const m of scan(c, ORDINAL_DAY)) add(m.span, undefined, "date:day-of-month", true);
   for (const m of scan(c, FESTIVALS)) add(m.span, undefined, "date:festival", true);
 
   return hits.sort((a, b) => a.span.start - b.span.start);

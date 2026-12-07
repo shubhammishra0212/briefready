@@ -15,6 +15,7 @@ import { findLinks } from "./links";
 import { findMoney } from "./money";
 import { findRoles } from "./roles";
 import { contains, overlaps } from "./scan";
+import { findTerms } from "./terms";
 import { findVague } from "./vague";
 
 export type RulesResult = {
@@ -40,13 +41,22 @@ export function runRules(
   const links = findLinks(original, c, cl);
   const roles = findRoles(original, c);
   const labelled = findLabelled(original, cl);
+  const terms = findTerms(original, c);
   const { flags, hits: vagueHits } = findVague(original, c);
 
   // a number that is really a budget or a date is not also a count
   const cleanCounts = counts.filter((h) => !money.some((m) => overlaps(m.span, h.span)));
   // a feature word inside the deliverable clipping ("online store") stays part of it
+  // "Payment 50% advance" is payment terms, not a payment feature
+  const termClauses = terms
+    .filter((t) => t.decisionId === "payment")
+    .map((t) => cl.find((x) => x.start <= t.span.start && t.span.start < x.end));
   const cleanFeatures = features.filter(
     (f) =>
+      !(
+        f.title === "Payments" &&
+        termClauses.some((x) => x && x.start <= f.span.start && f.span.start < x.end)
+      ) &&
       !deliverables.some(
         (d) =>
           d.span.start <= f.span.start &&
@@ -69,6 +79,7 @@ export function runRules(
     ...links,
     ...roles,
     ...labelled,
+    ...terms,
   ];
   // "maybe a blog": a hedge just before a stated thing makes it Unclear, not Confirmed
   const hedged = applyHedges(original, c, cl, definite);

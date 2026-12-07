@@ -45,11 +45,23 @@ const NOUNS: Record<string, NounInfo> = {};
 const add = (decisionId: string, noun: string, words: string[]) => {
   for (const w of words) NOUNS[w] = { decisionId, noun };
 };
-add("quantity", "pages", ["pages", "page", "pg", "pgs", "webpages", "web pages"]);
+add("quantity", "pages", ["pages", "page", "pg", "pgs", "webpages", "web pages", "पेज", "पन्ने"]);
+add("quantity", "slides", ["slides", "slide"]);
 add("quantity", "screens", ["screens", "screen"]);
 add("quantity", "products", ["products", "product", "items", "skus", "sku"]);
-add("quantity", "videos", ["videos", "video", "reels", "reel", "shorts", "short videos", "edits"]);
-add("quantity", "posts", ["posts", "post", "creatives", "carousels", "stories"]);
+add("quantity", "videos", [
+  "videos",
+  "video",
+  "reels",
+  "reel",
+  "shorts",
+  "short videos",
+  "edits",
+  "वीडियो",
+  "रील",
+  "रील्स",
+]);
+add("quantity", "posts", ["posts", "post", "creatives", "carousels", "stories", "पोस्ट"]);
 add("quantity", "concepts", [
   "logo concepts",
   "concepts",

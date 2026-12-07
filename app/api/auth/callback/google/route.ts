@@ -12,18 +12,10 @@ import {
   oauthCookieOptions,
   siteOrigin,
 } from "@/lib/server/google";
+import { readCookie } from "@/lib/server/request";
 import { safeNext, SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
-
-function readCookie(request: Request, name: string): string | undefined {
-  const raw = request.headers.get("cookie") ?? "";
-  for (const part of raw.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === name) return decodeURIComponent(v.join("="));
-  }
-  return undefined;
-}
 
 export async function GET(request: Request) {
   const origin = siteOrigin(request);

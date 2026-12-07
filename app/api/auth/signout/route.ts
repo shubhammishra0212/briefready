@@ -1,7 +1,8 @@
 /* Sign out: a same-site POST clears the session cookie. GET does nothing. */
 import { NextResponse } from "next/server";
 import { siteOrigin } from "@/lib/server/google";
-import { sameOrigin, SESSION_COOKIE, sessionCookieOptions } from "@/lib/server/session";
+import { sameOrigin } from "@/lib/server/request";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 

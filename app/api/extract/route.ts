@@ -1,7 +1,8 @@
 /*
  * POST /api/extract — the only server route.
  *
- * Locked down in this order: same-origin only, JSON only, body ≤ 32 KB,
+ * Locked down in this order: same-origin only, JSON only, body ≤ 32 KB
+ * (read no further than that, however it is sent),
  * strict schema (text ≤ 8,000 chars, nothing extra), AI switched on,
  * rate limits, then one bounded model call. Every refusal is a generic
  * { fallback: true, reason } so the browser falls back to rules only.
@@ -12,6 +13,7 @@
 import { ExtractRequest, MAX_BODY_BYTES, type FallbackReason } from "@/lib/ai/contract";
 import { extractCandidates } from "@/lib/server/extract";
 import { allow, limiter, visitorKey } from "@/lib/server/ratelimit";
+import { isJson, readBody, sameOrigin } from "@/lib/server/request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,36 +36,15 @@ function reply(status: number, body: object, started: number, outcome: string, c
 const fallback = (status: number, reason: FallbackReason, started: number) =>
   reply(status, { fallback: true, reason }, started, reason);
 
-function sameOrigin(request: Request): boolean {
-  const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return false;
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!origin || !host) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(request: Request) {
   const started = Date.now();
 
   if (!sameOrigin(request)) return fallback(403, "invalid", started);
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
-    return fallback(415, "invalid", started);
-  const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > MAX_BODY_BYTES) return fallback(413, "invalid", started);
+  if (!isJson(request)) return fallback(415, "invalid", started);
 
-  let raw: string;
-  try {
-    raw = await request.text();
-  } catch {
-    return fallback(400, "invalid", started);
-  }
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES)
-    return fallback(413, "invalid", started);
+  const raw = await readBody(request, MAX_BODY_BYTES);
+  if (raw === "too-large") return fallback(413, "invalid", started);
+  if (raw === null) return fallback(400, "invalid", started);
 
   let body: unknown;
   try {
@@ -81,7 +62,9 @@ export async function POST(request: Request) {
   // never call the model without a working rate limit (fail closed)
   const l = limiter();
   if (!l) return fallback(200, "disabled", started);
-  const verdict = await allow(l, await visitorKey(request));
+  const key = await visitorKey(request);
+  if (!key) return fallback(200, "error", started);
+  const verdict = await allow(l, key);
   if (verdict === "limited") return fallback(429, "rate_limited", started);
   if (verdict !== "ok") return fallback(200, "error", started);
 

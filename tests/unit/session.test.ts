@@ -4,13 +4,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { identityFrom } from "@/lib/server/google";
-import {
-  safeNext,
-  sameOrigin,
-  signSession,
-  verifySession,
-  authConfigured,
-} from "@/lib/server/session";
+import { sameOrigin } from "@/lib/server/request";
+import { safeNext, signSession, verifySession, authConfigured } from "@/lib/server/session";
 import { POST as signOut, GET as signOutGet } from "@/app/api/auth/signout/route";
 import { GET as startGoogle } from "@/app/api/auth/google/route";
 

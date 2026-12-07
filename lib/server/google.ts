@@ -22,7 +22,9 @@ export const oauthCookieOptions = {
 
 /** AUTH_URL pins the public address (it must match the redirect URI registered with Google). */
 export function siteOrigin(request: Request): string {
-  return process.env.AUTH_URL?.replace(/\/$/, "") ?? new URL(request.url).origin;
+  // An empty AUTH_URL (as .env.example ships it) means "not set".
+  const pinned = process.env.AUTH_URL?.trim().replace(/\/$/, "");
+  return pinned || new URL(request.url).origin;
 }
 
 export function google(request: Request): Google | null {

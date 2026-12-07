@@ -87,7 +87,8 @@ export default function HowItWorks() {
           </p>
           <p>
             Signing in gives you your own panel and settings. It doesn&rsquo;t mean we keep your
-            messages: they are never saved, signed in or not.
+            messages: we never do, signed in or not. You can choose to save a client&rsquo;s chat in
+            your own Google Drive, and add their replies to it.
           </p>
         </Section>
 

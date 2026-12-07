@@ -78,8 +78,8 @@ export default async function Login({
           </Link>
 
           <p className="mt-10 text-[14px] leading-relaxed text-muted">
-            We receive your name and email address from Google, nothing else. Your messages are
-            never saved.{" "}
+            We receive your name and email address from Google, nothing else. We never keep your
+            messages.{" "}
             <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4">
               Privacy
             </Link>

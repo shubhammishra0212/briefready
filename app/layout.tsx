@@ -31,7 +31,7 @@ const kalam = Kalam({
 export const metadata: Metadata = {
   title: "BriefReady — know what your client actually asked for",
   description:
-    "Paste a client's message. See what they actually said, word for word, what they left vague and what to ask before you quote. Nothing you paste is saved.",
+    "Paste a client's message. See what they actually said, word for word, what they left vague and what to ask before you quote. We never keep what you paste.",
   referrer: "no-referrer",
 };
 

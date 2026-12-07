@@ -14,15 +14,15 @@ export default function Privacy() {
       <main className="pb-8">
         <PageHead
           title="Privacy"
-          lead="Your client’s message is never saved. This page says exactly what does leave your browser, and what we keep."
+          lead="We never keep your client’s message. This page says exactly what leaves your browser, where it goes, and what we keep."
         />
 
         <Section title="Your client’s message">
           <p>
             The review is built by code running in your browser. The message you paste is not sent
-            to our server, is not saved, and is not put in the page address. Refreshing the page or
-            pressing &ldquo;Start over&rdquo; clears it. This is the same whether or not you are
-            signed in.
+            to our server, is not saved by us, and is not put in the page address. Refreshing the
+            page or pressing &ldquo;Start over&rdquo; clears it. This is the same whether or not you
+            are signed in.
           </p>
           {aiAvailable ? (
             <>
@@ -55,8 +55,9 @@ export default function Privacy() {
         <Section title="Your account">
           <p>
             Signing in is optional and uses Google. We ask Google only for your account ID, your
-            name and your email address. We don&rsquo;t get your password or access to your Gmail,
-            Drive or contacts.
+            name and your email address. We don&rsquo;t get your password or access to your Gmail or
+            contacts. Access to Google Drive is asked for separately, only if you choose to save a
+            client (see below).
           </p>
           <p>
             There is no user database. Your name and email are kept only in a signed cookie in your
@@ -65,14 +66,43 @@ export default function Privacy() {
           </p>
         </Section>
 
+        <Section title="Saved clients (optional, signed in)">
+          <p>
+            If you choose <strong>Save to client</strong>, BriefReady asks Google for access to its
+            own app folder in your Google Drive. That folder is hidden: it doesn&rsquo;t appear in
+            your Drive, and the permission covers only that folder, not your other files.
+          </p>
+          <p>
+            Each client is one file there: the name you gave them and the messages you added, with
+            dates. Your browser reads and writes those files directly with Google; they never pass
+            through our server and we never keep a copy. The brief is rebuilt from the messages each
+            time, so it isn&rsquo;t stored.
+          </p>
+          <p>
+            To let your browser reach Google, our server keeps a Google key for that folder (a
+            refresh token) encrypted in a cookie in your browser, and swaps it for a short-lived one
+            when you open the panel. It logs only whether that worked.
+          </p>
+          <p>
+            You can delete every saved client, or disconnect Drive, from your Account page.
+            Disconnecting tells Google to cancel BriefReady&rsquo;s access. Files you didn&rsquo;t
+            delete stay in your Drive; you can remove them in Google Drive under Settings, Manage
+            apps, BriefReady, &ldquo;Delete hidden app data&rdquo;.
+          </p>
+        </Section>
+
         <Section title="What is kept in your browser">
           <ul className="list-disc space-y-2 pl-6 marker:text-muted">
             <li>Two settings: Plain view, and the AI switch (on or off).</li>
             <li>How many free reviews you have used, as a number.</li>
             <li>When signed in, the sign-in cookie described above.</li>
+            <li>If you connect Google Drive, the encrypted Drive cookie described above.</li>
           </ul>
           <p>
-            None of these ever contain message text. There are no analytics and no tracking cookies.
+            None of these ever contain message text. One exception lasts a few seconds: if you
+            connect Drive in the middle of saving, the message waits in this tab&rsquo;s session
+            storage while you are at Google, and is deleted the moment you are back. There are no
+            analytics and no tracking cookies.
           </p>
         </Section>
 

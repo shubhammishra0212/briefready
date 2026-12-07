@@ -15,9 +15,11 @@ const PATTERNS = [
   ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
   ["Private key block", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ["Vercel token", /\bvercel_[A-Za-z0-9]{20,}/i],
+  ["Google OAuth client secret", /\bGOCSPX-[A-Za-z0-9_-]{20,}/],
+  ["JSON web token", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
   [
     "Secret assigned in env style",
-    /^\s*(?:ANTHROPIC_API_KEY|UPSTASH_REDIS_REST_TOKEN)\s*=\s*["']?[A-Za-z0-9_\-]{12,}/m,
+    /^\s*(?:ANTHROPIC_API_KEY|UPSTASH_REDIS_REST_TOKEN|AUTH_SECRET|GOOGLE_CLIENT_SECRET|VERCEL_OIDC_TOKEN)\s*=\s*["']?[A-Za-z0-9_\-+/=.]{12,}/m,
   ],
 ];
 

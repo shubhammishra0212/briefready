@@ -1,0 +1,24 @@
+Red Pen (Improvement 3). Measured 8 December 2026.
+Briefs are SYNTHETIC: written by us (dev, held-out) or by the independent agent,
+to look like AI-written briefs. They are NOT recorded ChatGPT output. The spec's
+metric is on recorded AI briefs from the test requests; those still need to be
+generated and saved, labelled "recorded".
+Baseline: there was no checker. Every claim had to be checked by hand (0 caught by the tool).
+
+                    unsupported caught   supported wrongly struck   left Unchecked
+dev (3 briefs)      8 of 8               0 of 4                     1 of 13 lines
+held-out (5)        12 of 12             0 of 10                    0 of 22
+  (my own sets; I read them while writing the checker)
+INDEPENDENT (8)     13 of 16             5 of 23                    9 of 47
+  (engine frozen at 0748a85, first run)
+
+Independent wrong strikes: "Logo for tea brand…" (matched the client's question
+about packaging for the same brand: a bug), "Earthy colour palette, simple look"
+(client: "nothing too fancy"), "Length: 20-25 seconds each", two lines of a
+social-media scope. Misses: "Posting handled by freelancer", "Printing and
+delivery of 500 cards" (both Unchecked, not struck), "New logo design".
+
+After the first independent run, one bug fix (matching what the client asked
+about or said no to by the thing's head word, not any shared word): independent
+13 of 16 caught, 4 of 23 wrongly struck, 9 of 47 unchecked. This number is no
+longer unseen.

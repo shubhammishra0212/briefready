@@ -14,7 +14,7 @@ import {
   PEN_DEV,
   PEN_HELDOUT,
 } from "./improvement-sets";
-import { CAREFUL_INDEPENDENT, IMPLIED_INDEPENDENT } from "./independent-sets";
+import { CAREFUL_INDEPENDENT, IMPLIED_INDEPENDENT, PEN_INDEPENDENT } from "./independent-sets";
 
 describe("improvement metrics (synthetic sets)", () => {
   for (const [name, set] of [
@@ -49,6 +49,7 @@ describe("improvement metrics (synthetic sets)", () => {
   for (const [name, set] of [
     ["dev", PEN_DEV],
     ["held-out", PEN_HELDOUT],
+    ["independent", PEN_INDEPENDENT],
   ] as const) {
     it(`red pen, ${name}`, () => {
       const s = scorePen(set);

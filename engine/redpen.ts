@@ -89,7 +89,7 @@ function judgeFact(fact: Item, client: Review): Claim {
       reason: "This is set in your quote, not something the client asks for.",
     };
 
-  const asked = client.clientAsked.find((i) => sameFact(fact, i) || sameWords(fact, i));
+  const asked = client.clientAsked.find((i) => sameThing(fact, i.title, i.evidence?.quote));
   if (asked?.evidence)
     return {
       ...base,
@@ -98,7 +98,7 @@ function judgeFact(fact: Item, client: Review): Claim {
       client: asked.evidence,
     };
   const no = client.notIncluded.find(
-    (x) => x.evidence && sameWordsText(q, x.text, x.evidence.quote),
+    (x) => x.evidence && sameThing(fact, x.text, x.evidence.quote),
   );
   if (no?.evidence)
     return {
@@ -161,14 +161,15 @@ function judgeFact(fact: Item, client: Review): Claim {
   return { ...base, verdict: "not_in_message", reason: "The client never mentioned this." };
 }
 
-/** The same thing said in other words the rules don't know: compare content words. */
-function sameWords(fact: Item, other: Item): boolean {
-  return sameWordsText(fact.evidence?.quote ?? "", other.title ?? "", other.evidence?.quote ?? "");
-}
-function sameWordsText(q: string, ...others: string[]): boolean {
-  const a = words(q);
-  const b = new Set(others.flatMap(words));
-  return a.length > 0 && a.some((w) => b.has(w));
+/**
+ * Is this the same thing the client asked about or said no to? A feature by its
+ * name; anything else by its head word ("logo" in "Logo for tea brand"), so a
+ * shared "tea brand" never makes a logo the packaging they asked about.
+ */
+function sameThing(fact: Item, title?: string, quote?: string): boolean {
+  if (fact.decisionId === "features" && fact.title && fact.title === title) return true;
+  const head = words(fact.evidence?.quote ?? "")[0];
+  return Boolean(head) && words(`${title ?? ""} ${quote ?? ""}`).includes(head);
 }
 
 /** A part with no fact the rules know: judge it by whether its words are in the message. */

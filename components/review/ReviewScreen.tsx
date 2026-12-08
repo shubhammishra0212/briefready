@@ -46,7 +46,8 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner, top 
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
 
-  const { lines } = useMemo(() => applyEdits(review, edits), [review, edits]);
+  const { lines, excluded: gateNo } = useMemo(() => applyEdits(review, edits), [review, edits]);
+  const excluded = useMemo(() => [...review.notIncluded, ...gateNo], [review, gateNo]);
   const base = useMemo(() => baseQuestions(review, edits), [review, edits]);
   const list = useQuestionList(base);
   const ready = readiness(lines, list.now.length + list.later.length);
@@ -97,7 +98,7 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner, top 
       {
         original: review.original,
         checklist,
-        notIncluded: review.notIncluded,
+        notIncluded: excluded,
         clientAsked: review.clientAsked,
       },
       list.now,
@@ -223,6 +224,19 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner, top 
         onSelect={select}
         onSave={onSave}
         onRemove={onRemove}
+        onAnswer={(g, answer) =>
+          pushEdit(
+            { kind: "gate", gateId: g.id, answer },
+            answer === "yes" && g.dependents.length > 0
+              ? `"${g.title}" opened ${g.dependents.length} more ${g.dependents.length === 1 ? "question" : "questions"}.`
+              : answer === "yes"
+                ? `"${g.title}": marked yes.`
+                : answer === "no"
+                  ? `"${g.title}" moved to Not included.`
+                  : `"${g.title}" stays a question for the client.`,
+          )
+        }
+        excluded={excluded}
       />
     ),
     questions: (

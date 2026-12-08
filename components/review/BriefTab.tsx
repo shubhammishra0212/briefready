@@ -1,9 +1,11 @@
 "use client";
-import { Ban, ChevronRight, MessageCircleQuestion } from "lucide-react";
+import { Ban, ChevronRight, MessageCircleQuestion, RotateCcw, Shapes, X } from "lucide-react";
 import { DECISIONS } from "@/engine/label";
-import type { Line } from "@/engine/provenance";
-import type { Group, Review } from "@/engine/types";
+import type { GateAnswer, Line } from "@/engine/provenance";
+import type { DeliverableKind, Excluded, Gate, Group, Review } from "@/engine/types";
+import { GatesSection } from "./GatesSection";
 import { BlackBar, Clipping } from "../marks/Marks";
+import { Button } from "../ui/Button";
 import { Why } from "../ui/Why";
 import { ItemRow } from "./ItemRow";
 
@@ -32,10 +34,35 @@ type Props = {
   onSelect: (id: string) => void;
   onSave: (line: Line, text: string) => void;
   onRemove: (line: Line) => void;
+  onAnswer: (gate: Gate, answer: GateAnswer) => void;
+  /** What isn't included: the client's own no's, then the user's No answers. */
+  excluded: Excluded[];
 };
 
-export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove }: Props) {
-  const visible = lines.filter((l) => !l.removed && !QUOTE_DECISIONS.has(l.decisionId));
+const KIND_WORD: Record<DeliverableKind, string> = {
+  website: "Website",
+  app: "App",
+  logo: "Logo and brand",
+  video: "Video",
+  social: "Social media",
+  print: "Print design",
+  other: "Other",
+};
+
+export function BriefTab({
+  review,
+  lines,
+  selectedId,
+  onSelect,
+  onSave,
+  onRemove,
+  onAnswer,
+  excluded,
+}: Props) {
+  const visible = lines.filter((l) => !l.removed && !QUOTE_DECISIONS.has(l.decisionId) && !l.gate);
+  const main = lines.find(
+    (l) => l.decisionId === "deliverable" && l.label === "confirmed" && l.evidence,
+  );
 
   return (
     <div className="@container space-y-8">
@@ -68,6 +95,17 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
           );
         })}
       </p>
+
+      {review.kind && main?.evidence ? (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
+          <Shapes size={16} aria-hidden="true" className="text-muted" />
+          <span className="font-semibold">{KIND_WORD[review.kind]} job</span>
+          <span className="text-muted">because they wrote</span>
+          <button type="button" onClick={() => onSelect(main.id)} aria-label="Show where">
+            <Clipping text={main.evidence.quote} />
+          </button>
+        </p>
+      ) : null}
 
       {review.clientAsked.length > 0 ? (
         <section
@@ -124,7 +162,17 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
         );
       })}
 
-      {review.notIncluded.length > 0 ? (
+      <GatesSection
+        gates={review.gates ?? []}
+        lines={lines}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        onAnswer={onAnswer}
+        onSave={onSave}
+        onRemove={onRemove}
+      />
+
+      {excluded.length > 0 ? (
         <section aria-labelledby="not-included">
           <h3
             id="not-included"
@@ -134,16 +182,36 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
             Not included unless confirmed
           </h3>
           <ul>
-            {review.notIncluded.map((x) => (
+            {excluded.map((x) => (
               <li
                 key={x.id}
                 className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-line py-3 last:border-b-0 sm:grid-cols-[132px_minmax(0,1fr)_auto]"
               >
                 <span className="text-[15px] font-semibold">{x.text}</span>
                 <span className="col-start-1 row-start-2 min-w-0 sm:col-start-2 sm:row-start-1">
-                  {x.evidence ? <Clipping text={x.evidence.quote} /> : null}
+                  {x.careful === "gate_no" ? (
+                    <span className="inline-flex items-center gap-1.5 text-[15px] text-muted">
+                      <X size={15} strokeWidth={2.5} aria-hidden="true" />
+                      You answered No
+                    </span>
+                  ) : x.evidence ? (
+                    <Clipping text={x.evidence.quote} />
+                  ) : null}
                 </span>
-                <span className="col-start-2 row-start-1 sm:col-start-3">
+                <span className="col-start-2 row-start-1 flex items-center gap-1 sm:col-start-3">
+                  {x.careful === "gate_no" ? (
+                    <Button
+                      variant="ghost"
+                      className="px-3 text-[14px]"
+                      onClick={() => {
+                        const g = review.gates?.find((y) => `gate-no-${y.id}` === x.id);
+                        if (g) onAnswer(g, "unsure");
+                      }}
+                    >
+                      <RotateCcw size={15} aria-hidden="true" />
+                      Ask again
+                    </Button>
+                  ) : null}
                   <Why text={x.why} />
                 </span>
               </li>

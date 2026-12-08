@@ -34,7 +34,8 @@ export function CopyBar({
                   Start over?
                 </AlertDialog.Title>
                 <AlertDialog.Description className="mt-2 text-[15px] text-muted">
-                  This clears the message, the brief and your edits from this screen. We never kept a copy.
+                  This clears the message, the brief and your edits from this screen. We never kept
+                  a copy.
                 </AlertDialog.Description>
                 <div className="mt-5 flex justify-end gap-2">
                   <AlertDialog.Cancel asChild>

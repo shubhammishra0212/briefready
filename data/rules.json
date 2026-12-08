@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Gated rules for 'Because you wrote…'. A rule fires only on the client's own words (trigger), for the kinds of job it fits, and not if the message already settles it (unless). It asks ONE question first; its dependents open only if the answer is Yes. Patterns run on canonical text (lower case, single spaces). Written 8 December 2026 before measuring on the independent set.",
+  "about": "Gated rules for 'Because you wrote…'. A rule fires only on the client's own words (trigger), for the kinds of job it fits, and not if the message already settles it (unless). It asks ONE question first; its dependents open only if the answer is Yes. Patterns run on canonical text (lower case, single spaces). Written 8 December 2026 before measuring on the independent set. Questions were reworded to yes/no on the same day after the first measurement, so Yes can open the follow-ups.",
   "packs": {
     "website": "Website and app",
     "logo": "Logo, brand and print",
@@ -11,13 +11,10 @@
       "id": "pay-on-site",
       "pack": "website",
       "title": "Payment on the site",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "sell (?:\\w+ )?online|sell (?:my|our) \\w+ online|buy (?:it |them )?(?:directly|online)|online (?:store|shop|orders?)|e-?commerce|take orders|order online|place orders|cash on delivery|\\bcod\\b|delivery orders|online payments?",
       "unless": "razorpay|stripe|paytm|payment gateway|\\bupi\\b|pay on (?:the )?(?:site|website|app)",
-      "question": "You wrote \"{quote}\". Will customers pay on the site itself, or pay you another way, like cash or UPI on WhatsApp?",
+      "question": "You wrote \"{quote}\". Will customers pay on the site itself?",
       "dependents": [
         {
           "id": "payment-methods",
@@ -45,13 +42,16 @@
       "id": "domain",
       "pack": "website",
       "title": "Domain name",
-      "kinds": [
-        "website"
-      ],
+      "kinds": ["website"],
       "trigger": "\\b(?:website|web site|site|landing page|online store|online shop|e-?commerce|portfolio|webpage)\\b",
       "unless": "domain|already (?:have|got) (?:a |the |our )?(?:site|website)|existing (?:site|website)|redesign|revamp|old (?:site|website)|current (?:site|website)|outdated",
-      "question": "You wrote \"{quote}\". Do you already have a domain name (like yourshop.in), or should I help you buy one?",
+      "question": "You wrote \"{quote}\". Should I set up the domain name and hosting (like yourshop.in)?",
       "dependents": [
+        {
+          "id": "domain-name",
+          "title": "Domain name",
+          "question": "Which name would you like, and is it free to register?"
+        },
         {
           "id": "hosting",
           "title": "Hosting",
@@ -68,12 +68,9 @@
       "id": "product-content",
       "pack": "website",
       "title": "Product details",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "\\bproducts?\\b|catalog(?:ue)?|online (?:store|shop)|e-?commerce|sell (?:\\w+ )?online|buy (?:it |them )?(?:directly|online)",
-      "question": "You wrote \"{quote}\". Who will provide the product photos, names and prices, and how many products to start with?",
+      "question": "You wrote \"{quote}\". Should I add the product photos, names and prices for you?",
       "dependents": [
         {
           "id": "product-photos",
@@ -91,12 +88,9 @@
       "id": "booking-flow",
       "pack": "website",
       "title": "How bookings work",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "appointments?|\\bbookings?\\b|book (?:a |the )?(?:slot|table|session|class|appointment)s?|slot booking|booking slots|reservations?|book online|book slots",
-      "question": "You wrote \"{quote}\". How should a booking work: pick a slot, get a confirmation, cancel or reschedule?",
+      "question": "You wrote \"{quote}\". Should each booking get a confirmation, with a way to cancel or reschedule?",
       "dependents": [
         {
           "id": "reminders",
@@ -121,7 +115,7 @@
       "title": "Second language",
       "trigger": "\\b(?:hindi|marathi|tamil|telugu|bengali|bangla|gujarati|punjabi|kannada|malayalam|urdu)\\b|bilingual|two languages|both languages|multiple languages",
       "unless": "translat",
-      "question": "You wrote \"{quote}\". Who will translate the text, and should people switch language with a button?",
+      "question": "You wrote \"{quote}\". Should I arrange the translation, with a button to switch language?",
       "dependents": [
         {
           "id": "translation",
@@ -134,11 +128,9 @@
       "id": "print-use",
       "pack": "logo",
       "title": "Where it will be printed",
-      "kinds": [
-        "logo"
-      ],
+      "kinds": ["logo"],
       "trigger": "signboard|sign board|\\bboard\\b|\\bcups?\\b|packaging|\\btruck\\b|\\bvan\\b|vehicle|\\bmenus?\\b|uniforms?|t-?shirts?|\\bbags?\\b|\\bprinted\\b|stickers?|shop front|merchandise|\\bmugs?\\b|labels?",
-      "question": "You wrote \"{quote}\". Since it will be printed, which sizes and materials should I prepare files for?",
+      "question": "You wrote \"{quote}\". Should I prepare print files for that, in the right sizes and materials?",
       "dependents": [
         {
           "id": "print-files",
@@ -151,11 +143,9 @@
       "id": "platform-versions",
       "pack": "video",
       "title": "Shapes for each platform",
-      "kinds": [
-        "video"
-      ],
+      "kinds": ["video"],
       "trigger": "instagram|insta\\b|youtube|facebook|\\breels?\\b|\\bshorts\\b|stories|linkedin|whatsapp status",
-      "question": "You wrote \"{quote}\". Which shapes do you need: 9:16 for Reels and Shorts, 16:9 for YouTube, or both?",
+      "question": "You wrote \"{quote}\". Do you need it in more than one shape, like 9:16 for Reels and 16:9 for YouTube?",
       "dependents": [
         {
           "id": "versions",
@@ -168,13 +158,10 @@
       "id": "voice",
       "pack": "video",
       "title": "Voice and script",
-      "kinds": [
-        "video",
-        "social"
-      ],
+      "kinds": ["video", "social"],
       "trigger": "voice ?-?over|\\bvo\\b|narration|narrator|\\bvoice\\b",
       "unless": "my (?:own )?voice|i will (?:record|do) the voice",
-      "question": "You wrote \"{quote}\". Whose voice should it be, yours or a voice artist, and who writes the script for the voice?",
+      "question": "You wrote \"{quote}\". Should I arrange the voice artist and the script for the voice?",
       "dependents": [
         {
           "id": "script",
@@ -192,12 +179,9 @@
       "id": "redesign",
       "pack": "website",
       "title": "Your current site",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "redesign|re-design|revamp|existing (?:site|website)|old (?:site|website)|current (?:site|website)|outdated|update (?:our|my) (?:site|website)|makeover",
-      "question": "You wrote \"{quote}\". What should stay from the current site (pages, text, links), and can you share its address?",
+      "question": "You wrote \"{quote}\". Should anything stay from the current site, like pages, text or links?",
       "dependents": [
         {
           "id": "old-content",
@@ -215,12 +199,9 @@
       "id": "accounts",
       "pack": "website",
       "title": "What people do after login",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "log ?in|sign ?in|sign ?up|\\bmembers?\\b|\\baccounts?\\b|register(?! form)|registration(?! form)|student portal|\\bportal\\b",
-      "question": "You wrote \"{quote}\". What can people do once they log in, and who can sign up?",
+      "question": "You wrote \"{quote}\". Once they log in, should people see their own details and history?",
       "dependents": [
         {
           "id": "password-reset",
@@ -238,12 +219,10 @@
       "id": "app-platforms",
       "pack": "website",
       "title": "Android or iPhone",
-      "kinds": [
-        "app"
-      ],
+      "kinds": ["app"],
       "trigger": "\\b(?:mobile )?apps?\\b|\\bapplication\\b",
       "unless": "android|\\bios\\b|iphone|play store|app store|both platforms|web app",
-      "question": "You wrote \"{quote}\". Android, iPhone, or both, and should it go on the Play Store and App Store?",
+      "question": "You wrote \"{quote}\". Do you need it on both Android and iPhone?",
       "dependents": [
         {
           "id": "store-accounts",
@@ -256,12 +235,9 @@
       "id": "delivery-area",
       "pack": "website",
       "title": "Delivery area",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "home delivery|cash on delivery|\\bcod\\b|delivery orders|for delivery|delivery ke liye|delivery app|food delivery|deliver (?:to|across|in) |we deliver|delivery service|ship(?:ping)? (?:to|across|all over)",
-      "question": "You wrote \"{quote}\". Which areas do you deliver to, and are there delivery charges?",
+      "question": "You wrote \"{quote}\". Are there delivery charges, or limits on which areas you deliver to?",
       "dependents": [
         {
           "id": "delivery-time",
@@ -274,12 +250,9 @@
       "id": "posting-scope",
       "pack": "video",
       "title": "Who posts",
-      "kinds": [
-        "social",
-        "video"
-      ],
+      "kinds": ["social", "video"],
       "trigger": "social media (?:management|handling|marketing)|manage (?:my |our )?(?:instagram|social|page|account)s?|handle (?:my |our )?(?:instagram|social|page|account)s?|\\d+ posts? (?:a|per|every) (?:week|month|day)|posts? (?:a|per|every) (?:week|month)|\\d+ (?:a|per) (?:week|month)|\\bposting\\b|post daily",
-      "question": "You wrote \"{quote}\". Should I post them for you and write the captions, or only make the designs?",
+      "question": "You wrote \"{quote}\". Should I post them for you and write the captions?",
       "dependents": [
         {
           "id": "account-access",
@@ -293,7 +266,7 @@
       "pack": "video",
       "title": "Ad budget",
       "trigger": "\\bboost(?:ed|ing)?\\b|run ads|paid ads|ad budget|sponsored|meta ads|google ads|ads? chala",
-      "question": "You wrote \"{quote}\". What ad budget do you have in mind, and will you pay the platform directly?",
+      "question": "You wrote \"{quote}\". Will you set an ad budget for boosting them?",
       "dependents": [
         {
           "id": "ad-audience",
@@ -306,12 +279,9 @@
       "id": "brand-scope",
       "pack": "logo",
       "title": "What the brand kit includes",
-      "kinds": [
-        "logo",
-        "print"
-      ],
+      "kinds": ["logo", "print"],
       "trigger": "branding|brand identity|brand kit|brand guide|full brand|brand package|visual identity",
-      "question": "You wrote \"{quote}\". What should the brand kit include: logo files, colours, fonts, and a short brand guide?",
+      "question": "You wrote \"{quote}\". Should the brand kit include a short brand guide with colours and fonts?",
       "dependents": [
         {
           "id": "brand-files",
@@ -324,12 +294,9 @@
       "id": "print-handling",
       "pack": "logo",
       "title": "Printing",
-      "kinds": [
-        "logo",
-        "print"
-      ],
+      "kinds": ["logo", "print"],
       "trigger": "visiting cards?|business cards?|letter ?heads?|brochures?|flyers?|pamphlets?|posters?|standees?|banners?|menu cards?|stationery|invitation cards?",
-      "question": "You wrote \"{quote}\". Should I also arrange the printing, or just send press-ready files?",
+      "question": "You wrote \"{quote}\". Should I also arrange the printing?",
       "dependents": [
         {
           "id": "quantity-print",
@@ -342,25 +309,25 @@
       "id": "music-licence",
       "pack": "video",
       "title": "Music rights",
-      "kinds": [
-        "video",
-        "social"
-      ],
+      "kinds": ["video", "social"],
       "trigger": "bollywood|film song|movie song|song by|trending (?:song|audio)|popular song|\\bsong\\b|\\bgaana\\b|\\bgana\\b",
       "unless": "licensed|royalty[- ]free|stock music|no music",
-      "question": "You wrote \"{quote}\". A film or label song needs a licence to post. Do you have the rights, or shall I use licensed music?",
-      "dependents": []
+      "question": "You wrote \"{quote}\". Do you have the licence to use that song?",
+      "dependents": [
+        {
+          "id": "licence-proof",
+          "title": "Licence",
+          "question": "Could you send the licence, so the video isn't taken down?"
+        }
+      ]
     },
     {
       "id": "seo-scope",
       "pack": "website",
       "title": "What SEO covers",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "\\bseo\\b|show up on google|rank on google|\\bon google\\b|google search|search results|google pe|google par|top of google",
-      "question": "You wrote \"{quote}\". What should SEO cover: setup at launch (page titles, Google Business profile), or monthly work too?",
+      "question": "You wrote \"{quote}\". Should SEO include monthly work after launch, not just the setup?",
       "dependents": [
         {
           "id": "keywords",
@@ -373,25 +340,31 @@
       "id": "form-destination",
       "pack": "website",
       "title": "Where form entries go",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "enquiry form|inquiry form|contact form|registration form|lead form|booking form|\\bform\\b|\\benquiries\\b|\\bleads\\b",
-      "question": "You wrote \"{quote}\". Where should form entries go: your email, WhatsApp, or a spreadsheet?",
-      "dependents": []
+      "question": "You wrote \"{quote}\". Should enquiries go to your email or WhatsApp?",
+      "dependents": [
+        {
+          "id": "form-fields",
+          "title": "Form fields",
+          "question": "Which details should the form ask for?"
+        }
+      ]
     },
     {
       "id": "blog-owner",
       "pack": "website",
       "title": "Who runs the blog",
-      "kinds": [
-        "website",
-        "app"
-      ],
+      "kinds": ["website", "app"],
       "trigger": "\\bblogs?\\b|\\barticles\\b",
-      "question": "You wrote \"{quote}\". Who will write and upload the posts after launch, you or me?",
-      "dependents": []
+      "question": "You wrote \"{quote}\". Will you post them yourself after launch?",
+      "dependents": [
+        {
+          "id": "blog-training",
+          "title": "Blog training",
+          "question": "Would a short walkthrough on posting help?"
+        }
+      ]
     }
   ]
 }

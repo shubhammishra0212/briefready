@@ -13,13 +13,18 @@
  */
 import { canonText } from "./canon";
 import { DECISIONS } from "./label";
-import type { Evidence, Item, Question, Review } from "./types";
+import { GATE_RANK } from "./gates";
+import type { Evidence, Excluded, Gate, Item, Question, Review } from "./types";
 import { stillHolds } from "./verify";
 
 export type UserEdit =
   | { kind: "edit"; itemId: string; text: string }
   | { kind: "propose"; itemId: string; text: string }
-  | { kind: "remove"; itemId: string };
+  | { kind: "remove"; itemId: string }
+  /** An answer to a "Because you wrote…" question. */
+  | { kind: "gate"; gateId: string; answer: GateAnswer };
+
+export type GateAnswer = "yes" | "no" | "unsure";
 
 export type Line = Item & {
   /** What the user wrote, for edited lines and proposals. */
@@ -27,7 +32,43 @@ export type Line = Item & {
   /** The client's words this line used to be, for edited lines. */
   was?: Evidence;
   removed?: boolean;
+  /** For a "Because you wrote…" line: its gate, and the answer so far. */
+  gate?: { id: string; answer?: GateAnswer; parent?: string };
 };
+
+const gateLineId = (g: Gate) => `gate-${g.id}`;
+const depLineId = (g: Gate, d: { id: string }) => `gate-${g.id}-${d.id}`;
+
+/** The gate itself, as a line: the client's trigger words, still to be decided. */
+function gateLine(g: Gate, answer?: GateAnswer): Line {
+  return {
+    id: gateLineId(g),
+    decisionId: `gate:${g.id}`,
+    group: "other",
+    label: "missing",
+    evidence: g.trigger,
+    trigger: g.trigger,
+    title: g.title,
+    why: `Asked because you wrote "${g.trigger.quote}".`,
+    provenance: "client",
+    gate: { id: g.id, answer },
+  };
+}
+
+/** On Yes, each dependent is a Missing line, asked because of the same words. */
+function dependentLines(g: Gate): Line[] {
+  return g.dependents.map((d) => ({
+    id: depLineId(g, d),
+    decisionId: `gate:${g.id}:${d.id}`,
+    group: "other" as const,
+    label: "missing" as const,
+    trigger: g.trigger,
+    title: d.title,
+    why: `Asked because you wrote "${g.trigger.quote}" and said yes to "${g.title.toLowerCase()}".`,
+    provenance: "client" as const,
+    gate: { id: g.id, parent: g.id },
+  }));
+}
 
 const rankOf = (decisionId: string) => DECISIONS.find((d) => d.id === decisionId)?.rank ?? 50;
 
@@ -35,9 +76,27 @@ const rankOf = (decisionId: string) => DECISIONS.find((d) => d.id === decisionId
 export function applyEdits(
   review: Review,
   edits: UserEdit[],
-): { lines: Line[]; added: Question[]; superseded: Set<string> } {
+): {
+  lines: Line[];
+  added: Question[];
+  superseded: Set<string>;
+  answers: Map<string, GateAnswer>;
+  excluded: Excluded[];
+} {
+  const gates = review.gates ?? [];
   const lines = new Map<string, Line>(review.items.map((i) => [i.id, { ...i }]));
+  for (const g of gates) lines.set(gateLineId(g), gateLine(g));
+  const answers = new Map<string, GateAnswer>();
   for (const e of edits) {
+    if (e.kind === "gate") {
+      const g = gates.find((x) => x.id === e.gateId);
+      if (!g) continue;
+      answers.set(g.id, e.answer);
+      lines.set(gateLineId(g), gateLine(g, e.answer));
+      if (e.answer === "yes")
+        for (const d of dependentLines(g)) if (!lines.has(d.id)) lines.set(d.id, d);
+      continue;
+    }
     const line = lines.get(e.itemId);
     if (!line) continue;
     if (e.kind === "remove") {
@@ -45,7 +104,7 @@ export function applyEdits(
       continue;
     }
     const text = e.text.trim();
-    const base = review.items.find((i) => i.id === e.itemId);
+    const base = review.items.find((i) => i.id === e.itemId) ?? (line.gate ? line : undefined);
     if (!base) continue;
     if (!text) {
       // clearing an edit puts the client's line back
@@ -69,8 +128,37 @@ export function applyEdits(
     }
   }
 
+  // dependents only stay while the answer is Yes
+  for (const [id, l] of lines)
+    if (l.gate?.parent && answers.get(l.gate.parent) !== "yes") lines.delete(id);
+  const excluded: Excluded[] = gates
+    .filter((g) => answers.get(g.id) === "no")
+    .map((g) => ({
+      id: `gate-no-${g.id}`,
+      text: g.title,
+      evidence: g.trigger,
+      careful: "gate_no" as const,
+      why: `You answered No to: ${g.question.text}`,
+    }));
+
   const added: Question[] = [];
   const superseded = new Set<string>();
+  for (const g of gates) {
+    const a = answers.get(g.id);
+    if (a === "yes" || a === "no") superseded.add(`gate:${g.id}`);
+    if (a !== "yes") continue;
+    g.dependents.forEach((d, j) =>
+      added.push({
+        id: `q-${depLineId(g, d)}`,
+        decisionId: `gate:${g.id}:${d.id}`,
+        text: d.question,
+        rank: GATE_RANK + 0.3 + j / 100,
+        anchor: g.trigger.span.end,
+        quotes: g.trigger,
+        why: `Asked because you wrote "${g.trigger.quote}".`,
+      }),
+    );
+  }
   for (const line of lines.values()) {
     if (line.removed || !line.userText) continue;
     superseded.add(line.decisionId);
@@ -98,7 +186,17 @@ export function applyEdits(
       });
     }
   }
-  return { lines: [...lines.values()], added, superseded };
+  // a proposal for a dependent replaces its question, like any other proposal
+  const proposed = new Set(
+    [...lines.values()].filter((l) => !l.removed && l.userText).map((l) => l.decisionId),
+  );
+  return {
+    lines: [...lines.values()],
+    added: added.filter((q) => !(q.id.startsWith("q-gate-") && proposed.has(q.decisionId))),
+    superseded,
+    answers,
+    excluded,
+  };
 }
 
 /**

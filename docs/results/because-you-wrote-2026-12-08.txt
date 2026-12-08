@@ -18,3 +18,8 @@ New false fires: domain (#4, same cause as the redesign miss), print-handling (#
 "resize these 5 posters"), blog-owner (#14: a SCORER artefact, its pattern
 "who (will )?(post|write|upload)" matches "who writes the script" in the voice
 question; kept as counted). The other 3 are the baseline's own core questions.
+
+Same day, after the first measurement: the 20 questions were reworded to yes/no
+(so Yes can open the follow-ups in the UI). Triggers unchanged. Re-measured:
+dev 17 of 18 / 2 false fires; held-out 25 of 27 / 3; INDEPENDENT 25 of 31 / 5.
+The blog-owner scorer artefact went away with the new voice wording.

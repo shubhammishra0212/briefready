@@ -58,10 +58,7 @@ const PATTERNS: [RedactKind, RegExp][] = [
     ),
   ],
   // other long numbers: Aadhaar, account numbers (9 to 19 digits)
-  [
-    "ID",
-    new RegExp(`(?<!\\p{Nd}[\\s-]?)\\p{Nd}(?:[\\s-]?\\p{Nd}){8,18}(?![\\s-]?\\p{Nd})`, "gu"),
-  ],
+  ["ID", new RegExp(`(?<!\\p{Nd}[\\s-]?)\\p{Nd}(?:[\\s-]?\\p{Nd}){8,18}(?![\\s-]?\\p{Nd})`, "gu")],
 ];
 
 const trimUrl = (s: string) => s.replace(/[.,!?;:)\]]+$/u, "");

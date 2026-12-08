@@ -28,8 +28,8 @@ export type GateRule = {
 export const RULES = data.rules as GateRule[];
 export const PACKS = data.packs as Record<string, string>;
 
-/** Rank of a gate question: after what, how many and when; before features and budget. */
-export const GATE_RANK = 4.5;
+/** Rank of a gate question: after the core questions up to budget, before style. */
+export const GATE_RANK = 6.5;
 
 const compiled = RULES.map((r) => ({
   rule: r,

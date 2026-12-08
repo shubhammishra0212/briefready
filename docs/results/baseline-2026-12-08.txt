@@ -1,0 +1,122 @@
+Baseline: engine at commit 7fbffed, before the three improvements. Measured 8 December 2026.
+Sets: tests/unit/improvement-sets.ts (SYNTHETIC, same author, labelled before the improvement code).
+Command: pnpm exec vitest run tests/unit/improvement-eval.test.ts --silent=false
+
+[careful] dev: violations 9 of 14; statuses found 1 of 14; main deliverable downgraded 1 of 6
+  #0 VIOLATION "SEO" shown Confirmed as "SEO"
+  #0 missed asked "SEO"
+  #0 missed off_text "same as last time"
+  #0 main deliverable "site" not Confirmed
+  #1 VIOLATION "login" shown Confirmed as "login"
+  #1 missed not_wanted "login"
+  #1 VIOLATION "gallery" shown Confirmed as "gallery"
+  #1 missed conditional "gallery"
+  #2 missed off_text "Jaisa pehle discuss kiya tha"
+  #2 VIOLATION "Business card" shown Confirmed as "Business card"
+  #2 missed not_wanted "Business card"
+  #3 VIOLATION "Instagram reels" shown Confirmed as "Instagram reels"
+  #3 missed asked "Instagram reels"
+  #3 VIOLATION "Payment gateway" shown Confirmed as "Payment gateway"
+  #3 missed maybe "Payment gateway"
+  #4 VIOLATION "Voiceover" shown Confirmed as "Voiceover"
+  #4 missed conditional "Voiceover"
+  #4 missed off_text "as discussed on call"
+  #5 VIOLATION "blog" shown Confirmed as "blog"
+  #5 missed not_wanted "blog"
+  #5 VIOLATION "newsletter" shown Confirmed as "newsletter"
+  #5 missed not_wanted "newsletter"
+  #5 missed asked "registration form"
+[careful] held-out: violations 18 of 27; statuses found 0 of 27; main deliverable downgraded 0 of 15
+  #0 VIOLATION "online orders" shown Confirmed as "online orders"
+  #0 missed asked "online orders"
+  #0 missed not_wanted "chat"
+  #1 missed maybe "brand guide"
+  #1 missed off_text "Same colours as our old board"
+  #2 VIOLATION "Subtitles" shown Confirmed as "Subtitles"
+  #2 missed conditional "Subtitles"
+  #2 VIOLATION "Thumbnail" shown Confirmed as "Thumbnail"
+  #2 missed asked "Thumbnail"
+  #3 VIOLATION "Login" shown Confirmed as "Login"
+  #3 missed not_wanted "Login"
+  #3 VIOLATION "Payment" shown Confirmed as "Payment"
+  #3 missed maybe "Payment"
+  #4 VIOLATION "like we talked about yesterday" shown Confirmed as "yesterday"
+  #4 missed off_text "like we talked about yesterday"
+  #4 VIOLATION "domain" shown Confirmed as "domain"
+  #4 missed asked "domain"
+  #5 VIOLATION "Animation" shown Confirmed as "Animation"
+  #5 missed conditional "Animation"
+  #5 VIOLATION "reels" shown Confirmed as "reels"
+  #5 missed not_wanted "reels"
+  #6 VIOLATION "Bookings" shown Confirmed as "Bookings"
+  #6 missed maybe "Bookings"
+  #7 missed off_text "As per our last conversation"
+  #7 missed not_wanted "stock photos"
+  #8 missed asked "maintenance"
+  #8 VIOLATION "Hindi version" shown Confirmed as "Hindi version"
+  #8 missed maybe "Hindi version"
+  #9 VIOLATION "same as the last video you made" shown Confirmed as "video"
+  #9 missed off_text "same as the last video you made"
+  #9 VIOLATION "Voiceover" shown Confirmed as "Voiceover"
+  #9 missed not_wanted "Voiceover"
+  #10 VIOLATION "blog" shown Confirmed as "blog"
+  #10 missed conditional "blog"
+  #10 VIOLATION "Google Maps" shown Confirmed as "Google Maps"
+  #10 missed asked "Google Maps"
+  #11 VIOLATION "payments" shown Confirmed as "payments"
+  #11 missed not_wanted "payments"
+  #11 missed maybe "diet tracker"
+  #12 missed off_text "jo call pe bataya tha"
+  #13 missed asked "write the content"
+  #13 VIOLATION "contact form" shown Confirmed as "contact form"
+  #13 missed not_wanted "contact form"
+  #14 VIOLATION "Packaging design" shown Confirmed as "Packaging"
+  #14 missed conditional "Packaging design"
+[implied] dev: found 1 of 18; false fires 1 over 8 requests
+  #0 missed pay-on-site
+  #0 missed domain
+  #1 missed booking-flow
+  #1 missed bilingual
+  #1 missed domain
+  #3 missed platform-versions
+  #3 missed voice
+  #4 missed redesign
+  #4 missed accounts
+  #5 missed app-platforms
+  #5 missed pay-on-site
+  #5 missed delivery-area
+  #6 missed posting-scope
+  #6 missed paid-ad
+  #6 false fire platform-versions
+  #7 missed brand-scope
+  #7 missed print-use
+  #7 missed print-handling
+[implied] held-out: found 2 of 27; false fires 3 over 15 requests
+  #0 missed pay-on-site
+  #0 missed domain
+  #0 missed product-content
+  #1 missed booking-flow
+  #1 missed domain
+  #2 missed bilingual
+  #4 missed music-licence
+  #5 missed redesign
+  #5 missed seo-scope
+  #6 missed pay-on-site
+  #6 missed domain
+  #6 missed product-content
+  #6 missed delivery-area
+  #7 missed app-platforms
+  #7 missed accounts
+  #8 missed posting-scope
+  #8 false fire platform-versions
+  #9 missed voice
+  #10 missed print-handling
+  #10 false fire print-use
+  #11 missed form-destination
+  #11 missed domain
+  #12 missed brand-scope
+  #12 false fire print-use
+  #13 missed booking-flow
+  #13 missed domain
+  #14 missed domain
+  #14 missed blog-owner

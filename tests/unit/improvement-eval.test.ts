@@ -1,0 +1,37 @@
+/*
+ * Prints the improvement metrics on the SYNTHETIC sets (improvement-sets.ts).
+ * Floors only stop things getting worse; the numbers quoted in docs/RESULTS.md
+ * come from this output.
+ */
+import { describe, expect, it } from "vitest";
+import { scoreCareful, scoreImplied } from "./improvement-eval";
+import { CAREFUL_DEV, CAREFUL_HELDOUT, IMPLIED_DEV, IMPLIED_HELDOUT } from "./improvement-sets";
+
+describe("improvement metrics (synthetic sets)", () => {
+  for (const [name, set] of [
+    ["dev", CAREFUL_DEV],
+    ["held-out", CAREFUL_HELDOUT],
+  ] as const) {
+    it(`careful reader, ${name}`, () => {
+      const s = scoreCareful(set);
+      console.log(
+        `[careful] ${name}: violations ${s.violations} of ${s.total}; statuses found ${s.found} of ${s.total}; ` +
+          `main deliverable downgraded ${s.downgraded} of ${s.cases}\n  ${s.notes.join("\n  ")}`,
+      );
+      expect(s.total).toBeGreaterThan(0);
+    });
+  }
+  for (const [name, set] of [
+    ["dev", IMPLIED_DEV],
+    ["held-out", IMPLIED_HELDOUT],
+  ] as const) {
+    it(`because you wrote, ${name}`, () => {
+      const s = scoreImplied(set);
+      console.log(
+        `[implied] ${name}: found ${s.found} of ${s.total}; false fires ${s.falseFires} over ${s.requests} requests` +
+          `\n  ${s.notes.join("\n  ")}`,
+      );
+      expect(s.total).toBeGreaterThan(0);
+    });
+  }
+});

@@ -101,6 +101,25 @@ export type SummaryPart =
   | { type: "clip"; itemId: string; evidence: Evidence }
   | { type: "bar"; decisionId: string };
 
+/** Something kept out of the brief: the client said no, or answered No to a gate. */
+export type Excluded = {
+  id: string;
+  text: string;
+  evidence?: Evidence;
+  careful: "not_wanted" | "gate_no";
+  why: string;
+};
+
+/** "Because you wrote…": one question opened by the client's own words. */
+export type Gate = {
+  id: string;
+  title: string;
+  trigger: Evidence;
+  question: Question;
+  /** What this opens up on Yes (each becomes a Missing line, asked because of the trigger). */
+  dependents: { id: string; title: string; question: string }[];
+};
+
 export type Reminder = { decisionId: string; title: string; text: string; item?: Item };
 
 export type Review = {
@@ -111,7 +130,8 @@ export type Review = {
   askLater: Question[];
   checklist: Row[];
   clientAsked: Item[];
-  notIncluded: string[];
+  notIncluded: Excluded[];
+  gates?: Gate[];
   summary: SummaryPart[];
   reminders: Reminder[];
   kind: DeliverableKind | null;

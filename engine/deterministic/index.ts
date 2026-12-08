@@ -9,6 +9,7 @@ import { findCounts } from "./counts";
 import { findDates } from "./dates";
 import { findDeliverables } from "./deliverable";
 import { findFeatures, findPageNames, findPlatforms } from "./features";
+import { readCarefully, type Exclusion } from "./careful";
 import { applyHedges } from "./hedge";
 import { findLabelled } from "./labelled";
 import { findLinks } from "./links";
@@ -24,6 +25,10 @@ export type RulesResult = {
   pageNames: Hit[];
   clauses: Clause[];
   kind: DeliverableKind | null;
+  /** "Can you also do SEO?": asked, not requested (careful.ts). */
+  asked: Hit[];
+  /** "No login needed": kept out of the brief, with the client's words. */
+  excluded: Exclusion[];
 };
 
 export function runRules(
@@ -86,19 +91,34 @@ export function runRules(
   ];
   // "maybe a blog": a hedge just before a stated thing makes it Unclear, not Confirmed
   const hedged = applyHedges(original, c, cl, definite);
-  const vagueFlags = [
-    ...flags.filter((f) => !hedged.flags.some((h) => contains(h.span, f.span))),
-    ...hedged.flags,
-  ].sort((a, b) => a.span.start - b.span.start);
   const plainVague = vagueHits.filter((v) => !hedged.flags.some((h) => contains(h.span, v.span)));
-  const hits = [...hedged.hits, ...plainVague].sort(
+  // how each thing was said: asked, not wanted, only if, from an earlier chat
+  const careful = readCarefully(original, c, cl, [...hedged.hits, ...plainVague]);
+  const covering = [...hedged.flags, ...careful.flags];
+  const vagueFlags = [
+    ...flags.filter(
+      (f) =>
+        !covering.some((h) => contains(h.span, f.span)) &&
+        !careful.excluded.some((x) => contains(x.span, f.span)),
+    ),
+    ...covering,
+  ].sort((a, b) => a.span.start - b.span.start);
+  const hits = careful.hits.sort(
     (a, b) => a.span.start - b.span.start || a.decisionId.localeCompare(b.decisionId),
   );
 
   const kind =
     (
-      hedged.hits.find((h) => h.decisionId === "deliverable" && h.strength === "definite") ??
+      hits.find((h) => h.decisionId === "deliverable" && h.strength === "definite") ??
       deliverables[0]
     )?.kind ?? null;
-  return { hits, vague: vagueFlags, pageNames, clauses: cl, kind };
+  return {
+    hits,
+    vague: vagueFlags,
+    pageNames,
+    clauses: cl,
+    kind,
+    asked: careful.asked,
+    excluded: careful.excluded,
+  };
 }

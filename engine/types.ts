@@ -64,6 +64,8 @@ export type Hit = {
   kind?: DeliverableKind;
   /** Display title for items that are not core decisions (e.g. a client's own "Label:"). */
   title?: string;
+  /** How the client said it, when it wasn't a plain statement (careful.ts, hedge.ts). */
+  careful?: Careful;
 };
 
 export type DeliverableKind = "website" | "app" | "logo" | "video" | "social" | "print" | "other";

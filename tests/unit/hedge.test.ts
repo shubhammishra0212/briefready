@@ -8,7 +8,7 @@ const line = (t: string, decisionId: string) =>
 
 describe("hedges", () => {
   it("keeps a hedged feature as Unclear next to a plain one", () => {
-    const items = line("Need a website. Can you also do SEO? Maybe a blog.", "features");
+    const items = line("Need a website with SEO. Maybe a blog.", "features");
     expect(items.map((i) => [i.label, i.evidence?.quote])).toEqual([
       ["confirmed", "SEO"],
       ["unclear", "Maybe a blog"],

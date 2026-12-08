@@ -1,9 +1,10 @@
 "use client";
-import { ChevronRight } from "lucide-react";
+import { Ban, ChevronRight, MessageCircleQuestion } from "lucide-react";
 import { DECISIONS } from "@/engine/label";
 import type { Line } from "@/engine/provenance";
 import type { Group, Review } from "@/engine/types";
 import { BlackBar, Clipping } from "../marks/Marks";
+import { Why } from "../ui/Why";
 import { ItemRow } from "./ItemRow";
 
 const GROUPS: { id: Group; title: string }[] = [
@@ -68,6 +69,29 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
         })}
       </p>
 
+      {review.clientAsked.length > 0 ? (
+        <section
+          aria-labelledby="client-asked"
+          className="rounded-md border border-line bg-paper px-4 py-3"
+        >
+          <h3 id="client-asked" className="flex items-center gap-2 text-[15px] font-semibold">
+            <MessageCircleQuestion size={17} aria-hidden="true" />
+            The client asked you
+          </h3>
+          <p className="mt-0.5 text-[15px] text-muted">
+            Questions for you, not part of the job yet. Answer them in your reply.
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {review.clientAsked.map((i) => (
+              <li key={i.id} className="flex items-center gap-1">
+                {i.evidence ? <Clipping text={i.evidence.quote} /> : null}
+                <Why text={i.why} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {GROUPS.map((g) => {
         const rows = visible.filter((l) => l.group === g.id);
         if (rows.length === 0) return null;
@@ -99,6 +123,34 @@ export function BriefTab({ review, lines, selectedId, onSelect, onSave, onRemove
           </section>
         );
       })}
+
+      {review.notIncluded.length > 0 ? (
+        <section aria-labelledby="not-included">
+          <h3
+            id="not-included"
+            className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-muted"
+          >
+            <Ban size={16} aria-hidden="true" />
+            Not included unless confirmed
+          </h3>
+          <ul>
+            {review.notIncluded.map((x) => (
+              <li
+                key={x.id}
+                className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-line py-3 last:border-b-0 sm:grid-cols-[132px_minmax(0,1fr)_auto]"
+              >
+                <span className="text-[15px] font-semibold">{x.text}</span>
+                <span className="col-start-1 row-start-2 min-w-0 sm:col-start-2 sm:row-start-1">
+                  {x.evidence ? <Clipping text={x.evidence.quote} /> : null}
+                </span>
+                <span className="col-start-2 row-start-1 sm:col-start-3">
+                  <Why text={x.why} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <details className="group rounded-md border border-line bg-paper px-4 py-1">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px] font-semibold">

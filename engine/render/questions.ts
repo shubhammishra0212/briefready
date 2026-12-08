@@ -10,6 +10,8 @@ import { ASK } from "../label";
 import type { DeliverableKind, Item, Question } from "../types";
 
 export const MAX_QUESTIONS = 5;
+/** "Same as last time" can hide whole requirements, so it is asked early. */
+const OFF_TEXT_RANK = 3.5;
 
 const NOUN: Record<DeliverableKind, string> = {
   website: "pages",
@@ -46,6 +48,16 @@ const BY_KIND: Partial<Record<DeliverableKind, Partial<Record<string, string>>>>
   },
 };
 
+/** The question for something said carefully, quoting the client's words back. */
+export function carefulQuestion(item: Item): string {
+  const q = item.evidence?.quote ?? "";
+  if (item.careful === "off_text")
+    return `You wrote "${q}". I can't see our earlier chat here, so could you write it out?`;
+  if (item.careful === "conditional")
+    return `You wrote "${q}". Shall I price it separately, so you can decide?`;
+  return `You wrote "${q}". Should that be part of this job?`;
+}
+
 export function buildQuestions(
   items: Item[],
   kind: DeliverableKind | null,
@@ -78,25 +90,33 @@ export function buildQuestions(
     if (item.label === "unclear" && d.id === "quantity" && item.evidence) {
       text = `You mentioned "${item.evidence.quote}". How many exactly?`;
     }
+    // "maybe by Friday" keeps the usual date question; an earlier chat or a condition doesn't
+    if ((item.careful === "off_text" || item.careful === "conditional") && item.evidence) {
+      text = carefulQuestion(item);
+      anchor = item.evidence.span.end;
+    }
     all.push({
       id: `q-${d.id}`,
       decisionId: d.id,
       text,
-      rank: d.rank ?? 99,
+      rank: item.careful === "off_text" ? Math.min(d.rank ?? 99, OFF_TEXT_RANK) : (d.rank ?? 99),
       anchor,
       quotes: item.label === "unclear" ? item.evidence : undefined,
       why,
     });
   }
 
-  // "Maybe a blog": ask whether they want it, right after where they said it
+  // "Maybe a blog", "only if budget allows", "same as last time": ask about it, right after where they said it
   for (const item of items) {
     if (!item.hedged || !item.evidence) continue;
-    const rank = ASK.find((d) => d.id === item.decisionId)?.rank ?? 6;
+    const rank =
+      item.careful === "off_text"
+        ? OFF_TEXT_RANK
+        : (ASK.find((d) => d.id === item.decisionId)?.rank ?? 6);
     all.push({
       id: `q-hedge-${item.evidence.span.start}`,
       decisionId: item.decisionId,
-      text: `You wrote "${item.evidence.quote}". Should that be part of this job?`,
+      text: carefulQuestion(item),
       rank: rank + 0.1,
       anchor: item.evidence.span.end,
       quotes: item.evidence,

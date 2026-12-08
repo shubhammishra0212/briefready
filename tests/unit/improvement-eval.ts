@@ -23,7 +23,8 @@ function carefulMarks(r: Review): { span: Span; status: string }[] {
     const status = i.careful ?? (i.hedged ? "maybe" : undefined);
     if (status) out.push({ span: i.evidence.span, status });
   }
-  for (const n of r.notIncluded) if (n.evidence) out.push({ span: n.evidence.span, status: n.careful });
+  for (const n of r.notIncluded)
+    if (n.evidence) out.push({ span: n.evidence.span, status: n.careful });
   return out;
 }
 
@@ -44,7 +45,9 @@ export function scoreCareful(set: CarefulCase[]) {
       );
       if (confirmed) {
         violations++;
-        notes.push(`#${n} VIOLATION "${want.quote}" shown Confirmed as "${confirmed.evidence?.quote}"`);
+        notes.push(
+          `#${n} VIOLATION "${want.quote}" shown Confirmed as "${confirmed.evidence?.quote}"`,
+        );
       }
       if (marks.some((m) => m.status === want.status && overlap(m.span, span))) found++;
       else notes.push(`#${n} missed ${want.status} "${want.quote}"`);
@@ -87,7 +90,8 @@ export const IMPLIED_PATTERNS: Record<string, RegExp> = {
   "posting-scope": /who posts|post them for you|captions|replies to comments/i,
   "paid-ad": /ad (budget|spend)|boost(ing)? budget/i,
   "brand-scope": /brand (guide|guidelines|book)|style guide|what should the brand(ing)? include/i,
-  "print-handling": /who (will )?(handle|arrange|do) the print|printing (cost|vendor)|arrange (the )?printing/i,
+  "print-handling":
+    /who (will )?(handle|arrange|do) the print|printing (cost|vendor)|arrange (the )?printing/i,
   "music-licence": /licen[cs]|copyright/i,
   "seo-scope": /\bseo\b|search results|on google/i,
   "form-destination": /where should (the )?(form|enquir)|(form|enquiries) (go|be sent)/i,

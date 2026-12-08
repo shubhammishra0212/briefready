@@ -10,7 +10,7 @@ import { canon } from "./canon";
 import { runRules } from "./deterministic";
 import { clauses } from "./deterministic/clauses";
 import { aiSettled } from "./deterministic/settled";
-import { ASK, DECISIONS, labelItems } from "./label";
+import { ASK, DECISIONS, askedItems, labelItems } from "./label";
 import { buildChecklist, buildSummary } from "./render/brief";
 import { buildQuestions } from "./render/questions";
 import type { Group, Hit, Review } from "./types";
@@ -119,8 +119,19 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
     questions,
     askLater,
     checklist: buildChecklist(items, pageNames),
-    clientAsked: [],
-    notIncluded: [],
+    clientAsked: askedItems(original, rules.asked),
+    notIncluded: rules.excluded.map((x, i) => ({
+      id: `not-${i + 1}`,
+      text: x.text,
+      evidence: {
+        span: x.span,
+        quote: original.slice(x.span.start, x.span.end),
+        source: "rules" as const,
+        verified: true as const,
+      },
+      careful: "not_wanted" as const,
+      why: x.why,
+    })),
     summary: buildSummary(items),
     reminders,
     kind: rules.kind,

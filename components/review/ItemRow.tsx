@@ -2,7 +2,7 @@
 import { PenLine, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Line } from "@/engine/provenance";
-import { BlackBar, Badge, Clipping, HandInk } from "../marks/Marks";
+import { BlackBar, Badge, CarefulTag, Clipping, HandInk } from "../marks/Marks";
 import { Button, IconButton } from "../ui/Button";
 import { Why } from "../ui/Why";
 
@@ -55,7 +55,12 @@ export function ItemRow({ line, title, selected, onSelect, onSave, onRemove }: P
   } else if (line.provenance === "your_proposal" && line.userText) {
     body = <HandInk text={line.userText} tag="Your proposal · not from the client" />;
   } else if (line.evidence) {
-    body = <Clipping text={line.evidence.quote} normalised={line.normalised} />;
+    body = (
+      <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <Clipping text={line.evidence.quote} normalised={line.normalised} />
+        <CarefulTag careful={line.careful} />
+      </span>
+    );
   } else {
     body = <BlackBar />;
   }

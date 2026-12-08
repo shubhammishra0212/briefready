@@ -54,7 +54,16 @@ function itemFrom(original: string, h: Hit, label: Label, id: string): Item {
     title: h.title,
     count: h.count,
     noun: h.noun,
+    careful: h.careful,
   };
+}
+
+/** "Client asked you" lines: never in the brief, never Confirmed. */
+export function askedItems(original: string, asked: Hit[]): Item[] {
+  return asked.map((h, i) => ({
+    ...itemFrom(original, h, "unclear", `asked-${i + 1}`),
+    title: h.title ?? original.slice(h.span.start, h.span.end),
+  }));
 }
 
 export function labelItems(original: string, hits: Hit[]): Item[] {
@@ -109,7 +118,9 @@ export function labelItems(original: string, hits: Hit[]): Item[] {
   return items;
 }
 
-const isHedged = (h: Hit) => h.rule.startsWith("hedge:");
+/** Said with a hedge, a condition, or by pointing at an earlier chat: never Confirmed. */
+const isHedged = (h: Hit) =>
+  h.rule.startsWith("hedge:") || (h.careful !== undefined && h.careful !== "stated");
 
 /** Confirmed, unless the client hedged it ("maybe a blog"). */
 function hedgedOr(original: string, h: Hit, id: string): Item {

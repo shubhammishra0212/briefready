@@ -82,8 +82,16 @@ export function numberedList(questions: Question[]): string {
 
 export type CopyFormat = "reply" | "whatsapp" | "markdown" | "plain" | "checklist";
 
+/** "Not included unless confirmed": what the client said no to, in their words. */
+function notIncludedLines(review: Partial<Pick<Review, "notIncluded">>): string[] {
+  return (review.notIncluded ?? []).map(
+    (x) => `${x.text}${x.evidence ? ` ("${x.evidence.quote}")` : ""}`,
+  );
+}
+
 export function formatCopy(
-  review: Pick<Review, "original" | "checklist">,
+  review: Pick<Review, "original" | "checklist"> &
+    Partial<Pick<Review, "notIncluded" | "clientAsked">>,
   questions: Question[],
   format: CopyFormat,
 ): {
@@ -110,19 +118,32 @@ export function formatCopy(
       const list = review.checklist.map(
         (r) => `- [ ] ${r.text}${r.evidence ? `  \n  _"${r.evidence.quote}"_` : ""}`,
       );
+      const not = notIncludedLines(review);
+      const asked = (review.clientAsked ?? []).map((i) => `- "${i.evidence?.quote ?? ""}"`);
       return {
-        text: `## Questions\n\n${questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n")}\n\n## Confirmed so far\n\n${
-          list.length ? list.join("\n") : "_Nothing confirmed yet._"
-        }\n`,
+        text:
+          `## Questions\n\n${questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n")}\n\n## Confirmed so far\n\n${
+            list.length ? list.join("\n") : "_Nothing confirmed yet._"
+          }\n` +
+          (asked.length ? `\n## The client asked you\n\n${asked.join("\n")}\n` : "") +
+          (not.length
+            ? `\n## Not included unless confirmed\n\n${not.map((l) => `- ${l}`).join("\n")}\n`
+            : ""),
       };
     }
     case "plain":
       return { text: numberedList(questions) };
-    case "checklist":
+    case "checklist": {
+      const not = notIncludedLines(review);
       return {
-        text: review.checklist.length
-          ? review.checklist.map((r) => `[ ] ${r.text}`).join("\n")
-          : "Nothing confirmed yet.",
+        text:
+          (review.checklist.length
+            ? review.checklist.map((r) => `[ ] ${r.text}`).join("\n")
+            : "Nothing confirmed yet.") +
+          (not.length
+            ? `\n\nNot included unless confirmed:\n${not.map((l) => `- ${l}`).join("\n")}`
+            : ""),
       };
+    }
   }
 }

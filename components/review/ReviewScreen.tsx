@@ -93,7 +93,16 @@ export function ReviewScreen({ review, plain, onPlain, onStartOver, banner, top 
             s && r.evidence && s.start === r.evidence.span.start && s.end === r.evidence.span.end,
         ),
     );
-    const out = formatCopy({ original: review.original, checklist }, list.now, format);
+    const out = formatCopy(
+      {
+        original: review.original,
+        checklist,
+        notIncluded: review.notIncluded,
+        clientAsked: review.clientAsked,
+      },
+      list.now,
+      format,
+    );
     let text = out.text;
     const mine = lines.filter((l) => !l.removed && l.userText);
     if (format === "markdown" && mine.length) {

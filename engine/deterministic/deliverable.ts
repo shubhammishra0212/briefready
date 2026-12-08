@@ -159,7 +159,12 @@ export function findDeliverables(original: string, c: Canon): Hit[] {
     // a bare "site" or "posts" needs some help to count (avoid "on site", "blog posts")
     if (
       (noun === "site" || noun === "posts" || noun === "पोस्ट" || noun === "application") &&
-      cut.split(/\s+/).length < 2
+      cut.split(/\s+/).length < 2 &&
+      // "a 5 page site" names it plainly
+      !(
+        noun === "site" &&
+        /\d+\s*-?\s*pages?\s+$/iu.test(original.slice(Math.max(0, start - 12), start))
+      )
     ) {
       continue;
     }

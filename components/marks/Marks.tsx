@@ -2,8 +2,8 @@
  * The four marks — the product's grammar. Each says what it means in words,
  * so no legend is needed, and each has screen-reader text.
  */
-import { Check, Scissors, Square, Waves } from "lucide-react";
-import type { Label } from "@/engine/types";
+import { Check, CircleHelp, History, Scissors, Split, Square, Waves } from "lucide-react";
+import type { Careful, Label } from "@/engine/types";
 
 /** The client said it; code verified it. */
 export function Clipping({ text, normalised }: { text: string; normalised?: string }) {
@@ -28,7 +28,9 @@ export function Clipping({ text, normalised }: { text: string; normalised?: stri
 export function BlackBar() {
   return (
     <span className="bar">
-      <span aria-hidden="true">not stated by client</span>
+      <span aria-hidden="true">
+        not stated<span className="max-[419px]:hidden"> by client</span>
+      </span>
       <span className="sr-only">Not stated by client. To be confirmed.</span>
     </span>
   );
@@ -74,6 +76,24 @@ export function Badge({ label }: { label: Label }) {
     >
       {b.icon}
       {b.word}
+    </span>
+  );
+}
+
+const CAREFUL: Partial<Record<Careful, { word: string; icon: React.ReactNode }>> = {
+  maybe: { word: "Maybe", icon: <CircleHelp size={15} aria-hidden="true" /> },
+  conditional: { word: "Only if", icon: <Split size={15} aria-hidden="true" /> },
+  off_text: { word: "Earlier chat", icon: <History size={15} aria-hidden="true" /> },
+};
+
+/** How the client said it, when it wasn't a plain statement: an icon plus a word. */
+export function CarefulTag({ careful }: { careful?: Careful }) {
+  const t = careful ? CAREFUL[careful] : undefined;
+  if (!t) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-[14px] font-semibold whitespace-nowrap text-muted">
+      {t.icon}
+      {t.word}
     </span>
   );
 }

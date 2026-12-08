@@ -40,7 +40,8 @@ const OFF_TEXT = rx(
   `${B}(?:` +
     [
       `same(?: ${W}){0,2} as (?:the |our |my |your |in the |in our )?(?:last|before|previous|old|earlier|usual|pehle)(?: ${W}){0,4}`,
-      `(?:as|like) (?:we |i |you )?(?:discussed|talked|spoke|agreed|mentioned|decided|said)(?: about)?(?: (?:earlier|before|yesterday|last time|today|on (?:the )?(?:call|phone|whatsapp|meeting)))?`,
+      `(?:as|like|what) (?:we |i |you )?(?:discussed|talked|spoke|agreed|mentioned|decided|said)(?: about)?(?: (?:earlier|before|yesterday|last time|today|(?:on|in|during) (?:the |our )?(?:${W} ){0,2}(?:call|phone|whatsapp|meeting|chat)))?`,
+      `(?:that|which|the ones?|like the ones?|what) (?:i|we) (?:sent|showed|shared|gave|forwarded)(?: (?:you|u|to you))?(?: (?:earlier|before|yesterday|last week|last time|on whatsapp))?`,
       `as per (?:our |the |my )?(?:last |earlier |previous |yesterday's )?(?:call|conversation|discussion|chat|talk|meeting)`,
       `like (?:before|last time|the last one|the old one)`,
       `(?:jaisa|jaise|jaisi) pehle`,
@@ -58,7 +59,7 @@ const NOT_BEFORE = rx(
 );
 /** Cues that come after it: "voiceover not required", "login nahi chahiye". */
 const NOT_AFTER = rx(
-  `${B}(?:(?:is |are )?(?:not|isn't|aren't) (?:required|needed|necessary|wanted)|(?:nahi|nahin|nai) (?:chahiye|chaiye|chahie)|not this time)${E}`,
+  `${B}(?:(?:is |are )?(?:not|isn't|aren't) (?:required|needed|necessary|wanted)|(?:nahi|nahin|nai) (?:chahiye|chaiye|chahie)|(?:ki )?(?:zarurat|zaroorat|jarurat|jaroorat) (?:nahi|nahin|nai)(?: hai)?|not this time)${E}`,
 );
 /** "no problem", "no rush", "no later than": not a thing they don't want. */
 const NOT_A_THING =
@@ -71,6 +72,7 @@ const CONDITION = rx(
       `if (?:the |our |my )?budget (?:allows|permits)(?: it)?`,
       `if (?:it |that )?(?:fits|is within|comes within) (?:in |into )?(?:the |our |my )?budget`,
       `if (?:time permits|time allows|there is time|there's time|we have time)(?: ${W}){0,3}`,
+      `if (?:the |our |my |it |that )?(?:${W} )?(?:allows|permits|is right|works out|is ok|is okay|is fine|is cheap|isn't too (?:costly|expensive)|is not too (?:costly|expensive))`,
       `depending on (?:the )?(?:cost|budget|price|time)`,
       `if (?:it )?(?:doesn't|does not|won't|will not) cost (?:extra|more|much)`,
       `agar budget(?: ${W}){0,3}`,
@@ -80,12 +82,15 @@ const CONDITION = rx(
 );
 
 /** A bare hedge with a thing after it that no rule knows: "maybe a brand guide". */
-const BARE_HEDGE = rx(`${B}(?:maybe|may be|perhaps|possibly|shayad|shaayad)${E}`);
+const BARE_HEDGE = rx(`${B}(?:maybe|may be|perhaps|possibly|probably|shayad|shaayad)${E}`);
+/** A hedge that ends the clause: "Reels too maybe.", "Class timetable maybe." */
+const END_HEDGE =
+  /\s+(?:(?:too|also|bhi)\s+)?(?:maybe|perhaps|probably|possibly|shayad)\s*[.!?]*$/iu;
 const NOT_AN_OBJECT =
   /^(?:need|needs|want|wants|be|is|are|have|has|we|i|you|it|also|later|not|next|in|this|that|tomorrow|today|by|around|after|before|on|at|for|to|more|less|some|we'll|i'll|you|baad|kal|abhi|[\p{N}].*)$/iu;
 
-const QUESTION_START = /^(?:can|could|would|will|do|does|is it possible|are you able|kya)\b/iu;
-const MORE = /\b(?:also|too|as well|bhi|additionally|extra)\b/iu;
+const QUESTION_START = /^(?:can|could|would|will|do|does|is|are|kya)\b/iu;
+const MORE = /\b(?:also|too|as well|bhi|additionally|extra|included|part of)\b/iu;
 const ABOUT_YOU = /\bdo you (?:also )?(?:do|offer|make|provide|handle)\b/iu;
 const ASK_VERB =
   /\b(?:do|make|build|design|create|add|set up|setup|handle|offer|provide|write|manage|include|give|edit|shoot)\s+/giu;
@@ -310,6 +315,41 @@ export function readCarefully(
     flag(span, quote(original, m.span), "other", why);
   }
 
+  /* 4b. A hedge that ends the clause: "Reels too maybe." */
+  for (const clause of cl) {
+    const m = clause.text.match(END_HEDGE);
+    if (!m || m.index === undefined) continue;
+    const cueStart = clause.start + m.index + m[0].search(/\S/u);
+    const cue = original.slice(cueStart, trimEnd(original, clause));
+    const why = `Marked Unclear because the client wrote "${cue.trim()}", so it may not be wanted.`;
+    // the main thing they want is never hedged by a trailing "maybe" on its own clause
+    const main0 = hits.find((h) => h.decisionId === "deliverable");
+    const named = hits.filter((h) => isThing(h) && !h.careful && inClause(clause, h.span));
+    const own = named.filter((h) => h !== main0);
+    if (own.length > 0) {
+      hits = hits.map((h) => {
+        if (!own.includes(h)) return h;
+        const span = { start: h.span.start, end: trimEnd(original, clause) };
+        flag(span, cue.trim(), h.decisionId, why);
+        return {
+          ...h,
+          span,
+          strength: "vague" as const,
+          rule: `hedge:${h.rule}`,
+          why,
+          careful: "maybe" as const,
+        };
+      });
+      continue;
+    }
+    if (named.length > 0) continue;
+    const lead = words(original.slice(clause.start, cueStart));
+    if (lead.length === 0 || lead.length > 5) continue;
+    const span = { start: clause.start, end: trimEnd(original, clause) };
+    hits.push(carefulHit(original, span, "maybe", "Possible extra", why));
+    flag(span, cue.trim(), "other", why);
+  }
+
   /* 5. Asked: "Can you also do SEO?" is a question for you, not a request. */
   const main = hits.find(
     (h) => h.decisionId === "deliverable" && !isAskedClause(original, cl, h.span),
@@ -317,7 +357,11 @@ export function readCarefully(
   for (const clause of cl) {
     if (!isAskedClause(original, cl, clause)) continue;
     const named = hits.filter(
-      (h) => isThing(h) && inClause(clause, h.span) && h !== main && h.careful !== "off_text",
+      (h) =>
+        (isThing(h) || h.decisionId === "content") &&
+        inClause(clause, h.span) &&
+        h !== main &&
+        h.careful !== "off_text",
     );
     const why =
       "The client asked whether you do this. It isn't part of the job until you both agree.";
@@ -336,6 +380,14 @@ export function readCarefully(
         obj = o;
         break;
       }
+    }
+    // "Is colour grading included?"
+    const inc = text.match(
+      /^(?:is|are|will|would)\s+(?:the\s+|a\s+|an\s+)?(.+?)\s+(?:be\s+)?(?:included|part of)/iu,
+    );
+    if (!obj && inc?.[1] && words(inc[1]).length <= 4) {
+      const start = clause.start + text.indexOf(inc[1]);
+      obj = { start, end: start + inc[1].length };
     }
     if (!obj) continue;
     asked.push(carefulHit(original, obj, "asked", "They asked", why));

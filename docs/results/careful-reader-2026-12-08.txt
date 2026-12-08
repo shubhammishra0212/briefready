@@ -1,0 +1,18 @@
+Careful reader (Improvement 2). Measured 8 December 2026. All sets SYNTHETIC, same author.
+Scorer: tests/unit/improvement-eval.ts (same scorer before and after).
+"Violation" = a careful phrase (asked, maybe, only if, not wanted, earlier chat) shown as Confirmed. Target 0.
+
+                         baseline (7fbffed)        after (f85ff1d, rules frozen)
+dev set                  9 of 14 violations        0 of 14
+                         1 of 14 statuses found    14 of 14
+held-out set (read       18 of 27 violations       0 of 27
+while writing rules)     0 of 27 statuses found    27 of 27
+fresh held-out set       9 of 23 violations        5 of 23
+(committed 556f9b4,      0 of 23 statuses found    13 of 23
+before any run)
+main deliverable wrongly downgraded: 1 of 6 / 0 of 15 / 0 of 12 before; 0 / 0 / 0 after.
+
+The fresh set is the honest unseen number. Its misses at freeze:
+  violations: "like the ones I sent you last week" (shown as date "last week"),
+  "Blog ki zarurat nahi hai", "what we discussed on Monday's call" (date "Monday"),
+  "Reels too maybe", "Could you write the copy too?"

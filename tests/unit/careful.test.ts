@@ -124,3 +124,41 @@ describe("careful reader in the copied brief", () => {
     );
   });
 });
+
+describe("careful reader, more ways of saying it", () => {
+  const status = (text: string, q: string) => {
+    const r = analyse(text);
+    const all = [
+      ...r.items.map((i) => [i.careful, i.evidence?.span] as const),
+      ...r.clientAsked.map((i) => [i.careful, i.evidence?.span] as const),
+      ...r.notIncluded.map((x) => [x.careful, x.evidence?.span] as const),
+    ];
+    const at = text.indexOf(q);
+    return all.find(([, s]) => s && s.start <= at && at < s.end)?.[0];
+  };
+  it.each([
+    [
+      "Logo for my salon. Colours like the ones I sent you on WhatsApp.",
+      "the ones I sent",
+      "off_text",
+    ],
+    ["Deck of 10 slides, as we discussed on Friday's call.", "Friday", "off_text"],
+    ["Online store chahiye. Blog ki zarurat nahi hai.", "Blog", "not_wanted"],
+    ["Wedding video. Drone shots if the venue allows.", "Drone", "conditional"],
+    ["Posts for my cafe. Reels too maybe.", "Reels", "maybe"],
+    ["App for turf booking. Probably a referral system.", "referral", "maybe"],
+    ["Need a wedding video. Is colour grading included?", "colour grading", "asked"],
+  ])("%s", (text, q, want) => {
+    expect(status(text, q)).toBe(want);
+  });
+
+  it("doesn't let 'Is it ready by Friday?' or 'Can you include a gallery?' become asked", () => {
+    expect(analyse("Website for my shop. Is it doable by Friday?").clientAsked).toEqual([]);
+    expect(analyse("Website for my shop. Can you include a gallery?").clientAsked).toEqual([]);
+  });
+
+  it("never hedges the main request with a trailing maybe", () => {
+    const r = analyse("Need a logo maybe.");
+    expect(r.items.find((i) => i.decisionId === "deliverable")?.label).toBe("confirmed");
+  });
+});

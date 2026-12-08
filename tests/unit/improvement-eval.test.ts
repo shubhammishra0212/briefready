@@ -5,12 +5,19 @@
  */
 import { describe, expect, it } from "vitest";
 import { scoreCareful, scoreImplied } from "./improvement-eval";
-import { CAREFUL_DEV, CAREFUL_HELDOUT, IMPLIED_DEV, IMPLIED_HELDOUT } from "./improvement-sets";
+import {
+  CAREFUL_DEV,
+  CAREFUL_FRESH,
+  CAREFUL_HELDOUT,
+  IMPLIED_DEV,
+  IMPLIED_HELDOUT,
+} from "./improvement-sets";
 
 describe("improvement metrics (synthetic sets)", () => {
   for (const [name, set] of [
     ["dev", CAREFUL_DEV],
     ["held-out", CAREFUL_HELDOUT],
+    ["fresh held-out", CAREFUL_FRESH],
   ] as const) {
     it(`careful reader, ${name}`, () => {
       const s = scoreCareful(set);

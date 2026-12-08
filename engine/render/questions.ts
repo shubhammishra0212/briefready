@@ -61,6 +61,8 @@ export function carefulQuestion(item: Item): string {
 export function buildQuestions(
   items: Item[],
   kind: DeliverableKind | null,
+  /** Questions raised elsewhere, such as "Because you wrote…" gates. */
+  extra: Question[] = [],
 ): { questions: Question[]; askLater: Question[] } {
   const noun = NOUN[kind ?? "other"];
   const mainDeliverable = items.find(
@@ -124,6 +126,7 @@ export function buildQuestions(
     });
   }
 
+  all.push(...extra);
   all.sort((a, b) => a.rank - b.rank);
   return { questions: all.slice(0, MAX_QUESTIONS), askLater: all.slice(MAX_QUESTIONS) };
 }

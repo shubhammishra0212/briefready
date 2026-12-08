@@ -1,0 +1,20 @@
+"Because you wrote…" (Improvement 1). Measured 8 December 2026. All sets SYNTHETIC.
+Metric: implied decisions found (a question raises them) x of y, and false fires
+(a question raises a decision the labels don't list) over n requests. Same scorer
+before and after: tests/unit/improvement-eval.ts. Its print-use pattern was
+narrowed BEFORE any gated rule was written (it matched printing questions too);
+both columns below use the narrowed scorer.
+
+                     baseline (7fbffed, core only)     after (20 gated rules, data/rules.json)
+dev (8 requests)     1 of 18, 1 false fire             17 of 18, 3 false fires
+held-out (15)        2 of 27, 3 false fires            25 of 27, 4 false fires
+  (dev and held-out are my own sets; I read their labels while writing the rules)
+INDEPENDENT (20)     2 of 31, 3 false fires            25 of 31, 6 false fires
+  (written by an agent that never saw the rules; first run, rules not tuned on it)
+
+Independent misses: pay-on-site (#0), redesign (#4, "existing school site"),
+delivery-area (#5), posting-scope (#6), music-licence (#9), booking-flow (#18).
+New false fires: domain (#4, same cause as the redesign miss), print-handling (#15,
+"resize these 5 posters"), blog-owner (#14: a SCORER artefact, its pattern
+"who (will )?(post|write|upload)" matches "who writes the script" in the voice
+question; kept as counted). The other 3 are the baseline's own core questions.

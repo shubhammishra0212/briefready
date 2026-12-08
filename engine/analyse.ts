@@ -7,6 +7,7 @@
  * (apart from meta.ms, the time it took).
  */
 import { canon } from "./canon";
+import { findGates } from "./gates";
 import { runRules } from "./deterministic";
 import { clauses } from "./deterministic/clauses";
 import { aiSettled } from "./deterministic/settled";
@@ -79,7 +80,18 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
   hits.sort((a, b) => a.span.start - b.span.start);
 
   const items = labelItems(original, hits);
-  const { questions, askLater } = buildQuestions(items, rules.kind);
+  // "Because you wrote…": only from words said plainly, never from careful ones
+  const carefulSpans = [
+    ...hits.filter((h) => h.careful && h.careful !== "stated").map((h) => h.span),
+    ...rules.asked.map((h) => h.span),
+    ...rules.excluded.map((x) => x.span),
+  ];
+  const gates = findGates(original, c, rules.kind, carefulSpans);
+  const { questions, askLater } = buildQuestions(
+    items,
+    rules.kind,
+    gates.map((g) => g.question),
+  );
   const pageNames = rules.pageNames.map((h) => ({
     quote: original.slice(h.span.start, h.span.end),
     evidence: {
@@ -133,6 +145,7 @@ export function analyse(text: string, opts: AnalyseOptions = {}): Review {
       why: x.why,
     })),
     summary: buildSummary(items),
+    gates,
     reminders,
     kind: rules.kind,
     counts,

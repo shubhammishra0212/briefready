@@ -80,7 +80,9 @@ export const IMPLIED_PATTERNS: Record<string, RegExp> = {
   "product-content": /product (photos|details|names|prices)/i,
   "booking-flow": /how should (a )?booking|booking.*(confirm|cancel|slot)/i,
   bilingual: /\btranslat/i,
-  "print-use": /\bprint|signboard/i,
+  // fixed before any gated rule was written: "\bprint" also matched questions about
+  // who handles the printing, so the two decisions couldn't be told apart
+  "print-use": /signboard|sizes and materials|print sizes|printed on/i,
   "platform-versions": /which platforms|what shape|each platform|9:16|16:9/i,
   voice: /(whose|which) voice|voice artist|script for the voice/i,
   redesign: /current (site|website)|existing (site|website)|old (site|website)/i,

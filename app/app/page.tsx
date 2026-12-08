@@ -24,6 +24,9 @@ export default async function TryIt() {
               <TrialMeter />
             </span>
             <AiSwitch />
+            <Link href="/check" className={buttonClass("ghost", "md", "max-sm:hidden")}>
+              Check a brief
+            </Link>
             <Link href="/login" className={buttonClass("primary", "md", "ml-1")}>
               Sign in
             </Link>

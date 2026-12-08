@@ -1,5 +1,5 @@
 "use client";
-import { FilePlus2, LogOut, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
+import { FilePlus2, LogOut, PenLine, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClients } from "../clients/ClientsProvider";
@@ -8,6 +8,7 @@ import { Wordmark } from "../site/Wordmark";
 const ITEMS = [
   { href: "/panel", label: "New review", short: "New", icon: FilePlus2 },
   { href: "/panel/clients", label: "Clients", short: "Clients", icon: UsersRound },
+  { href: "/panel/check", label: "Check a brief", short: "Check", icon: PenLine },
   { href: "/panel/settings", label: "Settings", short: "Settings", icon: SlidersHorizontal },
   { href: "/panel/account", label: "Account", short: "Account", icon: UserRound },
 ];

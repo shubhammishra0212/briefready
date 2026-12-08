@@ -197,7 +197,11 @@ function judgeWords(part: string, client: Review): Claim {
     };
   }
   if (found.length === 0)
-    return { text: part, verdict: "not_in_message", reason: "The client never mentioned this." };
+    return {
+      text: part,
+      verdict: "not_in_message",
+      reason: `The client never mentioned "${part.replace(/^[\s(]+|[\s).]+$/gu, "")}".`,
+    };
   return {
     text: part,
     verdict: "unchecked",
@@ -223,8 +227,10 @@ function judgePart(part: string, label: string | undefined, client: Review): Cla
   // "Payments: UPI and cards": if only the label names a fact, the part must
   // still stand on its own words ("cards" isn't in the client's message)
   const partStart = label ? label.length + 2 : 0;
-  if (found.every((f) => (f.evidence?.span.end ?? 0) <= partStart))
-    judged.push(judgeWords(part, client));
+  const onLabel = (f: Item) =>
+    (f.evidence?.span.end ?? 0) <= partStart ||
+    ((f.evidence?.span.start ?? 0) < partStart && f.count === undefined && !f.normalised);
+  if (found.every(onLabel)) judged.push(judgeWords(part, client));
   return judged.sort((a, b) => RANK[b.verdict] - RANK[a.verdict])[0];
 }
 

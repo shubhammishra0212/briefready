@@ -4,13 +4,15 @@
  * come from this output.
  */
 import { describe, expect, it } from "vitest";
-import { scoreCareful, scoreImplied } from "./improvement-eval";
+import { scoreCareful, scoreImplied, scorePen } from "./improvement-eval";
 import {
   CAREFUL_DEV,
   CAREFUL_FRESH,
   CAREFUL_HELDOUT,
   IMPLIED_DEV,
   IMPLIED_HELDOUT,
+  PEN_DEV,
+  PEN_HELDOUT,
 } from "./improvement-sets";
 import { CAREFUL_INDEPENDENT, IMPLIED_INDEPENDENT } from "./independent-sets";
 
@@ -42,6 +44,19 @@ describe("improvement metrics (synthetic sets)", () => {
           `\n  ${s.notes.join("\n  ")}`,
       );
       expect(s.total).toBeGreaterThan(0);
+    });
+  }
+  for (const [name, set] of [
+    ["dev", PEN_DEV],
+    ["held-out", PEN_HELDOUT],
+  ] as const) {
+    it(`red pen, ${name}`, () => {
+      const s = scorePen(set);
+      console.log(
+        `[redpen] ${name}: unsupported caught ${s.caught} of ${s.unsupported}; supported wrongly struck ${s.struckWrongly} of ${s.supported}; unchecked ${s.unchecked} of ${s.lines} lines` +
+          `\n  ${s.notes.join("\n  ")}`,
+      );
+      expect(s.lines).toBeGreaterThan(0);
     });
   }
 });

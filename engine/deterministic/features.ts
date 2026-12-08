@@ -257,6 +257,19 @@ export function findPageNames(
   for (const [clause, found] of byClause) {
     const talksPages = /(?<![\p{L}])(?:pages?|sections?|pg)(?![\p{L}])/iu.test(clause.text);
     if (!(talksPages || found.length >= 2)) continue;
+    // without the word "pages", only a real list counts: "home, menu and contact",
+    // not "a store for my shop with 50 products"
+    if (!talksPages) {
+      const sorted = [...found].sort((x, y) => x.span.start - y.span.start);
+      const listed = sorted.every(
+        (h, i) =>
+          i === 0 ||
+          /^\s*(?:,|&|\/|\+|and|aur)\s*(?:(?:the|a|an)\s+)?$/iu.test(
+            original.slice(sorted[i - 1].span.end, h.span.start),
+          ),
+      );
+      if (!listed) continue;
+    }
     // "Pages: home, menu, about, order, contact": the list also holds names
     // we don't know ("order"). Count them too, but only as short plain items
     // next to known ones, in a clause that is about pages.

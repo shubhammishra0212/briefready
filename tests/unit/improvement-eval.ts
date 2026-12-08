@@ -5,7 +5,8 @@
  */
 import { analyse } from "@/engine/analyse";
 import type { Review, Span } from "@/engine/types";
-import type { CarefulCase, ImpliedCase } from "./improvement-sets";
+import { checkBrief } from "@/engine/redpen";
+import type { CarefulCase, ImpliedCase, PenCase } from "./improvement-sets";
 
 const find = (text: string, quote: string): Span => {
   const i = text.toLowerCase().indexOf(quote.toLowerCase());
@@ -127,4 +128,45 @@ export function scoreImplied(set: ImpliedCase[]) {
       }
   });
   return { found, total, falseFires, requests: set.length, notes };
+}
+
+/**
+ * Red Pen: for each brief line labelled not_in_message, did the pen strike it
+ * (caught)? For each labelled supported, did it wrongly strike it? And what
+ * share of lines did it leave Unchecked?
+ */
+export function scorePen(set: PenCase[]) {
+  let caught = 0;
+  let unsupported = 0;
+  let struckWrongly = 0;
+  let supported = 0;
+  let unchecked = 0;
+  let lines = 0;
+  const notes: string[] = [];
+  set.forEach((c, n) => {
+    const r = checkBrief(c.client, c.brief);
+    if (r.claims.length !== c.lines.length)
+      throw new Error(`#${n}: ${r.claims.length} claims for ${c.lines.length} labelled lines`);
+    c.lines.forEach((want, i) => {
+      const got = r.claims[i];
+      if (!got.text.includes(want.has)) throw new Error(`#${n} line ${i} is not "${want.has}"`);
+      lines++;
+      if (got.verdict === "unchecked") unchecked++;
+      if (want.verdict === "not_in_message") {
+        unsupported++;
+        if (got.verdict === "not_in_message") caught++;
+        else notes.push(`#${n} missed "${got.text}" (${got.verdict}: ${got.reason})`);
+      }
+      if (want.verdict === "supported") {
+        supported++;
+        if (got.verdict === "not_in_message") {
+          struckWrongly++;
+          notes.push(`#${n} WRONGLY STRUCK "${got.text}" (${got.reason})`);
+        } else if (got.verdict === "unchecked") notes.push(`#${n} unchecked "${got.text}"`);
+      }
+      if (want.verdict === "unchecked" && got.verdict !== "unchecked")
+        notes.push(`#${n} "${got.text}" labelled unchecked, got ${got.verdict}`);
+    });
+  });
+  return { caught, unsupported, struckWrongly, supported, unchecked, lines, notes };
 }

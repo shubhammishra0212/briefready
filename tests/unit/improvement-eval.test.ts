@@ -12,12 +12,14 @@ import {
   IMPLIED_DEV,
   IMPLIED_HELDOUT,
 } from "./improvement-sets";
+import { CAREFUL_INDEPENDENT, IMPLIED_INDEPENDENT } from "./independent-sets";
 
 describe("improvement metrics (synthetic sets)", () => {
   for (const [name, set] of [
     ["dev", CAREFUL_DEV],
     ["held-out", CAREFUL_HELDOUT],
     ["fresh held-out", CAREFUL_FRESH],
+    ["independent", CAREFUL_INDEPENDENT],
   ] as const) {
     it(`careful reader, ${name}`, () => {
       const s = scoreCareful(set);
@@ -31,6 +33,7 @@ describe("improvement metrics (synthetic sets)", () => {
   for (const [name, set] of [
     ["dev", IMPLIED_DEV],
     ["held-out", IMPLIED_HELDOUT],
+    ["independent", IMPLIED_INDEPENDENT],
   ] as const) {
     it(`because you wrote, ${name}`, () => {
       const s = scoreImplied(set);

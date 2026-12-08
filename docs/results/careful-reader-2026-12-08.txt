@@ -16,3 +16,17 @@ The fresh set is the honest unseen number. Its misses at freeze:
   violations: "like the ones I sent you last week" (shown as date "last week"),
   "Blog ki zarurat nahi hai", "what we discussed on Monday's call" (date "Monday"),
   "Reels too maybe", "Could you write the copy too?"
+
+After round 2 (cadca0f, tuned on the fresh set's misses, so fresh is now a dev set):
+  dev 0 of 14, held-out 0 of 27, fresh 0 of 23 violations; all statuses found.
+
+INDEPENDENT set (tests/unit/independent-sets.ts, f8cfe4f): written and labelled
+by a separate agent that was not shown the rules or code, committed before any
+run. Rules at cadca0f, not tuned on it. This is the number to quote.
+                         baseline (7fbffed)        after (cadca0f)
+violations               17 of 33                  6 of 33
+statuses found           1 of 33                   18 of 33
+main deliverable missed  1 of 20                   1 of 20
+Remaining violations: "Online appointment booking" (hedge we don't know),
+"the footage I sent on WhatsApp", "A small blog section", "iOS version"
+(conditional), "3D illustration", "Hindi version" (not wanted).

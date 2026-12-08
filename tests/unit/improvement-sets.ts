@@ -346,7 +346,8 @@ export const PEN_DEV: PenCase[] = [
 
 export const PEN_HELDOUT: PenCase[] = [
   {
-    client: "Need 4 reels for my gym launch, 30 seconds each. Voiceover only if it doesn't cost extra.",
+    client:
+      "Need 4 reels for my gym launch, 30 seconds each. Voiceover only if it doesn't cost extra.",
     brief:
       "1. Four 30-second Instagram reels for a gym launch\n2. Professional voiceover included\n3. Background music: licensed\n4. Delivery within 7 days",
     lines: [
@@ -357,7 +358,8 @@ export const PEN_HELDOUT: PenCase[] = [
     ],
   },
   {
-    client: "Hi, I want a website for my clinic with online appointments. No login needed for patients.",
+    client:
+      "Hi, I want a website for my clinic with online appointments. No login needed for patients.",
     brief:
       "Website for a clinic\nFeatures: online appointment booking, patient login portal, contact form\nTimeline: 3 weeks",
     lines: [
@@ -367,7 +369,8 @@ export const PEN_HELDOUT: PenCase[] = [
     ],
   },
   {
-    client: "Need an online store for my saree shop with about 50 products. Payment through UPI. Launch on 15 January.",
+    client:
+      "Need an online store for my saree shop with about 50 products. Payment through UPI. Launch on 15 January.",
     brief:
       "Online store for a saree shop\n50 products\nPayments: UPI and cards\nLaunch date: 15 January\nMobile-friendly design",
     lines: [
@@ -391,7 +394,8 @@ export const PEN_HELDOUT: PenCase[] = [
     ],
   },
   {
-    client: "Brochure for our company, 8 pages, for print. Content we will give. Next week tak chahiye.",
+    client:
+      "Brochure for our company, 8 pages, for print. Content we will give. Next week tak chahiye.",
     brief:
       "8-page print brochure\nContent provided by the client\nDeadline: next week\nPrint run: 1,000 copies\nTone: corporate and professional",
     lines: [
@@ -400,6 +404,108 @@ export const PEN_HELDOUT: PenCase[] = [
       { has: "next week", verdict: "supported" },
       { has: "1,000 copies", verdict: "not_in_message" },
       { has: "Tone", verdict: "not_in_message" },
+    ],
+  },
+];
+
+/**
+ * FRESH held-out set, written and committed AFTER the careful-reader rules
+ * were frozen and BEFORE they were run on it (see git history). The first
+ * held-out set above was read while the rules were being written, so this is
+ * the honest unseen number. Still SYNTHETIC and same author.
+ */
+export const CAREFUL_FRESH: CarefulCase[] = [
+  {
+    text: "Hey, need a website for our yoga studio. Would you also be able to do the Google listing? Class timetable maybe.",
+    main: "website",
+    careful: [
+      { quote: "Google listing", status: "asked" },
+      { quote: "Class timetable", status: "maybe" },
+    ],
+  },
+  {
+    text: "Need a logo for my pet grooming business. Fonts like the ones I sent you last week. No mascot.",
+    main: "logo",
+    careful: [
+      { quote: "like the ones I sent you last week", status: "off_text" },
+      { quote: "mascot", status: "not_wanted" },
+    ],
+  },
+  {
+    text: "Looking for someone to edit 3 podcast videos. Shorts from them only if you have the bandwidth. Captions would be good.",
+    main: "videos",
+    careful: [
+      { quote: "Shorts", status: "conditional" },
+      { quote: "Captions", status: "maybe" },
+    ],
+  },
+  {
+    text: "Hume ek online store chahiye kurtis ke liye. COD bhi chahiye. Blog ki zarurat nahi hai.",
+    main: "online store",
+    careful: [{ quote: "Blog", status: "not_wanted" }],
+  },
+  {
+    text: "Website for my CA practice, 4 pages. Do you also handle hosting? Same layout as my friend's site that I showed you.",
+    main: "Website",
+    careful: [
+      { quote: "hosting", status: "asked" },
+      { quote: "Same layout as my friend's site that I showed you", status: "off_text" },
+    ],
+  },
+  {
+    text: "Need a menu card design for my restaurant. If the price is right, the table tent cards too. We won't need any photography.",
+    main: "menu card",
+    careful: [
+      { quote: "table tent cards", status: "conditional" },
+      { quote: "photography", status: "not_wanted" },
+    ],
+  },
+  {
+    text: "App for booking turf slots. Can you add a wallet as well? Probably a referral system.",
+    main: "App",
+    careful: [
+      { quote: "wallet", status: "asked" },
+      { quote: "referral system", status: "maybe" },
+    ],
+  },
+  {
+    text: "We need a pitch deck, around 12 slides. Design should follow what we discussed on Monday's call. Animations are not necessary.",
+    main: "pitch deck",
+    careful: [
+      { quote: "what we discussed on Monday's call", status: "off_text" },
+      { quote: "Animations", status: "not_wanted" },
+    ],
+  },
+  {
+    text: "Need a wedding highlight video. Drone shots if the venue allows. Is colour grading included?",
+    main: "video",
+    careful: [
+      { quote: "Drone shots", status: "conditional" },
+      { quote: "colour grading", status: "asked" },
+    ],
+  },
+  {
+    text: "Instagram posts for my cafe, 15 a month. Reels too maybe. Don't want stock images.",
+    main: "Instagram posts",
+    careful: [
+      { quote: "Reels", status: "maybe" },
+      { quote: "stock images", status: "not_wanted" },
+    ],
+  },
+  {
+    text: "Make a landing page for our app launch, same style as before. Could you write the copy too?",
+    main: "landing page",
+    careful: [
+      { quote: "same style as before", status: "off_text" },
+      { quote: "copy", status: "asked" },
+    ],
+  },
+  {
+    text: "Need a brochure for our school admissions. Hindi version only if it's not too costly. No need for a QR code.",
+    main: "brochure",
+    careful: [
+      { quote: "Hindi version", status: "conditional" },
+      { quote: "QR code", status: "not_wanted" },
     ],
   },
 ];

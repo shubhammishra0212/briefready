@@ -23,7 +23,7 @@
     "chrono-node": "^2.10.3",
     "jose": "^6.2.19",
     "lucide-react": "^1.87.0",
-    "motion": "^15.0.1",
+    "motion": "^15.0.2",
     "next": "16.5.0",
     "radix-ui": "^1.8.1",
     "react": "19.3.1",
